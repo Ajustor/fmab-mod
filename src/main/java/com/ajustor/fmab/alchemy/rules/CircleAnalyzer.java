@@ -92,11 +92,11 @@ public final class CircleAnalyzer {
 	}
 
 	/**
-	 * @param practice où en est l'alchimiste d'un glyphe qu'il ne comprend pas encore, de 0 (jamais
+	 * @param familiarity où en est l'alchimiste d'un glyphe qu'il ne comprend pas encore, de 0 (jamais
 	 *                 tracé) à 1 (compris)
 	 */
 	public Analysis analyze(ParsedCircle parsed, Rank rank, Set<String> known, Knowledge knowledge,
-			ToDoubleFunction<String> practice) {
+			ToDoubleFunction<String> familiarity) {
 		List<CircleIssue> issues = new ArrayList<>(parsed.issues());
 		List<Analysis.StageEffect> effects = new ArrayList<>();
 		int complexity = 0;
@@ -167,7 +167,7 @@ public final class CircleAnalyzer {
 			concentration = Math.max(1, concentration - (int) discount);
 		}
 		unlearned.forEach(id -> issues.add(new CircleIssue(Kind.GLYPH_NOT_LEARNED, null, id)));
-		double risk = unlearnedRisk(unlearned, practice);
+		double risk = unlearnedRisk(unlearned, familiarity);
 		required = max(required, glyphRank);
 		required = max(required, rankFor(parsed.stages().size(), Rank::maxStages));
 		required = max(required, rankFor(complexity, Rank::complexityCap));
