@@ -66,6 +66,7 @@
     "minecraft:bush": 1,
     "minecraft:firefly_bush": 1,
     "minecraft:short_dry_grass": 1,
-    "minecraft:tall_dry_grass": 2
+    "minecraft:tall_dry_grass": 2,
+    "minecraft:melon": 9
   }
 }

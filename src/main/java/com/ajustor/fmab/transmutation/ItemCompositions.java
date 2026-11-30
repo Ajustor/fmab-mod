@@ -67,6 +67,11 @@ public final class ItemCompositions {
 			Map.entry("fiber", List.of("minecraft:white_wool", "minecraft:string")));
 	/** Ce qu'une recette demande sans que sa matière entre dans l'objet (un gabarit de forge…). */
 	private static final TagKey<Item> CATALYSTS = TagKey.create(Registries.ITEM, Fmab.id("composition_catalysts"));
+	/**
+	 * Ce qui tient sa matière de ses recettes, même rangé dans un tag d'élément : une pomme dorée est un
+	 * fruit, mais surtout huit lingots d'or.
+	 */
+	private static final TagKey<Item> COMPOSED = TagKey.create(Registries.ITEM, Fmab.id("composed"));
 
 	private static @Nullable RecipeManager cachedFor;
 	private static Map<Item, Composition> cache = Map.of();
@@ -174,6 +179,9 @@ public final class ItemCompositions {
 		Map<Item, Composition> out = new HashMap<>();
 		for (Item item : BuiltInRegistries.ITEM) {
 			ItemStack stack = new ItemStack(item);
+			if (stack.is(COMPOSED)) {
+				continue;
+			}
 			Optional<String> element = elementOf(stack);
 			Optional<ExchangeValue> value = element.isEmpty() ? Optional.empty() : MaterialPool.valueOf(level, stack);
 			if (element.isPresent() && value.isPresent()) {

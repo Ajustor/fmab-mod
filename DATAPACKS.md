@@ -81,6 +81,15 @@ dans l'étage suivant en série), ce qu'on pose se prend dans la matière dispon
 ne fait rien (le cercle répond qu'il n'y a rien à portée) et laisse un avertissement dans le journal du
 serveur.
 
+### Valeurs d'échange
+
+Chaque matière de base (un objet d'un tag `fmab:element/*`) vaut ce que dit sa table
+(`data/<ns>/fmab/exchange`) ; le reste vaut ses recettes, la moins chère d'abord. Une matière fabriquée
+à partir d'une autre doit valoir ce qu'elle a coûté (un lingot de netherite vaut ses quatre débris) :
+sinon la recomposer coûte moins que la fabriquer, ou la défaire rend plus qu'on n'y a mis. Un objet
+rangé dans un tag d'élément mais qui tient sa matière de ses recettes (une pomme dorée est un fruit,
+mais surtout de l'or) va dans le tag `fmab:composed`.
+
 ### Exemple : dégeler un lac
 
 ```json
@@ -99,7 +108,7 @@ comme il l'a toujours fait.
 ## English summary
 
 Glyphs (`data/<ns>/fmab/glyph`), combinations (`data/<ns>/fmab/combination`) and element tags
-(`fmab:element/*`) are data. A combination may describe its effect in data with `spec`: a `target`
+(`fmab:element/*`) are data. Exchange values (`data/<ns>/fmab/exchange`) must follow the recipes (a crafted matter is worth what it cost); an item in an element tag that gets its matter from its recipes goes in `fmab:composed`. A combination may describe its effect in data with `spec`: a `target`
 (`blocks`, `entities`, `items`, `effect`, `function`), a `zone`, a `filter` and an `operation` (see the
 tables above), or a list of `steps`. `"elements": ["*"]` makes a wildcard that applies to any single
 element without its own combination for that action. `"target": "function"` runs a datapack function
