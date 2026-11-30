@@ -92,6 +92,8 @@ public class NotebookScreen extends Screen {
 	private Vec2 cursor = Drawing.CENTER_POINT;
 
 	private Analysis cachedAnalysis;
+	/** Les chances que le cercle analysé tienne au-delà du rang, ou 0. */
+	private double overRankChance;
 	private Drawing analyzed;
 	private Component status = Component.empty();
 
@@ -538,6 +540,10 @@ public class NotebookScreen extends Screen {
 		}
 		if (a.risk() > 0) {
 			out.add(new Line(Component.translatable("notebook.fmab.risk", Math.round(a.risk() * 100)), WARN));
+		}
+		if (overRankChance > 0) {
+			out.add(new Line(Component.translatable("notebook.fmab.over_rank_chance",
+					Math.round(overRankChance * 100)), WARN));
 		}
 		addIssues(out, a);
 		if (!a.parsed().stages().isEmpty()) {
@@ -1203,7 +1209,9 @@ public class NotebookScreen extends Screen {
 		}
 		if (!d.equals(analyzed)) {
 			AlchemistData me = alchemist();
-			cachedAnalysis = AlchemyRules.of(minecraft.level.registryAccess()).analyze(d, me);
+			AlchemyRules rules = AlchemyRules.of(minecraft.level.registryAccess());
+			cachedAnalysis = rules.analyze(d, me);
+			overRankChance = rules.overRankChance(d, me, cachedAnalysis);
 			analyzed = d;
 		}
 		return cachedAnalysis;

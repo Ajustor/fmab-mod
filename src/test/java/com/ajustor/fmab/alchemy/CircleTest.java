@@ -97,6 +97,32 @@ class CircleTest {
 	}
 
 	@Test
+	void aWellBuiltCircleBeyondTheRankHasItsChance() {
+		// Fer (2) + Projeter (2) dans un octogone : 8 × 1,25 / 4 = 2,5 au rang d'État. Un Apprenti n'y
+		// tient que des carrés : (5/9)² de la stabilité, 0,77 : il rebondit, mais tient trois fois sur quatre.
+		Drawing octagon = circle(8, glyph("fer", TOP), glyph("projeter", BOTTOM));
+		Analysis apprentice = analyzer.analyze(parser.parse(octagon), Rank.APPRENTICE, null);
+		assertEquals(Outcome.REBOUND, apprentice.outcome());
+		double chance = CircleAnalyzer.overRankChance(apprentice,
+				() -> analyzer.analyze(parser.parse(octagon), apprentice.requiredRank(), null));
+		assertEquals(2.5 * Math.pow(5 / 9.0, 2), chance, 1e-9);
+	}
+
+	@Test
+	void aBadlyBuiltCircleHasNoChanceBeyondTheRank() {
+		// L'Or (8) et Réparer (2) dans un hexagone : 7,5 pour 10, il rebondirait même au rang d'État.
+		Drawing hexagon = circle(6, glyph("or", TOP), glyph("reparer", BOTTOM));
+		Analysis apprentice = analyzer.analyze(parser.parse(hexagon), Rank.APPRENTICE, null);
+		assertEquals(Outcome.REBOUND, apprentice.outcome());
+		assertEquals(0, CircleAnalyzer.overRankChance(apprentice,
+				() -> analyzer.analyze(parser.parse(hexagon), apprentice.requiredRank(), null)), 1e-9);
+		// À son rang, un triangle surchargé rebondit sans appel : le rang n'y est pour rien.
+		Drawing triangle = circle(3, glyph("fer", TOP), glyph("projeter", BOTTOM));
+		Analysis overloaded = analyze(triangle);
+		assertEquals(0, CircleAnalyzer.overRankChance(overloaded, () -> overloaded), 1e-9);
+	}
+
+	@Test
 	void dotsOnTheRingWidenTheEffect() {
 		List<Primitive> strokes = new ArrayList<>(glyph("terre", TOP));
 		strokes.addAll(glyph("fixer", BOTTOM));
