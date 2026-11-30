@@ -81,6 +81,26 @@ public class GateScenes implements FabricClientGameTest {
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
 			});
 
+			// 0. Un Alchimiste qui comprend tout n'a pas le rang de ce cercle : il rebondirait, mais il a
+			// ses chances, minces. Un Alchimiste d'État le tient.
+			double[] chances = server(sp, (level, p) -> {
+				AlchemyRules rules = AlchemyRules.of(level.registryAccess());
+				AlchemistData me = FmabAttachments.ALCHEMIST.getOrCreate(p);
+				double[] out = new double[2];
+				for (Rank rank : new Rank[]{Rank.ALCHEMIST, Rank.STATE}) {
+					AlchemistData at = me.withRank(rank);
+					var a = rules.analyze(ForbiddenCircles.HUMAN_TRANSMUTATION, at);
+					out[rank == Rank.ALCHEMIST ? 0 : 1] = a.outcome() == com.ajustor.fmab.alchemy.rules.Analysis.Outcome.WORKS
+							? 1 : rules.overRankChance(ForbiddenCircles.HUMAN_TRANSMUTATION, at, a);
+				}
+				return out;
+			});
+			System.out.println("[fmab-gametest] transmutation humaine : Alchimiste " + Math.round(chances[0] * 100)
+					+ " %, Alchimiste d'État " + Math.round(chances[1] * 100) + " %");
+			check(chances[0] > 0 && chances[0] < 0.5,
+					"un Alchimiste devrait avoir une mince chance de tenir le cercle : " + chances[0]);
+			check(chances[1] == 1, "un Alchimiste d'État devrait le tenir : " + chances[1]);
+
 			// 1. Le cercle s'active : les bras jaillissent du sol et l'aspirent.
 			body(context, sp);
 			cast(context, sp);

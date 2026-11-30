@@ -227,16 +227,24 @@ public final class Transmutation {
 		// L'énergie est partie : quoi qu'il arrive, on s'est familiarisé avec les glyphes tracés.
 		practiceGlyphs(caster, rules, analysis);
 
+		double risk = analysis.risk();
 		if (analysis.outcome() == Analysis.Outcome.REBOUND && !(steady && PhilosopherStones.steadies(analysis))) {
-			pay.run();
-			rebound(level, circle, frame, caster, analysis.reboundSeverity(), inscribed);
-			return Result.REBOUND;
+			// Au-delà du rang, un cercle bien bâti a ses chances : sa stabilité. Un cercle qui
+			// rebondirait même à son rang n'en a aucune.
+			double chance = rules.overRankChance(drawing, alchemist, analysis);
+			if (chance <= 0 || caster.getRandom().nextDouble() >= chance) {
+				pay.run();
+				rebound(level, circle, frame, caster, analysis.reboundSeverity(), inscribed);
+				return Result.REBOUND;
+			}
+			caster.sendOverlayMessage(Component.translatable("transmutation.fmab.over_rank_held"));
+			risk = rules.analyze(drawing, alchemist.withRank(analysis.requiredRank())).risk();
 		}
 		// Un glyphe qu'on ne comprend pas peut tout faire basculer (sauf si la Pierre le tient).
-		if (!steady && analysis.risk() > 0 && caster.getRandom().nextDouble() < analysis.risk()) {
+		if (!steady && risk > 0 && caster.getRandom().nextDouble() < risk) {
 			caster.sendSystemMessage(Component.translatable("transmutation.fmab.misunderstood"));
 			pay.run();
-			rebound(level, circle, frame, caster, analysis.risk(), inscribed);
+			rebound(level, circle, frame, caster, risk, inscribed);
 			return Result.REBOUND;
 		}
 

@@ -354,6 +354,19 @@ public final class CircleAnalyzer {
 		return value <= limit ? 1 : Math.pow((limit + 1.0) / (value + 1.0), 2);
 	}
 
+	/**
+	 * Les chances qu'un cercle au-delà du rang tienne quand même : sa stabilité, de 0 à 1, s'il tiendrait
+	 * au rang qu'il demande ({@code atRequiredRank}, analysé seulement s'il le faut). Un cercle mal bâti,
+	 * qui rebondirait même à son rang, n'en a aucune ; un cercle qui ne dépasse pas le rang non plus.
+	 */
+	public static double overRankChance(Analysis analysis, java.util.function.Supplier<Analysis> atRequiredRank) {
+		if (analysis.outcome() != Analysis.Outcome.REBOUND
+				|| analysis.issues().stream().noneMatch(i -> i.kind() == Kind.RANK_TOO_LOW)) {
+			return 0;
+		}
+		return atRequiredRank.get().outcome() == Analysis.Outcome.WORKS ? Math.clamp(analysis.stability(), 0, 1) : 0;
+	}
+
 	/** Un glyphe d'un rang au-dessus du sien : la stabilité divisée par (1 + écart)². */
 	static double reach(Rank glyph, Rank rank) {
 		return 1 / Math.pow(1 + Math.max(0, glyph.ordinal() - rank.ordinal()), 2);

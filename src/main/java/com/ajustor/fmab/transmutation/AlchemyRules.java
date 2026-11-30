@@ -106,6 +106,17 @@ public final class AlchemyRules {
 		return glyphs.stream().filter(g -> g.is(layer, role)).findFirst();
 	}
 
+	/**
+	 * Les chances qu'un cercle au-delà du rang de l'alchimiste tienne quand même : sa stabilité, de 0
+	 * à 1, s'il tiendrait au rang qu'il demande. Un cercle mal bâti, qui rebondirait même à son rang,
+	 * n'en a aucune ; un cercle qui ne dépasse pas le rang non plus (il tient, ou il rebondit pour
+	 * une autre raison).
+	 */
+	public double overRankChance(Drawing drawing, AlchemistData alchemist, Analysis analysis) {
+		return CircleAnalyzer.overRankChance(analysis,
+				() -> analyze(drawing, alchemist.withRank(analysis.requiredRank())));
+	}
+
 	public List<KnowledgeNode> nodes() {
 		return nodes;
 	}
