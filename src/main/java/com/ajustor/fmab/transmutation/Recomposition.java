@@ -186,7 +186,8 @@ public final class Recomposition {
 
 	/**
 	 * Crée l'objet posé en modèle sur le cercle, ou, à défaut, celui auquel l'alchimiste pense (sa
-	 * conception). La matière qu'il contient est consommée, élément par élément ; ce qu'on pose en
+	 * conception). La matière qu'il contient est consommée, élément par élément ; celle prise en trop
+	 * (un objet ne se coupe pas) donne d'autres copies, jusqu'à une pile ; ce qu'on pose en
 	 * plus de l'élément principal sur le cercle (la moitié de sa masse au plus) rend l'objet plus
 	 * solide. Avec une Pierre philosophale en main ou dans le corps, plus besoin de matière : l'objet
 	 * est créé de toutes pièces.
@@ -253,8 +254,10 @@ public final class Recomposition {
 					shown.getHoverName(), missing));
 			return Optional.of(Effects.Result.NO_MATERIAL);
 		}
-		cost.forEach((element, mass) -> pools.get(element).consume(mass));
-		ItemStack made = shown.copy();
+		// La matière prise en trop (une bûche entière pour une dalle) fait d'autres copies.
+		Map<String, Integer> paid = new LinkedHashMap<>();
+		cost.forEach((element, mass) -> paid.put(element, pools.get(element).take(mass)));
+		ItemStack made = shown.copyWithCount(composition.copies(paid, shown.getMaxStackSize()));
 		reinforce(ctx, made, principal, cost.get(principal), model.orElse(null));
 		Effects.drop(ctx, made);
 		return Optional.of(Effects.Result.DONE);

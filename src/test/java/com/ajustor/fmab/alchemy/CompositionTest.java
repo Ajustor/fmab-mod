@@ -64,6 +64,22 @@ class CompositionTest {
 	}
 
 	@Test
+	void aLogTakenForASlabPaysEightSlabs() {
+		Composition slab = Composition.of("wood", 1);
+		assertEquals(8, slab.copies(Map.of("wood", 8), 64), "une bûche (8 de bois) paie huit dalles");
+		assertEquals(1, slab.copies(Map.of("wood", 1), 64));
+		assertEquals(16, slab.copies(Map.of("wood", 40), 16), "jamais plus d'une pile");
+	}
+
+	@Test
+	void theScarcestElementLimitsTheCopies() {
+		Composition pickaxe = new Composition(Map.of("iron", 27.0, "wood", 2.0));
+		assertEquals(1, pickaxe.copies(Map.of("iron", 27, "wood", 8), 1), "un outil ne s'empile pas");
+		Composition torch = new Composition(Map.of("carbon", 0.25, "wood", 0.25));
+		assertEquals(4, torch.copies(Map.of("carbon", 1, "wood", 2), 64), "le charbon limite à quatre");
+	}
+
+	@Test
 	void breakingDownLosesWhatTheSmallestPieceCannotHold() {
 		Composition half = new Composition(Map.of("iron", 4.5, "wood", 0.5));
 		assertEquals(Map.of("iron", 4, "wood", 0), half.yield());

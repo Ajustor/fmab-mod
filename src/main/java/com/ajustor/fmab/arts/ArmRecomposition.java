@@ -124,6 +124,14 @@ public final class ArmRecomposition {
 		if (!pay.getAsBoolean()) {
 			return false;
 		}
+		// Les blocs pris en trop (une bûche entière pour une dalle) font d'autres copies.
+		Map<String, Double> given = new HashMap<>();
+		for (int i : taken.get()) {
+			blocks.get(i).forEach((element, mass) -> given.merge(element, mass, Double::sum));
+		}
+		Map<String, Integer> paid = new HashMap<>();
+		given.forEach((element, mass) -> paid.put(element, (int) Math.floor(mass + 1e-9)));
+		made = made.copyWithCount(blueprint.composition().copies(paid, made.getMaxStackSize()));
 		for (int i : taken.get()) {
 			BlockPos p = positions.get(i);
 			BlockState state = level.getBlockState(p);

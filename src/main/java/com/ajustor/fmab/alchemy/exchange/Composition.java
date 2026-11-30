@@ -52,6 +52,25 @@ public record Composition(Map<String, Double> masses) {
 		return cost;
 	}
 
+	/**
+	 * Combien de copies paie la matière prise : une bûche (8 de bois) prise pour une dalle (1 de bois)
+	 * en paie huit. On n'en fait jamais plus que la matière ne le permet, ni plus d'une pile.
+	 *
+	 * @param paid la masse prise, élément par élément (au moins {@link #cost()})
+	 * @param max  la taille d'une pile de l'objet
+	 */
+	public int copies(Map<String, Integer> paid, int max) {
+		int copies = max;
+		for (var entry : masses.entrySet()) {
+			if (entry.getValue() <= 0) {
+				continue;
+			}
+			int given = paid.getOrDefault(entry.getKey(), 0);
+			copies = Math.min(copies, (int) Math.floor(given / entry.getValue() + 1e-9));
+		}
+		return Math.max(1, copies);
+	}
+
 	/** Ce que rend une décomposition : chaque masse arrondie au-dessous (le reste se perd). */
 	public Map<String, Integer> yield() {
 		Map<String, Integer> yield = new LinkedHashMap<>();

@@ -209,6 +209,19 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.takeScreenshot("recomposition_10_wood_chest");
 			clear(context, sp);
 
+			// 9 bis. Une bûche (8 de bois) pour une dalle (1 de bois) : la matière en trop fait huit dalles.
+			server(context, sp, (level, p) -> {
+				new ItemStack(Items.OAK_SLAB).onCraftedBy(p, 1);
+				return null;
+			});
+			drop(context, sp, new ItemStack(Items.OAK_SLAB));
+			drop(context, sp, new ItemStack(Items.OAK_LOG));
+			cast(context, sp, "fmab:bois", "fmab:recomposer");
+			check(count(context, sp, Items.OAK_SLAB) == 1 + 8 && count(context, sp, Items.OAK_LOG) == 0,
+					"une bûche devrait donner huit dalles : " + count(context, sp, Items.OAK_SLAB) + " dalles");
+			context.takeScreenshot("recomposition_10b_log_into_slabs");
+			clear(context, sp);
+
 			// 10. Fibre : un lit est surtout de laine ; le bois de son cadre vient avec.
 			drop(context, sp, new ItemStack(Items.BED.white()));
 			cast(context, sp, "fmab:bois", "fmab:decomposer");
