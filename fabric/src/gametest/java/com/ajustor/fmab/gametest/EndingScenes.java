@@ -8,6 +8,7 @@ import com.ajustor.fmab.promised.NationalCircle;
 import com.ajustor.fmab.promised.PromisedDay;
 import com.ajustor.fmab.registry.FmabEntities;
 import com.ajustor.fmab.registry.FmabItems;
+import com.ajustor.fmab.stone.Eclipse;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -66,7 +67,7 @@ public class EndingScenes implements FabricClientGameTest {
 			});
 			check(soldiers > 0, "des soldats immortels devraient sortir de terre pendant le Jour promis");
 
-			// Au prochain Jour promis, le joueur est dans le Nether : le cercle national s'éveille quand même
+			// Le Jour promis commence, le joueur est dans le Nether : le cercle national s'éveille quand même
 			// pour lui (en multijoueur, seuls ceux de l'Overworld l'apprenaient).
 			String home = sp.getServer().computeOnServer(server -> {
 				var p = server.getPlayerList().getPlayers().getFirst();
@@ -75,18 +76,18 @@ public class EndingScenes implements FabricClientGameTest {
 			sp.getServer().runCommand("gamemode spectator @p");
 			sp.getServer().runCommand("execute in minecraft:the_nether run tp @p 0.5 100 0.5");
 			context.waitTicks(20);
-			sp.getServer().runCommand("time set " + (15 * 24000 + 4990));
-			context.waitTicks(30);
+			sp.getServer().runOnServer(server -> Eclipse.announce(server, Eclipse.Announcement.BEGINS));
+			context.waitTicks(10);
 			boolean warned = context.computeOnClient(mc -> Cinematics.active());
 			check(warned, "un joueur dans le Nether devrait vivre l'éveil du cercle national");
 			context.runOnClient(mc -> Cinematics.stop());
 			sp.getServer().runCommand("execute in minecraft:overworld run tp @p " + home);
 			sp.getServer().runCommand("gamemode survival @p");
-			// Au suivant, le joueur vient de mourir et n'est pas encore réapparu : il l'apprend aussi.
+			// Le joueur vient de mourir et n'est pas encore réapparu : il l'apprend aussi.
 			sp.getServer().runCommand("kill @p");
 			context.waitTicks(40);
-			sp.getServer().runCommand("time set " + (23 * 24000 + 4990));
-			context.waitTicks(30);
+			sp.getServer().runOnServer(server -> Eclipse.announce(server, Eclipse.Announcement.BEGINS));
+			context.waitTicks(10);
 			boolean warnedDead = context.computeOnClient(mc -> Cinematics.active());
 			check(warnedDead, "un joueur mort, pas encore réapparu, devrait vivre l'éveil du cercle national");
 			context.runOnClient(mc -> {
@@ -97,7 +98,6 @@ public class EndingScenes implements FabricClientGameTest {
 			context.waitTicks(20);
 			sp.getServer().runCommand("tp @p " + home);
 			sp.getServer().runCommand("effect give @p minecraft:resistance 600 4 true");
-			sp.getServer().runCommand("time set " + (23 * 24000 + 6000));
 			context.waitTicks(20);
 
 			// Père tombe ; Hohenheim attendait ce jour.

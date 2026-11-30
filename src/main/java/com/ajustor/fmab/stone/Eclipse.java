@@ -5,6 +5,7 @@ import com.ajustor.fmab.network.CinematicPayload;
 import com.ajustor.fmab.promised.NationalCircle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -138,32 +139,39 @@ public final class Eclipse {
 				return;
 			}
 			announced = clock;
-			if (announcement == Announcement.TODAY) {
-				// Le matin du jour de l'éclipse, on le sent venir.
-				for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-					p.sendSystemMessage(Component.translatable("eclipse.fmab.today").withStyle(ChatFormatting.GOLD));
-				}
-				return;
-			}
-			boolean starting = announcement == Announcement.BEGINS;
-			NationalCircle circle = NationalCircle.get(server);
-			int required = FmabConfig.get().promisedDaySacrifices();
-			boolean holds = !circle.broken() && !circle.fatherFallen();
-			// Tout le pays le vit : ceux qui sont dans le Nether ou l'End, et ceux qui attendent de
-			// réapparaître (un joueur mort sort de la liste de son monde jusqu'à sa réapparition).
-			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-				p.sendSystemMessage(Component.translatable(starting ? "eclipse.fmab.begins" : "eclipse.fmab.ends"));
-				if (starting && circle.awake(required)) {
-					// Le Jour promis : le cercle national s'éveille, et Père avec lui.
-					p.sendSystemMessage(Component.translatable("promised.fmab.day_begins",
-							NationalCircle.POINTS - circle.sealedCount()).withStyle(ChatFormatting.DARK_RED));
-					CinematicPayload.play(p, CinematicPayload.PROMISED_DAY, 120);
-				} else if (starting && holds) {
-					// Père attend encore ses sacrifices : le cercle dort.
-					p.sendSystemMessage(Component.translatable("promised.fmab.circle_sleeps",
-							circle.sacrifices(), required).withStyle(ChatFormatting.DARK_RED));
-				}
-			}
+			announce(server, announcement);
 		});
+	}
+
+	/**
+	 * Annonce l'éclipse à tous les joueurs du serveur : ceux qui sont dans le Nether ou l'End, et ceux
+	 * qui attendent de réapparaître (un joueur mort sort de la liste de son monde jusqu'à sa
+	 * réapparition).
+	 */
+	public static void announce(MinecraftServer server, Announcement announcement) {
+		if (announcement == Announcement.TODAY) {
+			// Le matin du jour de l'éclipse, on le sent venir.
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+				p.sendSystemMessage(Component.translatable("eclipse.fmab.today").withStyle(ChatFormatting.GOLD));
+			}
+			return;
+		}
+		boolean starting = announcement == Announcement.BEGINS;
+		NationalCircle circle = NationalCircle.get(server);
+		int required = FmabConfig.get().promisedDaySacrifices();
+		boolean holds = !circle.broken() && !circle.fatherFallen();
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			p.sendSystemMessage(Component.translatable(starting ? "eclipse.fmab.begins" : "eclipse.fmab.ends"));
+			if (starting && circle.awake(required)) {
+				// Le Jour promis : le cercle national s'éveille, et Père avec lui.
+				p.sendSystemMessage(Component.translatable("promised.fmab.day_begins",
+						NationalCircle.POINTS - circle.sealedCount()).withStyle(ChatFormatting.DARK_RED));
+				CinematicPayload.play(p, CinematicPayload.PROMISED_DAY, 120);
+			} else if (starting && holds) {
+				// Père attend encore ses sacrifices : le cercle dort.
+				p.sendSystemMessage(Component.translatable("promised.fmab.circle_sleeps",
+						circle.sacrifices(), required).withStyle(ChatFormatting.DARK_RED));
+			}
+		}
 	}
 }
