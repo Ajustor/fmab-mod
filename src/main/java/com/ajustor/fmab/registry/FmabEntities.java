@@ -482,6 +482,7 @@ public final class FmabEntities {
 					.eyeHeight(0.6F)
 					.passengerAttachments(0.6F)
 					.clientTrackingRange(10)
+					.updateInterval(WheelchairEntity.UPDATE_INTERVAL)
 					.build(WHEELCHAIR_KEY));
 
 	private FmabEntities() {

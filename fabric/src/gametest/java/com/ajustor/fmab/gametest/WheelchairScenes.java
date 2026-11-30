@@ -249,6 +249,15 @@ public class WheelchairScenes implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> Wheelchairs.pushing(mc.player) != null),
 				"le client devrait savoir que le joueur pousse le fauteuil");
 		check(context.computeOnClient(mc -> Wheelchairs.handsBusy(mc.player)), "en poussant, les mains devraient être prises");
+		// Le jeu de celui qui pousse place le fauteuil lui-même : il n'attend plus le serveur.
+		String placed = context.computeOnClient(mc -> {
+			WheelchairEntity chair = Wheelchairs.pushing(mc.player);
+			double gap = chair.position().subtract(WheelchairEntity.handles(mc.player.position(), mc.player.getYRot()))
+					.horizontalDistance();
+			return chair.isLocalInstanceAuthoritative() + " " + (gap < 0.05);
+		});
+		check(placed.equals("true true"), "le client qui pousse devrait placer le fauteuil devant lui : " + placed);
+		check(FmabEntities.WHEELCHAIR.updateInterval() == 1, "le fauteuil devrait être suivi à chaque tick");
 		onPlayer(context, sp, p -> p.interactOn(Wheelchairs.pushing(p), InteractionHand.MAIN_HAND, Vec3.ZERO));
 		context.waitTicks(3);
 		check(context.computeOnClient(mc -> Wheelchairs.pushing(mc.player) == null), "les poignées lâchées, il ne pousse plus");
