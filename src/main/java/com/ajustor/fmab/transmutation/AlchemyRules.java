@@ -127,6 +127,7 @@ public final class AlchemyRules {
 
 	/** Le cercle tel que cet alchimiste le comprend, avec son rang, ses glyphes et son savoir. */
 	public Analysis analyze(Drawing drawing, AlchemistData alchemist) {
-		return analyzer.analyze(parser.parse(drawing), alchemist.rank(), alchemist.known(), knowledge(alchemist));
+		return analyzer.analyze(parser.parse(drawing), alchemist.rank(), alchemist.known(), knowledge(alchemist),
+				id -> alchemist.uses(id) / (double) AlchemistData.USES_TO_LEARN);
 	}
 }

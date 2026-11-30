@@ -25,7 +25,7 @@ import static com.ajustor.fmab.gametest.GametestAsserts.check;
 
 /**
  * La main s'exerce : le même mur de terre coûte moins de concentration à qui a beaucoup pratiqué la
- * Terre qu'à qui vient d'en apprendre le premier nœud. Lancer avec
+ * Terre qu'à qui vient d'en apprendre le premier nœud ; un glyphe déjà tracé fait moins rebondir. Lancer avec
  * {@code ./gradlew :fabric:26.2:runClientGameTest -PfmabGametest=practice}.
  */
 public class PracticeScenes implements FabricClientGameTest {
@@ -45,6 +45,18 @@ public class PracticeScenes implements FabricClientGameTest {
 			check(practised < beginner, "la pratique devrait alléger le mur : " + practised + " contre " + beginner);
 			check(practised <= Math.round(beginner * 0.5f),
 					"cent transmutations de Terre : moitié prix (" + practised + " contre " + beginner + ")");
+
+			// Un glyphe qu'on a déjà tracé trois fois sur cinq ne pèse plus qu'un dixième de risque.
+			double risk = sp.getServer().computeOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				AlchemyRules rules = AlchemyRules.of(p.level().registryAccess());
+				Glyph earth = rules.glyph("fmab:terre").orElseThrow();
+				Glyph fix = rules.glyph("fmab:fixer").orElseThrow();
+				AlchemistData me = AlchemistData.NEW.learn("fmab:fixer")
+						.practiceGlyph("fmab:terre").practiceGlyph("fmab:terre").practiceGlyph("fmab:terre");
+				return rules.analyze(SimpleCircles.of(earth, fix, SimpleCircles.sidesFor(earth, fix)), me).risk();
+			});
+			check(Math.abs(risk - 0.10) < 1e-6, "la Terre tracée trois fois : 10 % de risque, et non " + risk);
 		}
 	}
 

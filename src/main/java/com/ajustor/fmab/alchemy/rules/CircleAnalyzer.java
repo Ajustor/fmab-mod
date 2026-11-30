@@ -21,6 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 import java.util.function.UnaryOperator;
 
@@ -58,7 +59,7 @@ public final class CircleAnalyzer {
 			Kind.TOO_MANY_ACTIONS, Kind.KNOWLEDGE_MISSING);
 	/**
 	 * Chaque glyphe tracé sans être compris ajoute ce risque de rebond : on peut recopier un cercle
-	 * qu'on ne comprend pas, à ses risques.
+	 * qu'on ne comprend pas, à ses risques. La pratique le réduit, jusqu'à zéro une fois compris.
 	 */
 	public static final double UNLEARNED_RISK = 0.25;
 	public static final double MAX_UNLEARNED_RISK = 0.75;
@@ -87,6 +88,15 @@ public final class CircleAnalyzer {
 	 * @param knowledge son savoir ; {@code null} pour ignorer bonus et nœuds demandés
 	 */
 	public Analysis analyze(ParsedCircle parsed, Rank rank, Set<String> known, Knowledge knowledge) {
+		return analyze(parsed, rank, known, knowledge, id -> 0);
+	}
+
+	/**
+	 * @param familiarity où en est l'alchimiste d'un glyphe qu'il ne comprend pas encore, de 0 (jamais
+	 *                 tracé) à 1 (compris)
+	 */
+	public Analysis analyze(ParsedCircle parsed, Rank rank, Set<String> known, Knowledge knowledge,
+			ToDoubleFunction<String> familiarity) {
 		List<CircleIssue> issues = new ArrayList<>(parsed.issues());
 		List<Analysis.StageEffect> effects = new ArrayList<>();
 		int complexity = 0;
@@ -157,7 +167,7 @@ public final class CircleAnalyzer {
 			concentration = Math.max(1, concentration - (int) discount);
 		}
 		unlearned.forEach(id -> issues.add(new CircleIssue(Kind.GLYPH_NOT_LEARNED, null, id)));
-		double risk = Math.min(MAX_UNLEARNED_RISK, UNLEARNED_RISK * unlearned.size());
+		double risk = unlearnedRisk(unlearned, familiarity);
 		required = max(required, glyphRank);
 		required = max(required, rankFor(parsed.stages().size(), Rank::maxStages));
 		required = max(required, rankFor(complexity, Rank::complexityCap));
@@ -328,6 +338,18 @@ public final class CircleAnalyzer {
 	 * l'hexagone d'un Apprenti (4 côtés permis) tient moins qu'un carré. Six satellites pour un
 	 * Alchimiste qui en tient deux : (3/7)², soit 0,18.
 	 */
+	/**
+	 * Le risque de rebond des glyphes tracés sans être compris : un quart chacun, moins ce que la
+	 * pratique en a appris (un glyphe tracé trois fois sur cinq ne pèse plus qu'un dixième).
+	 */
+	public static double unlearnedRisk(Collection<String> unlearned, ToDoubleFunction<String> practice) {
+		double risk = 0;
+		for (String id : unlearned) {
+			risk += UNLEARNED_RISK * (1 - Math.clamp(practice.applyAsDouble(id), 0, 1));
+		}
+		return Math.min(MAX_UNLEARNED_RISK, risk);
+	}
+
 	static double within(int value, int limit) {
 		return value <= limit ? 1 : Math.pow((limit + 1.0) / (value + 1.0), 2);
 	}
