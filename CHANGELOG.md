@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.28.0 — 2026-11-30
+
+### New features
+
+- A circle beyond your rank is no longer doomed to rebound: if it is well built, its stability becomes its chance to hold, shown in the notebook. An Alchemist can thus attempt human transmutation, with a slim chance.
+- The more you have drawn a glyph you do not understand yet, the less it makes the circle rebound: its risk drops with each drawing, from 25% to 5%, before vanishing once you understand it.
+
+### Fixes
+
+- Recomposition no longer wastes the extra matter it takes: a log recomposed into slabs now gives eight, not one.
+- Equivalent exchange follows the game's recipes: a broken-down netherite ingot gives back its four scraps (no longer eight), wheat no longer recomposes golden apples, and emerald, lapis, prismarine, ghast tears and echo shards can be transmuted with the Crystal circle.
+- In multiplayer, every player learns of the eclipse and the national circle's awakening, even in the Nether, in the End or on the death screen.
+- Pushing a wheelchair in multiplayer is smooth: it no longer stutters or lags behind the pusher.
 ## 1.27.0 — 2026-11-28
 
 ### New features

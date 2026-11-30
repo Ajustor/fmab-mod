@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.28.0 — 2026-11-30
+
+### Nouveautés
+
+- Un cercle au-delà de votre rang n'est plus condamné à rebondir : s'il est bien bâti, sa stabilité devient sa chance de tenir, que le carnet affiche. Un Alchimiste peut ainsi tenter la transmutation humaine, avec une mince chance.
+- Plus vous avez tracé un glyphe que vous ne comprenez pas encore, moins il fait rebondir le cercle : son risque baisse à chaque tracé, de 25 % à 5 %, avant de disparaître quand vous le comprenez.
+
+### Corrections
+
+- La recomposition ne perd plus la matière prise en trop : une bûche recomposée en dalles en donne huit, et non plus une seule.
+- L'échange équivalent suit les recettes du jeu : un lingot de netherite défait rend ses quatre débris (et non plus huit), le blé ne recompose plus de pomme dorée, et l'émeraude, le lapis, la prismarine, la larme de ghast et l'éclat d'écho se transmutent par le cercle de Cristal.
+- En multijoueur, tous les joueurs apprennent l'éclipse et l'éveil du cercle national, même dans le Nether, dans l'End ou sur l'écran de mort.
+- Pousser un fauteuil roulant en multijoueur est fluide : il ne saccade plus et ne traîne plus derrière celui qui pousse.
 ## 1.27.0 — 2026-11-28
 
 ### Nouveautés
