@@ -244,6 +244,27 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.takeScreenshot("recomposition_13_raw_iron_refined");
 			clear(context, sp);
 
+			// 12 bis. Un lingot de netherite, c'est quatre débris (et quatre lingots d'or perdus) : il en
+			// rend quatre, pas huit.
+			drop(context, sp, new ItemStack(Items.NETHERITE_INGOT));
+			cast(context, sp, "fmab:netherite", "fmab:decomposer");
+			check(count(context, sp, Items.NETHERITE_INGOT) == 0 && count(context, sp, Items.NETHERITE_SCRAP) == 4,
+					"un lingot de netherite devrait rendre quatre débris : " + count(context, sp, Items.NETHERITE_SCRAP));
+			clear(context, sp);
+
+			// 12 ter. Une pomme dorée est surtout de l'or : le blé ne la recompose pas.
+			server(context, sp, (level, p) -> {
+				new ItemStack(Items.GOLDEN_APPLE).onCraftedBy(p, 1);
+				return null;
+			});
+			drop(context, sp, new ItemStack(Items.GOLDEN_APPLE));
+			drop(context, sp, new ItemStack(Items.WHEAT, 2));
+			cast(context, sp, "fmab:plante", "fmab:recomposer");
+			check(count(context, sp, Items.GOLDEN_APPLE) == 1 && count(context, sp, Items.WHEAT) == 2,
+					"du blé ne devrait pas faire une pomme dorée : " + count(context, sp, Items.GOLDEN_APPLE));
+			context.takeScreenshot("recomposition_13b_golden_apple_refused");
+			clear(context, sp);
+
 			// 13. Une pioche en diamant : surtout du carbone, et le bois de son manche.
 			drop(context, sp, new ItemStack(Items.DIAMOND_PICKAXE));
 			cast(context, sp, "fmab:carbone", "fmab:decomposer");

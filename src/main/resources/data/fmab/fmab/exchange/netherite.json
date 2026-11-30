@@ -3,11 +3,11 @@
   "values": {
     "minecraft:netherite_scrap": 9,
     "minecraft:ancient_debris": 9,
-    "minecraft:netherite_ingot": 72,
-    "minecraft:netherite_block": 648,
-    "#c:ingots/netherite": 72,
-    "#c:storage_blocks/netherite": 648,
-    "#c:nuggets/netherite": 8,
+    "minecraft:netherite_ingot": 36,
+    "minecraft:netherite_block": 324,
+    "#c:ingots/netherite": 36,
+    "#c:storage_blocks/netherite": 324,
+    "#c:nuggets/netherite": 4,
     "#c:ores/netherite_scrap": 9
   }
 }
