@@ -53,6 +53,11 @@ public class WheelchairEntity extends Mob {
 	private static final float PUSHED_SPEED = 0.1f;
 	/** Les poignées : la distance entre le fauteuil et celui qui pousse. */
 	private static final double HANDLES = 0.95;
+	/**
+	 * Le serveur envoie sa position à chaque tick, et non une sur trois : poussé, c'est lui qui le
+	 * place, et l'occupant le verrait avancer par à-coups.
+	 */
+	public static final int UPDATE_INTERVAL = 1;
 	/** Trop loin des poignées, on les lâche. */
 	private static final double GRIP_LOST = 3.0;
 	/** Ce que paie une émeraude : cinq minutes de poussée. */
@@ -235,7 +240,19 @@ public class WheelchairEntity extends Mob {
 		lastPosition = here;
 		if (level() instanceof ServerLevel server) {
 			serverTick(server);
+		} else if (pusher() instanceof Player player && player.isLocalPlayer()) {
+			// Celui qui pousse voit le fauteuil devant lui tout de suite, sans attendre le serveur.
+			placeBefore(player);
 		}
+	}
+
+	/**
+	 * Le jeu de celui qui pousse place lui-même le fauteuil, comme celui d'un pilote : les positions
+	 * du serveur, en retard sur ses pas, ne le font plus reculer.
+	 */
+	@Override
+	protected boolean isLocalClientAuthoritative() {
+		return super.isLocalClientAuthoritative() || pusher() instanceof Player player && player.isLocalPlayer();
 	}
 
 	private void serverTick(ServerLevel level) {
@@ -263,12 +280,20 @@ public class WheelchairEntity extends Mob {
 			return;
 		}
 		player.setSprinting(false);
-		Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot()).scale(HANDLES);
-		Vec3 target = player.position().add(ahead);
-		Vec3 delta = target.subtract(position());
+		placeBefore(player);
+	}
+
+	/** Le fauteuil devant celui qui pousse, aux poignées, tourné comme lui. */
+	private void placeBefore(Player player) {
+		Vec3 delta = handles(player.position(), player.getYRot()).subtract(position());
 		move(MoverType.SELF, new Vec3(delta.x, 0, delta.z));
 		setRot(player.getYRot(), 0);
 		yRotO = yBodyRot = yHeadRot = getYRot();
+	}
+
+	/** Où se tient le fauteuil quand on le pousse depuis {@code from}, en regardant vers {@code yRot}. */
+	public static Vec3 handles(Vec3 from, float yRot) {
+		return from.add(Vec3.directionFromRotation(0, yRot).scale(HANDLES));
 	}
 
 	/** Un villageois payé suit derrière, aux poignées ; l'occupant dirige. */
