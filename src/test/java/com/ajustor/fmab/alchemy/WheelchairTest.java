@@ -1,8 +1,10 @@
 package com.ajustor.fmab.alchemy;
 
+import com.ajustor.fmab.TestBootstrap;
 import com.ajustor.fmab.entity.WheelchairEntity;
 import com.ajustor.fmab.gate.Wheelchairs;
 import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,6 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Les règles du fauteuil roulant : deux bras pour rouler, ramper sans jambes, des rampes. */
 class WheelchairTest {
+	/** {@link WheelchairEntity#handles} charge la classe du fauteuil, un Mob : il faut le jeu amorcé. */
+	@BeforeAll
+	static void bootstrap() {
+		TestBootstrap.init();
+	}
+
 	@Test
 	void turningTheWheelsTakesBothArms() {
 		assertTrue(Wheelchairs.canPropel(true, true));
