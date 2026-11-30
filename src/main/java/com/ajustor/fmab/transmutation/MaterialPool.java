@@ -107,20 +107,30 @@ public final class MaterialPool {
 	 * @return faux, sans rien consommer, s'il n'y a pas assez de matière
 	 */
 	public boolean consume(int mass) {
+		return take(mass) >= 0;
+	}
+
+	/**
+	 * Comme {@link #consume(int)}, en disant combien de masse a été prise : un objet ne se coupe pas,
+	 * une bûche prise pour une dalle donne toute sa masse.
+	 *
+	 * @return la masse prise (au moins {@code mass}), ou -1, sans rien consommer, s'il n'y a pas assez
+	 */
+	public int take(int mass) {
 		if (available() < mass) {
-			return false;
+			return -1;
 		}
-		int remaining = mass;
+		int taken = 0;
 		for (Source s : sources) {
-			while (remaining > 0 && !s.stack.isEmpty()) {
+			while (taken < mass && !s.stack.isEmpty()) {
 				s.stack.shrink(1);
-				remaining -= s.unitMass;
+				taken += s.unitMass;
 			}
-			if (remaining <= 0) {
-				return true;
+			if (taken >= mass) {
+				break;
 			}
 		}
-		return remaining <= 0;
+		return taken;
 	}
 
 	/** Les valeurs d'échange déjà lues, par objet : valables tant que les tags ne changent pas. */
