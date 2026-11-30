@@ -140,7 +140,7 @@ public final class Eclipse {
 			announced = clock;
 			if (announcement == Announcement.TODAY) {
 				// Le matin du jour de l'éclipse, on le sent venir.
-				for (ServerPlayer p : overworld.players()) {
+				for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 					p.sendSystemMessage(Component.translatable("eclipse.fmab.today").withStyle(ChatFormatting.GOLD));
 				}
 				return;
@@ -149,7 +149,9 @@ public final class Eclipse {
 			NationalCircle circle = NationalCircle.get(server);
 			int required = FmabConfig.get().promisedDaySacrifices();
 			boolean holds = !circle.broken() && !circle.fatherFallen();
-			for (ServerPlayer p : overworld.players()) {
+			// Tout le pays le vit : ceux qui sont dans le Nether ou l'End, et ceux qui attendent de
+			// réapparaître (un joueur mort sort de la liste de son monde jusqu'à sa réapparition).
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 				p.sendSystemMessage(Component.translatable(starting ? "eclipse.fmab.begins" : "eclipse.fmab.ends"));
 				if (starting && circle.awake(required)) {
 					// Le Jour promis : le cercle national s'éveille, et Père avec lui.
