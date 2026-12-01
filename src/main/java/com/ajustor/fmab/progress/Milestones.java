@@ -72,7 +72,7 @@ public final class Milestones {
 		if (rank.atLeast(Rank.ALCHEMIST)) {
 			reach(p, "rank_alchemist");
 		}
-		if (rank.atLeast(Rank.STATE)) {
+		if (alchemist.commissioned()) {
 			reach(p, "rank_state");
 		}
 		if (rank.atLeast(Rank.GATE)) {

@@ -1,7 +1,6 @@
 package com.ajustor.fmab.client;
 
 import com.ajustor.fmab.FmabClientConfig;
-import com.ajustor.fmab.alchemy.glyph.Rank;
 import com.ajustor.fmab.gate.Restoration;
 import com.ajustor.fmab.item.GloveItem;
 import com.ajustor.fmab.registry.FmabAttachments;
@@ -41,7 +40,7 @@ public final class ItemHints {
 		}
 		if (stack.is(FmabItems.STATE_WATCH)) {
 			lines.add(hint("item.fmab.state_watch.hint", StateWatch.RANGE_BONUS, Math.round(StateWatch.SAVING * 100)));
-			if (player != null && !FmabAttachments.ALCHEMIST.getOrCreate(player).rank().atLeast(Rank.STATE)) {
+			if (player != null && !FmabAttachments.ALCHEMIST.getOrCreate(player).commissioned()) {
 				lines.add(Component.translatable("item.fmab.state_watch.inert").withStyle(ChatFormatting.RED));
 			}
 		} else if (stack.is(FmabItems.PHILOSOPHER_STONE_CORE)) {

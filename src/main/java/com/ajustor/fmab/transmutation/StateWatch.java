@@ -1,6 +1,5 @@
 package com.ajustor.fmab.transmutation;
 
-import com.ajustor.fmab.alchemy.glyph.Rank;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabItems;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +19,7 @@ public final class StateWatch {
 	}
 
 	public static boolean empowers(ServerPlayer player) {
-		if (!FmabAttachments.ALCHEMIST.getOrCreate(player).rank().atLeast(Rank.STATE)) {
+		if (!FmabAttachments.ALCHEMIST.getOrCreate(player).commissioned()) {
 			return false;
 		}
 		for (ItemStack stack : player.getInventory()) {

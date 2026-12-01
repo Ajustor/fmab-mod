@@ -79,9 +79,15 @@ public class KnowledgeScreen extends Screen {
 
 		graphics.centeredText(font, title, width / 2, top + 6, INK);
 		Component rank = Component.translatable(me.rank().translationKey());
+		if (me.commissioned()) {
+			rank = Component.translatable("knowledge.fmab.titled", rank, Component.translatable(AlchemistData.STATE_TITLE));
+		}
 		Component status = me.rank() == Rank.APPRENTICE
 				? Component.translatable("knowledge.fmab.toward_alchemist", rank, knowledge.totalMastery(),
 						Knowledge.ALCHEMIST_MASTERY)
+				: me.rank() == Rank.ALCHEMIST
+				? Component.translatable("knowledge.fmab.toward_master", rank, knowledge.totalMastery(),
+						Knowledge.MASTER_MASTERY)
 				: Component.translatable("knowledge.fmab.rank", rank, knowledge.totalMastery());
 		graphics.centeredText(font, status, width / 2, top + 18, FADED);
 		graphics.text(font, karmaLine(), left + 8, top + 6, FADED, false);

@@ -16,6 +16,11 @@ import java.util.Set;
 public final class Knowledge {
 	/** Maîtrise totale à partir de laquelle un Apprenti devient Alchimiste. */
 	public static final int ALCHEMIST_MASTERY = 60;
+	/**
+	 * Maîtrise totale à partir de laquelle un Alchimiste devient Maître : les cercles d'un Alchimiste
+	 * d'État, sans le titre (une centaine de transmutations réussies).
+	 */
+	public static final int MASTER_MASTERY = 300;
 	/** Maîtrise gagnée par effet réussi. */
 	public static final int MASTERY_PER_EFFECT = 3;
 	/** Ce que chaque point de maîtrise d'une école retire au coût en concentration de ses effets. */

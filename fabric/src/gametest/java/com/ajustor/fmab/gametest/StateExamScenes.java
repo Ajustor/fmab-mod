@@ -5,6 +5,7 @@ import com.ajustor.fmab.alchemy.Treatise;
 import com.ajustor.fmab.alchemy.drawing.Drawing;
 import com.ajustor.fmab.alchemy.glyph.Glyph;
 import com.ajustor.fmab.alchemy.glyph.Rank;
+import com.ajustor.fmab.alchemy.knowledge.Knowledge;
 import com.ajustor.fmab.block.CircleMedium;
 import com.ajustor.fmab.block.CircleSize;
 import com.ajustor.fmab.block.TransmutationCircleBlock;
@@ -18,6 +19,7 @@ import com.ajustor.fmab.registry.FmabItems;
 import com.ajustor.fmab.state.StateExam;
 import com.ajustor.fmab.transmutation.AlchemyRules;
 import com.ajustor.fmab.transmutation.Concentration;
+import com.ajustor.fmab.transmutation.StateWatch;
 import com.ajustor.fmab.transmutation.Transmutation;
 import com.google.gson.JsonParser;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -104,6 +106,39 @@ public class StateExamScenes implements FabricClientGameTest {
 			boolean accepted = sp.getServer().computeOnServer(server ->
 					StateExam.giveItems(server.getPlayerList().getPlayers().getFirst()));
 			check(accepted, "avec le cercle à deux étages, l'examinateur devrait accepter les objets");
+
+			// Reçu : un titre et une montre, pas les cercles d'un Maître ; ceux-là, c'est la pratique qui les donne.
+			String passed = sp.getServer().computeOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				StateExam.pass(p);
+				AlchemistData me = FmabAttachments.ALCHEMIST.getOrCreate(p);
+				return me.rank() + " " + me.commissioned() + " " + StateWatch.empowers(p);
+			});
+			check(passed.equals("ALCHEMIST true true"),
+					"l'examen devrait donner le titre et la montre, pas le rang de Maître : " + passed);
+			String practised = sp.getServer().computeOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				var level = p.level();
+				float before = Concentration.max(p);
+				AlchemistData me = FmabAttachments.ALCHEMIST.getOrCreate(p);
+				FmabAttachments.ALCHEMIST.set(p, me.addMastery("earth", Knowledge.MASTER_MASTERY - me.totalMastery() - 1));
+				float almost = Concentration.max(p);
+				BlockPos circle = new BlockPos(0, -60, 4);
+				BlockState state = ((TransmutationCircleBlock) FmabBlocks.TRANSMUTATION_CIRCLE)
+						.stateFor(Direction.UP, Direction.SOUTH, CircleMedium.CHALK);
+				level.setBlockAndUpdate(circle, state);
+				if (level.getBlockEntity(circle) instanceof TransmutationCircleBlockEntity be) {
+					be.setDrawing(planB);
+				}
+				Concentration.set(p, Concentration.max(p));
+				Transmutation.Result again = Transmutation.activate(level, circle, state, planB, p, CircleSize.NORMAL);
+				me = FmabAttachments.ALCHEMIST.getOrCreate(p);
+				return again + " " + me.rank() + " " + me.commissioned() + " " + (almost > before) + " "
+						+ (Concentration.max(p) >= Rank.STATE.maxConcentration());
+			});
+			System.out.println("[fmab-gametest] pratique jusqu'au Maître : " + practised);
+			check(practised.equals("DONE STATE true true true"),
+					"la pratique devrait faire le Maître et grandir la concentration : " + practised);
 		}
 	}
 
