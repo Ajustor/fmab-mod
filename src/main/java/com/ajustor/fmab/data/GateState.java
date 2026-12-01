@@ -36,18 +36,44 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 	 * @param ambition  ce qui a été tenté
 	 * @param severe    échec grave : le corps entier sera pris
 	 * @param ticks     temps écoulé depuis l'arrivée ; négatif tant qu'on n'y est pas
+	 * @param choice    ce qu'a répondu l'alchimiste qui revient devant une Porte déjà ouverte :
+	 *                  {@link #UNDECIDED}, {@link #REOPEN} ou {@link #STAYING}
 	 */
-	public record Visit(String dimension, BlockPos origin, int ambition, boolean severe, int ticks) {
+	public record Visit(String dimension, BlockPos origin, int ambition, boolean severe, int ticks, int choice) {
+		/** Rien de décidé : à la première visite, la Porte s'ouvre sans rien demander. */
+		public static final int UNDECIDED = 0;
+		/** Il a choisi de rouvrir sa Porte : la visite suit son cours. */
+		public static final int REOPEN = 1;
+		/** Il reste dans l'Espace blanc, sans rouvrir : il demandera à la Vérité de le renvoyer. */
+		public static final int STAYING = 2;
+
 		public static final Codec<Visit> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("dimension").forGetter(Visit::dimension),
 				BlockPos.CODEC.fieldOf("origin").forGetter(Visit::origin),
 				Codec.INT.fieldOf("ambition").forGetter(Visit::ambition),
 				Codec.BOOL.fieldOf("severe").forGetter(Visit::severe),
-				Codec.INT.fieldOf("ticks").forGetter(Visit::ticks)
+				Codec.INT.fieldOf("ticks").forGetter(Visit::ticks),
+				Codec.INT.optionalFieldOf("choice", UNDECIDED).forGetter(Visit::choice)
 		).apply(i, Visit::new));
 
+		public Visit(String dimension, BlockPos origin, int ambition, boolean severe, int ticks) {
+			this(dimension, origin, ambition, severe, ticks, UNDECIDED);
+		}
+
 		public Visit tick() {
-			return new Visit(dimension, origin, ambition, severe, ticks + 1);
+			return new Visit(dimension, origin, ambition, severe, ticks + 1, choice);
+		}
+
+		public Visit withChoice(int value) {
+			return new Visit(dimension, origin, ambition, severe, ticks, value);
+		}
+
+		public Visit withTicks(int value) {
+			return new Visit(dimension, origin, ambition, severe, value, choice);
+		}
+
+		public boolean staying() {
+			return choice == STAYING;
 		}
 	}
 

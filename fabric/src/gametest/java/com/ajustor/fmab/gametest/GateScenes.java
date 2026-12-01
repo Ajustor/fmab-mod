@@ -12,6 +12,8 @@ import com.ajustor.fmab.data.GateState;
 import com.ajustor.fmab.gate.BodyPart;
 import com.ajustor.fmab.gate.GateOfTruth;
 import com.ajustor.fmab.gate.SoulArmor;
+import com.ajustor.fmab.client.screen.TruthScreen;
+import com.ajustor.fmab.network.TruthChoicePayload;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabBlocks;
 import com.ajustor.fmab.transmutation.AlchemyRules;
@@ -31,6 +33,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Map;
@@ -175,6 +178,10 @@ public class GateScenes implements FabricClientGameTest {
 					"la visite devrait être terminée");
 			context.takeScreenshot("gate_10_back_home");
 
+			// 3b. Il revient : la Porte déjà ouverte, la Vérité demande s'il faut la rouvrir. Il reste
+			// chez lui, y pose un bloc, puis demande à rentrer : rien n'est pris.
+			stays(context, sp);
+
 			// 4. Une âme en armure, qui n'a plus que son sceau à donner, rouvre la Porte : la Vérité
 			// l'arrache, mais l'âme revient dans sa propre armure, cabossée, sans avoir rien laissé
 			// derrière elle.
@@ -198,6 +205,9 @@ public class GateScenes implements FabricClientGameTest {
 		body(context, sp);
 		cast(context, sp);
 		context.waitFor(mc -> mc.player != null && mc.player.level().dimension() == GateOfTruth.WHITE_SPACE, 20 * 15);
+		// La Porte déjà ouverte : la Vérité demande, il la rouvre.
+		waitForQuestion(context, sp);
+		answer(sp, TruthChoicePayload.REOPEN);
 		context.waitFor(mc -> mc.player != null && mc.player.level().dimension() != GateOfTruth.WHITE_SPACE, 20 * 40);
 		context.waitTicks(20);
 		check(server(sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).visit().isEmpty()),
@@ -214,6 +224,69 @@ public class GateScenes implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		context.waitTicks(5);
 		context.takeScreenshot("gate_11_soul_back_in_armor");
+	}
+
+	/**
+	 * Une seconde visite : la Vérité pose la question et la visite l'attend. Il reste dans l'Espace
+	 * blanc, qui ne le rejette plus, y construit, puis rentre sur son cercle sans rien payer.
+	 */
+	private static void stays(ClientGameTestContext context, TestSingleplayerContext sp) {
+		int openings = server(sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).openings());
+		check(openings == 1, "la Porte devrait avoir été ouverte une fois : " + openings);
+		server(sp, (level, p) -> {
+			Concentration.set(p, Concentration.max(p));
+			return null;
+		});
+		body(context, sp);
+		cast(context, sp);
+		context.waitFor(mc -> mc.player != null && mc.player.level().dimension() == GateOfTruth.WHITE_SPACE, 20 * 15);
+		waitForQuestion(context, sp);
+		context.waitFor(mc -> mc.gui.screen() instanceof TruthScreen, 20 * 5);
+		context.takeScreenshot("gate_10b_reopen_question");
+		context.setScreen(() -> null);
+		context.waitTicks(40);
+		check(visitTicks(sp) == GateOfTruth.QUESTION, "la visite devrait attendre la réponse : " + visitTicks(sp));
+
+		answer(sp, TruthChoicePayload.STAY);
+		check(server(sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).visit().map(GateState.Visit::staying)
+				.orElse(false)), "il devrait rester dans l'Espace blanc");
+		BlockPos chest = server(sp, (level, p) -> {
+			BlockPos at = p.blockPosition().east(2);
+			level.setBlockAndUpdate(at, Blocks.CHEST.defaultBlockState());
+			return at;
+		});
+		context.waitTicks(100);
+		check(server(sp, (level, p) -> level.dimension() == GateOfTruth.WHITE_SPACE),
+				"l'Espace blanc ne devrait plus le renvoyer");
+		check(server(sp, (level, p) -> level.getBlockState(chest).is(Blocks.CHEST)),
+				"ce qu'il pose chez lui devrait rester");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.waitTicks(5);
+		context.takeScreenshot("gate_10c_staying");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+
+		answer(sp, TruthChoicePayload.LEAVE);
+		context.waitFor(mc -> mc.player != null && mc.player.level().dimension() != GateOfTruth.WHITE_SPACE, 20 * 10);
+		context.waitTicks(10);
+		check(server(sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).visit().isEmpty()),
+				"la visite devrait être terminée");
+		check(server(sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).openings()) == 1,
+				"rentrer sans rouvrir ne devrait pas compter d'ouverture");
+		context.takeScreenshot("gate_10d_back_without_toll");
+	}
+
+	private static void waitForQuestion(ClientGameTestContext context, TestSingleplayerContext sp) {
+		for (int i = 0; i < 20 * 20 && visitTicks(sp) < GateOfTruth.QUESTION; i++) {
+			context.waitTick();
+		}
+		check(visitTicks(sp) == GateOfTruth.QUESTION, "la Vérité devrait poser sa question : " + visitTicks(sp));
+	}
+
+	private static void answer(TestSingleplayerContext sp, String choice) {
+		server(sp, (level, p) -> {
+			GateOfTruth.answer(p, choice);
+			return null;
+		});
 	}
 
 	/** Où en est la visite : -1 tant qu'il n'est pas devant sa Porte. */

@@ -7,16 +7,23 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
- * Ce que l'âme errante répond à la Vérité.
+ * Ce que l'alchimiste répond à la Vérité (voir {@link OpenTruthPayload}).
  *
- * @param restart vrai pour repartir de zéro, faux pour être rappelée dans un de ses sceaux
+ * @param choice {@link #RECALL} ou {@link #RESTART} pour une âme errante ; {@link #REOPEN},
+ *               {@link #STAY} ou {@link #LEAVE} pour qui revient devant sa Porte
  */
-public record TruthChoicePayload(int entityId, boolean restart) implements CustomPacketPayload {
+public record TruthChoicePayload(int entityId, String choice) implements CustomPacketPayload {
+	public static final String RECALL = "recall";
+	public static final String RESTART = "restart";
+	public static final String REOPEN = "reopen";
+	public static final String STAY = "stay";
+	public static final String LEAVE = "leave";
+
 	public static final Type<TruthChoicePayload> TYPE = new Type<>(Fmab.id("truth_choice"));
 
 	public static final StreamCodec<ByteBuf, TruthChoicePayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, TruthChoicePayload::entityId,
-			ByteBufCodecs.BOOL, TruthChoicePayload::restart,
+			ByteBufCodecs.STRING_UTF8, TruthChoicePayload::choice,
 			TruthChoicePayload::new);
 
 	@Override
