@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -32,6 +33,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -127,8 +129,18 @@ public final class HumanTransmutation {
 		GateState gate = FmabAttachments.GATE.getOrCreate(caster);
 		AABB area = new AABB(circle).inflate(REACH, 1, REACH);
 		List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, area, ItemEntity::isAlive);
-		int sets = sets(items);
-		consume(level, items, sets, Vec3.atCenterOf(circle));
+		List<ItemStack> held = ingredients(items, caster);
+		int sets = setsOf(held);
+		if (sets == 0) {
+			// Dire ce qui manquait : sans quoi, on croirait que la Vérité prend tout au hasard.
+			caster.sendSystemMessage(Component.translatable("gate.fmab.missing", missing(held)));
+			// La matière posée se perd dans l'échec ; celle du sac reste au sac.
+			consume(level, items.stream().map(ItemEntity::getItem).toList(), 0, caster, Vec3.atCenterOf(circle));
+			settle(items);
+		} else {
+			consume(level, held, sets, caster, Vec3.atCenterOf(circle));
+			settle(items);
+		}
 
 		// Les « matériaux humains » : villageois et joueurs debout dans le cercle.
 		int humans = level.getEntitiesOfClass(LivingEntity.class, area,
@@ -158,7 +170,8 @@ public final class HumanTransmutation {
 	static void createBeing(ServerPlayer caster, ServerLevel level, BlockPos circle, BeingKind kind) {
 		AABB area = new AABB(circle).inflate(REACH, 1, REACH);
 		List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, area, ItemEntity::isAlive);
-		if (sets(items) == 0) {
+		List<ItemStack> held = ingredients(items, caster);
+		if (setsOf(held) == 0) {
 			caster.sendSystemMessage(Component.translatable("gate.fmab.being.no_body"));
 			return;
 		}
@@ -171,7 +184,8 @@ public final class HumanTransmutation {
 		if (being == null) {
 			return;
 		}
-		consume(level, items, 1, Vec3.atCenterOf(circle));
+		consume(level, held, 1, caster, Vec3.atCenterOf(circle));
+		settle(items);
 		PhilosopherStones.drain(caster, stone.get(), BEING_SOUL);
 		bleed(caster, level);
 		being.setPos(Vec3.atBottomCenterOf(circle));
@@ -197,43 +211,94 @@ public final class HumanTransmutation {
 				0.3, 0.3, 0.3, 0.1);
 	}
 
+	/** Les objets posés, une fois servis : vides, ils disparaissent ; entamés, le client le voit. */
+	private static void settle(List<ItemEntity> items) {
+		for (ItemEntity e : items) {
+			if (e.getItem().isEmpty()) {
+				e.discard();
+			} else {
+				e.setItem(e.getItem().copy());
+			}
+		}
+	}
+
 	/** Combien de corps complets les ingrédients posés permettent. */
 	public static int sets(List<ItemEntity> items) {
+		return setsOf(items.stream().map(ItemEntity::getItem).toList());
+	}
+
+	/** Combien de corps complets ces piles permettent. */
+	public static int setsOf(List<ItemStack> stacks) {
 		int sets = Integer.MAX_VALUE;
 		for (Ingredient ingredient : INGREDIENTS) {
-			int count = 0;
-			for (ItemEntity e : items) {
-				if (ingredient.matches().test(e.getItem())) {
-					count += e.getItem().getCount();
-				}
-			}
-			sets = Math.min(sets, count / ingredient.count());
+			sets = Math.min(sets, count(stacks, ingredient) / ingredient.count());
 		}
 		return sets;
+	}
+
+	private static int count(List<ItemStack> stacks, Ingredient ingredient) {
+		int count = 0;
+		for (ItemStack stack : stacks) {
+			if (ingredient.matches().test(stack)) {
+				count += stack.getCount();
+			}
+		}
+		return count;
+	}
+
+	/**
+	 * Les ingrédients à portée : ceux posés autour du cercle d'abord, puis ceux du sac de
+	 * l'alchimiste, qui ramasse sans y penser ce qu'il vient de jeter s'il se tient sur son cercle.
+	 */
+	static List<ItemStack> ingredients(List<ItemEntity> items, ServerPlayer caster) {
+		List<ItemStack> out = new ArrayList<>();
+		items.forEach(e -> out.add(e.getItem()));
+		for (ItemStack stack : caster.getInventory()) {
+			if (!stack.isEmpty() && INGREDIENTS.stream().anyMatch(i -> i.matches().test(stack))) {
+				out.add(stack);
+			}
+		}
+		return out;
+	}
+
+	/** Ce qui manque pour un corps : « 3 × charbon, 1 × seau d'eau ». */
+	static Component missing(List<ItemStack> stacks) {
+		MutableComponent out = Component.empty();
+		boolean first = true;
+		for (Ingredient ingredient : INGREDIENTS) {
+			int lacking = ingredient.count() - count(stacks, ingredient);
+			if (lacking <= 0) {
+				continue;
+			}
+			if (!first) {
+				out.append(", ");
+			}
+			first = false;
+			out.append(lacking + " × ").append(Component.translatable(ingredient.nameKey()));
+		}
+		return out;
 	}
 
 	/**
 	 * Les ingrédients sont consommés : pour chaque corps tenté, ou tous si le compte n'y est pas (la
 	 * matière se perd dans l'échec). Les seaux d'eau rendent leur seau.
 	 */
-	private static void consume(ServerLevel level, List<ItemEntity> items, int sets, Vec3 at) {
+	private static void consume(ServerLevel level, List<ItemStack> stacks, int sets, ServerPlayer caster, Vec3 at) {
 		for (Ingredient ingredient : INGREDIENTS) {
 			int left = sets == 0 ? Integer.MAX_VALUE : sets * ingredient.count();
-			for (ItemEntity e : items) {
-				ItemStack stack = e.getItem();
+			for (ItemStack stack : stacks) {
 				if (left <= 0 || !ingredient.matches().test(stack)) {
 					continue;
 				}
 				int taken = Math.min(left, stack.getCount());
 				left -= taken;
-				if (stack.is(Items.WATER_BUCKET)) {
-					level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, new ItemStack(Items.BUCKET, taken)));
-				}
+				boolean bucket = stack.is(Items.WATER_BUCKET);
 				stack.shrink(taken);
-				if (stack.isEmpty()) {
-					e.discard();
-				} else {
-					e.setItem(stack);
+				if (bucket) {
+					ItemStack empty = new ItemStack(Items.BUCKET, taken);
+					if (!caster.getInventory().add(empty)) {
+						level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, empty));
+					}
 				}
 			}
 		}

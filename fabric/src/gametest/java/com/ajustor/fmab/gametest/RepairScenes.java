@@ -98,6 +98,25 @@ public class RepairScenes implements FabricClientGameTest {
 			check(!cast(context, sp, circle(sp, "copper")), "le cuivre ne devrait pas réparer le diamant");
 			int max = new ItemStack(Items.DIAMOND_SWORD).getMaxDamage();
 			check(damageOf(sp, Items.DIAMOND_SWORD) == max / 2, "l'épée en diamant devrait rester abîmée");
+
+			// La Pierre en main remplace la matière : pas un lingot, et la pioche est réparée, payée en âmes.
+			clear(context, sp);
+			int soulsBefore = sp.getServer().computeOnServer(server -> {
+				ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+				ItemStack stone = new ItemStack(com.ajustor.fmab.registry.FmabItems.PHILOSOPHER_STONE);
+				p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, stone);
+				return com.ajustor.fmab.item.PhilosopherStoneItem.souls(stone);
+			});
+			drop(sp, worn(Items.IRON_PICKAXE));
+			context.waitTicks(5);
+			check(cast(context, sp, circle(sp, "iron")), "la Pierre devrait réparer sans lingot");
+			check(damageOf(sp, Items.IRON_PICKAXE) == 0, "la pioche devrait être réparée par la Pierre : usure "
+					+ damageOf(sp, Items.IRON_PICKAXE));
+			int soulsAfter = sp.getServer().computeOnServer(server -> com.ajustor.fmab.item.PhilosopherStoneItem.souls(
+					server.getPlayerList().getPlayers().getFirst().getOffhandItem()));
+			System.out.println("[fmab-gametest] réparation par la Pierre : âmes " + soulsBefore + " -> " + soulsAfter);
+			check(soulsBefore - soulsAfter >= 3, "la matière devrait coûter des âmes en plus du cercle : "
+					+ soulsBefore + " -> " + soulsAfter);
 		}
 	}
 

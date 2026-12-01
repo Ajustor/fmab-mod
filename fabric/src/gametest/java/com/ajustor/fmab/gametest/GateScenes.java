@@ -101,8 +101,12 @@ public class GateScenes implements FabricClientGameTest {
 					"un Alchimiste devrait avoir une mince chance de tenir le cercle : " + chances[0]);
 			check(chances[1] == 1, "un Alchimiste d'État devrait le tenir : " + chances[1]);
 
-			// 1. Le cercle s'active : les bras jaillissent du sol et l'aspirent.
-			body(context, sp);
+			// 1. Le cercle s'active : les bras jaillissent du sol et l'aspirent. Les ingrédients sont dans
+			// le sac, comme chez qui les a jetés puis ramassés en marchant sur son cercle.
+			server(sp, (level, p) -> {
+				BODY.forEach((item, count) -> p.getInventory().add(new ItemStack(item, count)));
+				return null;
+			});
 			cast(context, sp);
 			for (int i = 0; i < 100 && !server(sp, (level, p) ->
 					FmabAttachments.GATE.getOrCreate(p).visit().isPresent()); i++) {
@@ -110,6 +114,10 @@ public class GateScenes implements FabricClientGameTest {
 			}
 			check(server(sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).visit().isPresent()),
 					"le cercle devrait happer l'alchimiste");
+			check(server(sp, (level, p) -> !FmabAttachments.GATE.getOrCreate(p).visit().get().severe()),
+					"un corps complet dans le sac ne devrait pas coûter le corps entier");
+			check(server(sp, (level, p) -> !p.getInventory().contains(new ItemStack(Items.COAL))),
+					"les ingrédients du sac devraient être consommés");
 			// Pendant l'aspiration, il oublie tout : c'est la Porte qui doit tout lui apprendre.
 			server(sp, (level, p) -> {
 				FmabAttachments.ALCHEMIST.set(p, FmabAttachments.ALCHEMIST.getOrCreate(p).forgetAll());
