@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.29.0 — 2026-12-01
+
+### New features
+
+- The Master Alchemist rank (great circles) is earned through practice, at 300 mastery points; State Alchemist becomes a military title (watch, missions, Scar). Maximum concentration grows with mastery, up to 100 (150 with the Gate).
 ## 1.28.0 — 2026-11-30
 
 ### New features

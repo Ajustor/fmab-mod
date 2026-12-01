@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.29.0 — 2026-12-01
+
+### Nouveautés
+
+- Le rang de Maître alchimiste (les grands cercles) se gagne par la pratique, à 300 points de maîtrise ; Alchimiste d'État devient un titre militaire (montre, missions, Scar). La concentration maximale grandit avec la maîtrise, jusqu'à 100 (150 avec la Porte).
 ## 1.28.0 — 2026-11-30
 
 ### Nouveautés
