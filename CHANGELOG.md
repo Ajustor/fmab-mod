@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.32.0 — 2026-12-01
+
+### New features
+
+- Carrying a Philosopher's Stone no longer makes you glow; nearby monsters still sense it and come running.
+- The Body tab has a hideaway for the Philosopher's Stone: stored there, monsters no longer sense it, but you must take it back in hand to transmute.
+- Chimeras take the form of what you fuse (lion-wolf, griffon, horned beast, salamander, stitched thing), and a villager with a dog gives Tucker's human chimera, which speaks. Both beings rise and fuse before your eyes.
+- New operator command /fmab restore <players> [part|all]: it gives a player back a limb, their sight, their organs, their body, or everything they lost.
+- New operator command /fmab amputate <players> <part>, which takes a limb, the sight or the organs. The misshapen creature of a human transmutation is smaller.
+- Filling a vial with your blood always costs health, even right after joining the world.
+
+### Fixes
+
+- The Truth no longer mostly takes your sight: sight weighs like an arm, past Gate openings weigh less on the toll, and what you carry in your bag no longer counts. The basin no longer duplicates buckets.
+- New operator command /fmab ambition <players> [set <n>]: it shows Gate openings, ambition and the odds of the next toll, and can set the number of Gate openings.
+- The Truth now takes your sight only about one time in ten.
 ## 1.31.0 — 2026-12-01
 
 ### New features

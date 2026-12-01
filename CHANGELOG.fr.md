@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## 1.32.0 — 2026-12-01
+
+### Nouveautés
+
+- Porter une Pierre philosophale ne fait plus luire ; les monstres alentour la sentent toujours et accourent.
+- La page du corps a une cache pour la Pierre philosophale : rangée là, les monstres ne la sentent plus, mais il faut la reprendre en main pour transmuter.
+- La chimère prend la forme de ce qu'on fond (lion-loup, griffon, bête cornue, salamandre, chose cousue), et un villageois avec un chien donne la chimère humaine de Tucker, qui parle. Les deux êtres s'élèvent et se fondent sous vos yeux.
+- Nouvelle commande d'opérateur /fmab restore <joueurs> [partie|all] : elle rend à un joueur un membre, la vue, les organes, son corps, ou tout ce qu'il a perdu.
+- Nouvelle commande d'opérateur /fmab amputate <joueurs> <partie>, qui prend un membre, la vue ou les organes. La créature difforme d'une transmutation humaine est plus petite.
+- Remplir une fiole de son sang coûte toujours de la vie, même juste après l'arrivée dans le monde.
+
+### Corrections
+
+- La Vérité ne prend plus surtout la vue : la vue pèse comme un bras, les Portes déjà ouvertes alourdissent moins le péage, et ce qu'on porte dans son sac ne compte plus. La bassine ne double plus les seaux.
+- Nouvelle commande d'opérateur /fmab ambition <joueurs> [set <n>] : elle montre les Portes ouvertes, l'ambition et les chances du prochain péage, et peut fixer le nombre de Portes ouvertes.
+- La Vérité ne prend plus la vue qu'une fois sur dix environ.
 ## 1.31.0 — 2026-12-01
 
 ### Nouveautés
