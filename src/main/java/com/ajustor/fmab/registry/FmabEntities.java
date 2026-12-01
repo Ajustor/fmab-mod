@@ -456,8 +456,8 @@ public final class FmabEntities {
 	public static final EntityType<FailedTransmutationEntity> FAILED_TRANSMUTATION = Platform.get().content().register(
 			BuiltInRegistries.ENTITY_TYPE, FAILED_TRANSMUTATION_KEY,
 			EntityType.Builder.<FailedTransmutationEntity>of(FailedTransmutationEntity::new, MobCategory.MONSTER)
-					.sized(1.5F, 1.0F)
-					.eyeHeight(0.7F)
+					.sized(0.9F, 0.6F)
+					.eyeHeight(0.42F)
 					.clientTrackingRange(10)
 					.build(FAILED_TRANSMUTATION_KEY));
 
