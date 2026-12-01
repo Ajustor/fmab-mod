@@ -39,6 +39,9 @@ public final class BodyContainer implements Container {
 
 	@Override
 	public ItemStack getItem(int index) {
+		if (index == BodyMenu.HIDDEN_STONE) {
+			return FmabAttachments.HIDDEN_STONE.getOrCreate(player);
+		}
 		BodyPart limb = BodyMenu.limb(index);
 		if (limb != null) {
 			return FmabAttachments.AUTOMAIL.getOrCreate(player).get(limb);
@@ -57,6 +60,11 @@ public final class BodyContainer implements Container {
 			// L'automail reste branché : seule Winry le retire.
 			return ItemStack.EMPTY;
 		}
+		if (index == BodyMenu.HIDDEN_STONE) {
+			ItemStack stone = getItem(index);
+			FmabAttachments.HIDDEN_STONE.set(player, ItemStack.EMPTY);
+			return stone;
+		}
 		ItemStack glove = getItem(index);
 		if (!glove.isEmpty()) {
 			setGlove(index, ItemStack.EMPTY);
@@ -66,6 +74,10 @@ public final class BodyContainer implements Container {
 
 	@Override
 	public void setItem(int index, ItemStack stack) {
+		if (index == BodyMenu.HIDDEN_STONE) {
+			FmabAttachments.HIDDEN_STONE.set(player, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
+			return;
+		}
 		BodyPart limb = BodyMenu.limb(index);
 		if (limb == null) {
 			setGlove(index, stack);

@@ -41,6 +41,16 @@ public final class FmabAttachments {
 			.register(Fmab.id("notebook"));
 
 	/** Les gants portés, à gauche et à droite. */
+	/**
+	 * La Pierre philosophale cachée sur soi (page du corps) : les monstres ne la sentent pas, mais
+	 * on ne transmute pas avec. Elle tombe à la mort, comme le reste du sac.
+	 */
+	public static final DataSlot<net.minecraft.world.item.ItemStack> HIDDEN_STONE =
+			DataSlot.<net.minecraft.world.item.ItemStack>builder()
+					.persistent(net.minecraft.world.item.ItemStack.OPTIONAL_CODEC)
+					.initializer(() -> net.minecraft.world.item.ItemStack.EMPTY)
+					.register(Fmab.id("hidden_stone"));
+
 	public static final DataSlot<Gloves> GLOVES = DataSlot.<Gloves>builder()
 			.persistent(Gloves.CODEC)
 			.initializer(() -> Gloves.NONE)
