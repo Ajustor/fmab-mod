@@ -89,7 +89,12 @@ public final class HumanTransmutation {
 			new Ingredient("gate.fmab.ingredient.silicon", s -> s.is(Items.QUARTZ) || s.is(Items.STRING)
 					|| s.is(Items.FEATHER), 1));
 	/** Les Portes déjà ouvertes alourdissent le péage, mais pas sans fin. */
-	static final int MAX_OPENINGS_WEIGHT = 3;
+	public static final int MAX_OPENINGS_WEIGHT = 3;
+	/** L'ambition qu'on porte avant même de tracer : les Portes déjà ouvertes, jusqu'à trois. */
+	public static int baseAmbition(GateState gate) {
+		return Math.min(gate.openings(), MAX_OPENINGS_WEIGHT);
+	}
+
 	/** Ce que coûte au karma une bête sacrifiée pour en faire un corps. */
 	private static final int BEAST_KARMA = -5;
 
@@ -179,7 +184,7 @@ public final class HumanTransmutation {
 		int humans = level.getEntitiesOfClass(LivingEntity.class, area,
 				e -> e != caster && e.isAlive() && (e instanceof AbstractVillager || e instanceof Player)).size();
 		boolean severe = sets == 0;
-		int ambition = Math.max(0, sets - 1) + 2 * humans + Math.min(gate.openings(), MAX_OPENINGS_WEIGHT)
+		int ambition = Math.max(0, sets - 1) + 2 * humans + baseAmbition(gate)
 				+ (beast ? 1 : 0);
 
 		bleed(caster, level);

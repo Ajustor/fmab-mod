@@ -11,6 +11,15 @@ import com.ajustor.fmab.transmutation.Concentration;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.EntityArgument;
+import com.ajustor.fmab.data.GateState;
+import com.ajustor.fmab.gate.BodyPart;
+import com.ajustor.fmab.gate.HumanTransmutation;
+import com.ajustor.fmab.gate.TollChooser;
+import net.minecraft.network.chat.MutableComponent;
+import java.util.Collection;
+import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -94,6 +103,20 @@ public final class FmabCommands {
 											return 1;
 										})))
 						// Oublie la réponse à l'offre de Père et fait venir les homonculus tout de suite.
+						// L'ambition qu'on porte devant la Porte : la voir, ou fixer le nombre de Portes ouvertes.
+						.then(Commands.literal("ambition")
+								.then(Commands.argument("targets", EntityArgument.players())
+										.executes(c -> ambition(c.getSource(), EntityArgument.getPlayers(c, "targets")))
+										.then(Commands.literal("set")
+												.then(Commands.argument("openings", IntegerArgumentType.integer(0, 100))
+														.executes(c -> {
+															int openings = IntegerArgumentType.getInteger(c, "openings");
+															for (ServerPlayer target : EntityArgument.getPlayers(c, "targets")) {
+																FmabAttachments.GATE.set(target,
+																		FmabAttachments.GATE.getOrCreate(target).withOpenings(openings));
+															}
+															return ambition(c.getSource(), EntityArgument.getPlayers(c, "targets"));
+														})))))
 						.then(Commands.literal("offer").executes(c -> {
 							ServerPlayer p = c.getSource().getPlayerOrException();
 							FmabAttachments.RECRUITMENT.remove(p);
@@ -101,6 +124,35 @@ public final class FmabCommands {
 							c.getSource().sendSuccess(() -> Component.translatable("command.fmab.offer"), false);
 							return 1;
 						}))));
+	}
+
+	/**
+	 * L'ambition de chaque joueur : ses Portes ouvertes, l'ambition de base qui en découle, et ses
+	 * chances au prochain péage (sans corps en trop ni humain dans le cercle, qui l'alourdissent).
+	 */
+	private static int ambition(CommandSourceStack source, Collection<ServerPlayer> targets) {
+		for (ServerPlayer target : targets) {
+			GateState gate = FmabAttachments.GATE.getOrCreate(target);
+			int base = HumanTransmutation.baseAmbition(gate);
+			Map<BodyPart, Double> odds = TollChooser.odds(gate.lost(), base);
+			MutableComponent line = Component.empty();
+			if (odds.isEmpty()) {
+				line.append(Component.translatable("command.fmab.ambition.body"));
+			}
+			boolean first = true;
+			for (Map.Entry<BodyPart, Double> e : odds.entrySet()) {
+				if (!first) {
+					line.append(", ");
+				}
+				first = false;
+				line.append(Component.translatable("command.fmab.ambition.part",
+						Component.translatable("command.fmab.ambition.part." + e.getKey().serializedName()),
+						Math.round(e.getValue() * 100)));
+			}
+			source.sendSuccess(() -> Component.translatable("command.fmab.ambition", target.getDisplayName(),
+					gate.openings(), base, HumanTransmutation.MAX_OPENINGS_WEIGHT, line), false);
+		}
+		return targets.size();
 	}
 
 	private static AlchemistData data(ServerPlayer player) {

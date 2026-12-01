@@ -60,6 +60,18 @@ class GateTest {
 		assertTrue(middling.get(BodyPart.SIGHT) < 250, "moins d'une chance sur quatre : " + middling);
 	}
 
+	/** Les chances qu'affiche la commande d'ambition : elles font cent pour cent, ce qui est perdu en moins. */
+	@Test
+	void theOddsAddUpWithoutWhatIsLost() {
+		Map<BodyPart, Double> odds = TollChooser.odds(Set.of(BodyPart.SIGHT), 0);
+		assertTrue(!odds.containsKey(BodyPart.SIGHT), "la vue déjà prise ne se reprend pas");
+		assertTrue(Math.abs(odds.values().stream().mapToDouble(Double::doubleValue).sum() - 1) < 1e-9, odds.toString());
+		assertTrue(TollChooser.odds(java.util.EnumSet.of(BodyPart.ORGANS, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG,
+				BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.SIGHT), 0).isEmpty(), "plus rien : le corps entier");
+		assertTrue(com.ajustor.fmab.gate.HumanTransmutation.baseAmbition(
+				com.ajustor.fmab.data.GateState.NONE.withOpenings(9)) == 3, "les Portes ouvertes comptent jusqu'à trois");
+	}
+
 	private static Map<BodyPart, Integer> histogram(int ambition) {
 		Map<BodyPart, Integer> out = new EnumMap<>(BodyPart.class);
 		for (BodyPart p : BodyPart.values()) {

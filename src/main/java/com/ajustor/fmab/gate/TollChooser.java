@@ -52,6 +52,26 @@ public final class TollChooser {
 		return intact.getLast();
 	}
 
+	/**
+	 * Les chances de chaque partie au prochain péage, sans échec grave : ce que montre la commande
+	 * d'ambition. Vide s'il ne reste rien à prendre (le corps entier part).
+	 */
+	public static java.util.Map<BodyPart, Double> odds(Set<BodyPart> lost, int ambition) {
+		java.util.Map<BodyPart, Double> out = new java.util.EnumMap<>(BodyPart.class);
+		int total = 0;
+		for (BodyPart part : CANDIDATES) {
+			if (!lost.contains(part)) {
+				total += weight(part, ambition);
+			}
+		}
+		for (BodyPart part : CANDIDATES) {
+			if (!lost.contains(part)) {
+				out.put(part, weight(part, ambition) / (double) total);
+			}
+		}
+		return out;
+	}
+
 	public static int weight(BodyPart part, int ambition) {
 		return part.baseWeight() + Math.max(0, ambition) * part.severity();
 	}

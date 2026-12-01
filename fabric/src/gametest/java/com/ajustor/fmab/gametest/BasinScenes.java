@@ -139,6 +139,11 @@ public class BasinScenes implements FabricClientGameTest {
 			});
 			check(beast.equals("visite false true true"), "la bête du cercle devrait donner son corps : " + beast);
 
+			// La commande d'ambition fixe le nombre de Portes ouvertes.
+			sp.getServer().runCommand("fmab ambition @a set 5");
+			int openings = server(sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).openings());
+			check(openings == 5, "la commande devrait fixer les Portes ouvertes à cinq : " + openings);
+
 			// 5. Ce qu'apporte chaque objet à un corps, dans son infobulle.
 			boolean told = context.computeOnClient(mc -> {
 				java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
