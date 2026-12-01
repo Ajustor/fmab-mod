@@ -49,7 +49,8 @@ public final class BloodVials {
 		}
 		ServerLevel level = player.level();
 		if (!player.isCreative()) {
-			player.hurtServer(level, level.damageSources().magic(), BLOOD);
+			// Son propre sang, pas un coup : ni l'armure ni l'invulnérabilité de l'arrivée n'y changent rien.
+			player.setHealth(player.getHealth() - BLOOD);
 			bottle.shrink(1);
 		}
 		ItemStack vial = new ItemStack(FmabItems.BLOOD_VIAL);
