@@ -93,6 +93,12 @@ public class BodyScreen extends AbstractContainerScreen<BodyMenu> {
 	/** Un emplacement vide montre le membre de chair, ou le vide qu'a laissé la Porte. */
 	private static void emptySlot(GuiGraphicsExtractor graphics, GateState gate, int index, int x, int y) {
 		BodyPart part = BodyMenu.limb(index);
+		if (index == BodyMenu.HIDDEN_STONE) {
+			// Une pierre en ombre.
+			graphics.fill(x + 5, y + 5, x + 11, y + 11, 0x40700010);
+			graphics.fill(x + 6, y + 4, x + 10, y + 12, 0x40700010);
+			return;
+		}
 		if (part == null) {
 			// Une main nue, en ombre.
 			graphics.fill(x + 5, y + 4, x + 11, y + 12, 0x40000000);
@@ -143,7 +149,10 @@ public class BodyScreen extends AbstractContainerScreen<BodyMenu> {
 		GateState gate = gate();
 		if (hoveredSlot != null && hoveredSlot.index < BodyMenu.SLOTS && !hoveredSlot.hasItem()) {
 			BodyPart part = BodyMenu.limb(hoveredSlot.index);
-			if (part == null) {
+			if (hoveredSlot.index == BodyMenu.HIDDEN_STONE) {
+				lines.add(Component.translatable("body_page.fmab.hidden_stone"));
+				lines.add(Component.translatable("body_page.fmab.hidden_stone.empty").withStyle(ChatFormatting.GRAY));
+			} else if (part == null) {
 				lines.add(Component.translatable(BodyMenu.leftGlove(hoveredSlot.index) ? "body_page.fmab.glove.left"
 						: "body_page.fmab.glove.right"));
 				lines.add(Component.translatable("body_page.fmab.glove.empty").withStyle(ChatFormatting.GRAY));

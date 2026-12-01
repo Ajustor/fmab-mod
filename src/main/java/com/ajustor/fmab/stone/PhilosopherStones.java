@@ -82,6 +82,16 @@ public final class PhilosopherStones {
 	}
 
 	public static void register() {
+		// La Pierre cachée sur soi tombe avec le reste à la mort.
+		com.ajustor.fmab.platform.event.LivingEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer player) {
+				ItemStack hidden = com.ajustor.fmab.registry.FmabAttachments.HIDDEN_STONE.getOrCreate(player);
+				if (!hidden.isEmpty()) {
+					player.spawnAtLocation(player.level(), hidden.copy());
+					com.ajustor.fmab.registry.FmabAttachments.HIDDEN_STONE.set(player, ItemStack.EMPTY);
+				}
+			}
+		});
 		ServerEvents.END_TICK.register(server -> {
 			if (server.getTickCount() % 20 != 0) {
 				return;

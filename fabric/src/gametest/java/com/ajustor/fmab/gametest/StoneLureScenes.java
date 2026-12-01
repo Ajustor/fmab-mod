@@ -44,6 +44,27 @@ public class StoneLureScenes implements FabricClientGameTest {
 				return p.hasEffect(MobEffects.GLOWING) + " " + hunted;
 			});
 			check(seen.equals("false true"), "la Pierre ne fait plus luire, mais attire toujours les monstres : " + seen);
+
+			// Cachée sur soi (page du corps), la Pierre ne se sent plus : le zombie oublie le joueur.
+			sp.getServer().runOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				var body = new com.ajustor.fmab.gate.BodyContainer(p);
+				for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+					if (p.getInventory().getItem(i).is(FmabItems.PHILOSOPHER_STONE)) {
+						body.setItem(com.ajustor.fmab.gate.BodyMenu.HIDDEN_STONE, p.getInventory().removeItemNoUpdate(i));
+					}
+				}
+				p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(16)).forEach(m -> m.setTarget(null));
+			});
+			context.waitTicks(45);
+			String hidden = sp.getServer().computeOnServer(server -> {
+				var p = server.getPlayerList().getPlayers().getFirst();
+				boolean hunted = !p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(16),
+						m -> m.getType() == EntityTypes.ZOMBIE && m.getTarget() == p).isEmpty();
+				return com.ajustor.fmab.registry.FmabAttachments.HIDDEN_STONE.getOrCreate(p).is(FmabItems.PHILOSOPHER_STONE)
+						+ " " + hunted;
+			});
+			check(hidden.equals("true false"), "une Pierre cachée ne devrait plus attirer les monstres : " + hidden);
 		}
 	}
 }
