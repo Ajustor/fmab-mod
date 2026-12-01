@@ -87,6 +87,9 @@ l'examen d'État à Central, la Porte, les homonculus, puis Père.
   vue... ou le corps entier : l'âme vit alors dans une armure scellée de son sang). En échange,
   l'Initié comprend tous les glyphes et transmute sans cercle. Le cercle n'est dans aucun traité : on
   le recompose soi-même, ou on trouve de très rares **Notes sur la transmutation humaine**.
+- **Bassine** (cuivre) : posée dans le cercle de transmutation humaine, on y verse un corps, pur
+  (charbon, poudre d'os...) ou de chair, d'os et de sang (viande, os, poisson, une fiole de son sang).
+  Faute d'ingrédients, une bête du cercle donne son corps, au prix du karma.
 - **Automail** (fer, Rush Valley, Briggs) sur les membres perdus : à l'établi ou dans l'onglet Corps,
   usure, réparation et retrait chez **Winry**. Un alchimiste qui connaît la Lame-bras peut transmuter
   son bras d'automail (Fer et Recomposer) : une lame en sort, qui tranche à mains nues, et la même
@@ -287,6 +290,9 @@ Central, the Gate, the homunculi, then Father.
   or the whole body, leaving the soul in a blood-sealed armor). In exchange, initiates understand
   every glyph and transmute without a circle. The circle is in no treatise: work it out yourself, or
   find very rare **Notes on Human Transmutation**.
+- **Basin** (copper): set in the human transmutation circle, you pour a body into it, pure (coal,
+  bone meal...) or of flesh, bone and blood (meat, bones, fish, a vial of your own blood). Lacking
+  ingredients, a beast in the circle gives its body, at a cost in karma.
 - **Automail** (iron, Rush Valley, Briggs) on lost limbs: fitted at the bench or in the Body tab,
   wears out, repaired and removed by **Winry**. An alchemist who knows the Arm blade can transmute
   their automail arm (Iron and Recompose): a blade springs out and cuts bare-handed, and the same

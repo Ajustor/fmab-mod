@@ -68,6 +68,14 @@ public final class FmabBlocks {
 					.requiresCorrectToolForDrops()
 					.sound(SoundType.ANVIL));
 
+	/** La bassine de la transmutation humaine : on y verse les ingrédients d'un corps. */
+	public static final Block BASIN = register("basin", com.ajustor.fmab.block.BasinBlock::new,
+			BlockBehaviour.Properties.of()
+					.mapColor(MapColor.METAL)
+					.strength(2f)
+					.noOcclusion()
+					.sound(SoundType.COPPER));
+
 	/** Le sol du Ventre de Gluttony : une chair sombre, incassable. */
 	public static final Block BELLY_FLESH = register("belly_flesh", Block::new,
 			BlockBehaviour.Properties.of()

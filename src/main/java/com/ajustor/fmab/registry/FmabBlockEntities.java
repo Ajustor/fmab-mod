@@ -13,6 +13,11 @@ public final class FmabBlockEntities {
 			Fmab.id("transmutation_circle"),
 			new BlockEntityType<>(TransmutationCircleBlockEntity::new, Set.of(FmabBlocks.TRANSMUTATION_CIRCLE)));
 
+	public static final BlockEntityType<com.ajustor.fmab.block.BasinBlockEntity> BASIN = Platform.get().content().register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE,
+			Fmab.id("basin"),
+			new BlockEntityType<>(com.ajustor.fmab.block.BasinBlockEntity::new, Set.of(FmabBlocks.BASIN)));
+
 	private FmabBlockEntities() {
 	}
 

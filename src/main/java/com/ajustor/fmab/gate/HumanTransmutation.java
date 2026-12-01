@@ -1,5 +1,7 @@
 package com.ajustor.fmab.gate;
 
+import net.minecraft.world.entity.animal.Animal;
+import com.ajustor.fmab.block.BasinBlockEntity;
 import com.ajustor.fmab.data.GateState;
 import com.ajustor.fmab.entity.FailedTransmutationEntity;
 import com.ajustor.fmab.registry.FmabAttachments;
@@ -60,15 +62,25 @@ public final class HumanTransmutation {
 	public record Ingredient(String nameKey, Predicate<ItemStack> matches, int count) {
 	}
 
-	/** Eau, carbone, chaux, phosphore, salpêtre, fer et silicium : de quoi faire un adulte. */
+	/**
+	 * Eau, carbone, chaux, phosphore, salpêtre, fer et silicium : de quoi faire un adulte. Chaque
+	 * élément se trouve à l'état pur, ou dans ce qui compose un corps : le lait pour l'eau, la chair
+	 * pour le carbone, les os pour la chaux, le poisson pour le phosphore, l'oeil et l'oeuf pour
+	 * l'azote, le sang pour le fer, les poils et les plumes pour le silicium. Un objet ne sert qu'à un
+	 * seul élément.
+	 */
 	public static final List<Ingredient> INGREDIENTS = List.of(
-			new Ingredient("gate.fmab.ingredient.water", s -> s.is(Items.WATER_BUCKET), 1),
-			new Ingredient("gate.fmab.ingredient.carbon", s -> s.is(ItemTags.COALS), 8),
-			new Ingredient("gate.fmab.ingredient.lime", s -> s.is(Items.BONE_MEAL), 4),
-			new Ingredient("gate.fmab.ingredient.phosphorus", s -> s.is(Items.GLOWSTONE_DUST), 2),
-			new Ingredient("gate.fmab.ingredient.saltpeter", s -> s.is(Items.GUNPOWDER), 2),
-			new Ingredient("gate.fmab.ingredient.iron", s -> s.is(Items.IRON_NUGGET), 1),
-			new Ingredient("gate.fmab.ingredient.silicon", s -> s.is(Items.QUARTZ), 1));
+			new Ingredient("gate.fmab.ingredient.water", s -> s.is(Items.WATER_BUCKET) || s.is(Items.MILK_BUCKET), 1),
+			new Ingredient("gate.fmab.ingredient.carbon", s -> s.is(ItemTags.COALS) || s.is(ItemTags.MEAT), 8),
+			new Ingredient("gate.fmab.ingredient.lime", s -> s.is(Items.BONE_MEAL) || s.is(Items.BONE), 4),
+			new Ingredient("gate.fmab.ingredient.phosphorus", s -> s.is(Items.GLOWSTONE_DUST) || s.is(ItemTags.FISHES), 2),
+			new Ingredient("gate.fmab.ingredient.saltpeter", s -> s.is(Items.GUNPOWDER) || s.is(Items.SPIDER_EYE)
+					|| s.is(ItemTags.EGGS), 2),
+			new Ingredient("gate.fmab.ingredient.iron", s -> s.is(Items.IRON_NUGGET) || s.is(FmabItems.BLOOD_VIAL), 1),
+			new Ingredient("gate.fmab.ingredient.silicon", s -> s.is(Items.QUARTZ) || s.is(Items.STRING)
+					|| s.is(Items.FEATHER), 1));
+	/** Ce que coûte au karma une bête sacrifiée pour en faire un corps. */
+	private static final int BEAST_KARMA = -5;
 
 	/** Le sang de l'alchimiste : la part qu'il met de lui-même dans le cercle. */
 	private static final float BLOOD = 4;
@@ -129,24 +141,29 @@ public final class HumanTransmutation {
 		GateState gate = FmabAttachments.GATE.getOrCreate(caster);
 		AABB area = new AABB(circle).inflate(REACH, 1, REACH);
 		List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, area, ItemEntity::isAlive);
-		List<ItemStack> held = ingredients(items, caster);
+		List<BasinBlockEntity> basins = basins(level, circle);
+		List<ItemStack> held = ingredients(items, basins, caster);
 		int sets = setsOf(held);
-		if (sets == 0) {
+		boolean beast = false;
+		if (sets == 0 && sacrificeBeast(caster, level, area)) {
+			// Faute d'ingrédients, une bête du cercle donne son corps : la Vérité le sait.
+			sets = 1;
+			beast = true;
+		} else if (sets == 0) {
 			// Dire ce qui manquait : sans quoi, on croirait que la Vérité prend tout au hasard.
 			caster.sendSystemMessage(Component.translatable("gate.fmab.missing", missing(held)));
-			// La matière posée se perd dans l'échec ; celle du sac reste au sac.
+			// La matière posée au sol se perd dans l'échec ; celle du sac et de la bassine reste.
 			consume(level, items.stream().map(ItemEntity::getItem).toList(), 0, caster, Vec3.atCenterOf(circle));
-			settle(items);
 		} else {
 			consume(level, held, sets, caster, Vec3.atCenterOf(circle));
-			settle(items);
 		}
+		settle(items, basins);
 
 		// Les « matériaux humains » : villageois et joueurs debout dans le cercle.
 		int humans = level.getEntitiesOfClass(LivingEntity.class, area,
 				e -> e != caster && e.isAlive() && (e instanceof AbstractVillager || e instanceof Player)).size();
 		boolean severe = sets == 0;
-		int ambition = Math.max(0, sets - 1) + 2 * humans + gate.openings();
+		int ambition = Math.max(0, sets - 1) + 2 * humans + gate.openings() + (beast ? 1 : 0);
 
 		bleed(caster, level);
 		level.sendParticles(ParticleTypes.SQUID_INK, circle.getX() + 0.5, circle.getY() + 0.2, circle.getZ() + 0.5,
@@ -170,8 +187,10 @@ public final class HumanTransmutation {
 	static void createBeing(ServerPlayer caster, ServerLevel level, BlockPos circle, BeingKind kind) {
 		AABB area = new AABB(circle).inflate(REACH, 1, REACH);
 		List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, area, ItemEntity::isAlive);
-		List<ItemStack> held = ingredients(items, caster);
-		if (setsOf(held) == 0) {
+		List<BasinBlockEntity> basins = basins(level, circle);
+		List<ItemStack> held = ingredients(items, basins, caster);
+		boolean beast = setsOf(held) == 0 && beasts(level, area).findAny().isPresent();
+		if (setsOf(held) == 0 && !beast) {
 			caster.sendSystemMessage(Component.translatable("gate.fmab.being.no_body"));
 			return;
 		}
@@ -184,8 +203,12 @@ public final class HumanTransmutation {
 		if (being == null) {
 			return;
 		}
-		consume(level, held, 1, caster, Vec3.atCenterOf(circle));
-		settle(items);
+		if (beast) {
+			sacrificeBeast(caster, level, area);
+		} else {
+			consume(level, held, 1, caster, Vec3.atCenterOf(circle));
+		}
+		settle(items, basins);
 		PhilosopherStones.drain(caster, stone.get(), BEING_SOUL);
 		bleed(caster, level);
 		being.setPos(Vec3.atBottomCenterOf(circle));
@@ -212,7 +235,7 @@ public final class HumanTransmutation {
 	}
 
 	/** Les objets posés, une fois servis : vides, ils disparaissent ; entamés, le client le voit. */
-	private static void settle(List<ItemEntity> items) {
+	private static void settle(List<ItemEntity> items, List<BasinBlockEntity> basins) {
 		for (ItemEntity e : items) {
 			if (e.getItem().isEmpty()) {
 				e.discard();
@@ -220,6 +243,46 @@ public final class HumanTransmutation {
 				e.setItem(e.getItem().copy());
 			}
 		}
+		basins.forEach(BasinBlockEntity::settle);
+	}
+
+	/** Les bassines posées dans le cercle. */
+	static List<BasinBlockEntity> basins(ServerLevel level, BlockPos circle) {
+		List<BasinBlockEntity> out = new ArrayList<>();
+		int reach = (int) Math.ceil(REACH);
+		for (BlockPos pos : BlockPos.betweenClosed(circle.offset(-reach, -1, -reach), circle.offset(reach, 1, reach))) {
+			if (level.getBlockEntity(pos) instanceof BasinBlockEntity basin) {
+				out.add(basin);
+			}
+		}
+		return out;
+	}
+
+	/** Les bêtes du cercle qui peuvent donner leur corps : pas celles qu'on a apprivoisées. */
+	private static java.util.stream.Stream<Animal> beasts(ServerLevel level, AABB area) {
+		return level.getEntitiesOfClass(Animal.class, area, a -> a.isAlive()
+				&& !(a instanceof TamableAnimal pet && pet.isTame())
+				&& !(a instanceof AbstractHorse horse && horse.isTamed())).stream();
+	}
+
+	/**
+	 * Une bête du cercle se défait pour faire un corps : sa chair, ses os et son sang y passent. Le
+	 * karma s'en souvient.
+	 *
+	 * @return faux s'il n'y avait pas de bête
+	 */
+	private static boolean sacrificeBeast(ServerPlayer caster, ServerLevel level, AABB area) {
+		Optional<Animal> beast = beasts(level, area).findFirst();
+		if (beast.isEmpty()) {
+			return false;
+		}
+		Animal animal = beast.get();
+		level.sendParticles(STONE_RED, animal.getX(), animal.getY(0.5), animal.getZ(), 60, 0.4, 0.4, 0.4, 0);
+		level.playSound(null, animal.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.PLAYERS, 1, 0.5f);
+		animal.discard();
+		Karma.add(caster, BEAST_KARMA);
+		caster.sendSystemMessage(Component.translatable("gate.fmab.beast_body"));
+		return true;
 	}
 
 	/** Combien de corps complets les ingrédients posés permettent. */
@@ -236,7 +299,8 @@ public final class HumanTransmutation {
 		return sets;
 	}
 
-	private static int count(List<ItemStack> stacks, Ingredient ingredient) {
+	/** Combien de ces piles servent à cet ingrédient. */
+	public static int count(List<ItemStack> stacks, Ingredient ingredient) {
 		int count = 0;
 		for (ItemStack stack : stacks) {
 			if (ingredient.matches().test(stack)) {
@@ -250,9 +314,10 @@ public final class HumanTransmutation {
 	 * Les ingrédients à portée : ceux posés autour du cercle d'abord, puis ceux du sac de
 	 * l'alchimiste, qui ramasse sans y penser ce qu'il vient de jeter s'il se tient sur son cercle.
 	 */
-	static List<ItemStack> ingredients(List<ItemEntity> items, ServerPlayer caster) {
+	static List<ItemStack> ingredients(List<ItemEntity> items, List<BasinBlockEntity> basins, ServerPlayer caster) {
 		List<ItemStack> out = new ArrayList<>();
 		items.forEach(e -> out.add(e.getItem()));
+		basins.forEach(b -> out.addAll(b.contents()));
 		for (ItemStack stack : caster.getInventory()) {
 			if (!stack.isEmpty() && INGREDIENTS.stream().anyMatch(i -> i.matches().test(stack))) {
 				out.add(stack);
@@ -262,7 +327,7 @@ public final class HumanTransmutation {
 	}
 
 	/** Ce qui manque pour un corps : « 3 × charbon, 1 × seau d'eau ». */
-	static Component missing(List<ItemStack> stacks) {
+	public static Component missing(List<ItemStack> stacks) {
 		MutableComponent out = Component.empty();
 		boolean first = true;
 		for (Ingredient ingredient : INGREDIENTS) {
@@ -292,7 +357,7 @@ public final class HumanTransmutation {
 				}
 				int taken = Math.min(left, stack.getCount());
 				left -= taken;
-				boolean bucket = stack.is(Items.WATER_BUCKET);
+				boolean bucket = stack.is(Items.WATER_BUCKET) || stack.is(Items.MILK_BUCKET);
 				stack.shrink(taken);
 				if (bucket) {
 					ItemStack empty = new ItemStack(Items.BUCKET, taken);

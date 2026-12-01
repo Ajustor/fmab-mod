@@ -117,6 +117,10 @@ public final class FmabItems {
 	public static final Item OFFICER_BOOTS = outfit("officer_boots", Outfit.OFFICER, ArmorType.BOOTS);
 	public static final Item OFFICER_GREATCOAT = outfit("officer_greatcoat", Outfit.GREATCOAT, ArmorType.CHESTPLATE);
 
+	public static final Item BASIN = register("basin",
+			p -> new BlockItem(FmabBlocks.BASIN, p), new Item.Properties().useBlockDescriptionPrefix());
+	/** Une fiole de son propre sang : le fer d'un corps, pour la bassine. */
+	public static final Item BLOOD_VIAL = register("blood_vial", Item::new, new Item.Properties().stacksTo(16));
 	public static final Item AUTOMAIL_BENCH = register("automail_bench",
 			p -> new BlockItem(FmabBlocks.AUTOMAIL_BENCH, p), new Item.Properties().useBlockDescriptionPrefix());
 	public static final Item IRON_AUTOMAIL_ARM = automail("iron_automail_arm", AutomailItem.Model.IRON, true, 400);
@@ -332,6 +336,8 @@ public final class FmabItems {
 					output.accept(IZUMI_SPAWN_EGG);
 					output.accept(STATE_EXAMINER_SPAWN_EGG);
 					output.accept(AUTOMAIL_BENCH);
+					output.accept(BASIN);
+					output.accept(BLOOD_VIAL);
 					output.accept(IRON_AUTOMAIL_ARM);
 					output.accept(IRON_AUTOMAIL_LEG);
 					output.accept(RUSH_VALLEY_AUTOMAIL_ARM);

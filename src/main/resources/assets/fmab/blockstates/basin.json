@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "level=0": {
+      "model": "fmab:block/basin"
+    },
+    "level=1": {
+      "model": "fmab:block/basin_level1"
+    },
+    "level=2": {
+      "model": "fmab:block/basin_level2"
+    },
+    "level=3": {
+      "model": "fmab:block/basin_level3"
+    }
+  }
+}
