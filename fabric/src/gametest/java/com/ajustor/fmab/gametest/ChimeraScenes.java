@@ -12,7 +12,6 @@ import com.ajustor.fmab.entity.ChimeraBeastEntity;
 import com.ajustor.fmab.entity.ChimeraKind;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabBlocks;
-import com.ajustor.fmab.registry.FmabEntities;
 import com.ajustor.fmab.transmutation.AlchemyRules;
 import com.ajustor.fmab.transmutation.ChimeraTransmutation;
 import com.ajustor.fmab.transmutation.Concentration;
@@ -104,8 +103,8 @@ public class ChimeraScenes implements FabricClientGameTest {
 		context.waitTicks(ChimeraTransmutation.FUSION_TICKS / 2 + 10);
 		String made = sp.getServer().computeOnServer(server -> {
 			ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
-			List<ChimeraBeastEntity> chimeras = p.level().getEntities(FmabEntities.CHIMERA_BEAST,
-					c -> c.isAlive() && c.distanceToSqr(CIRCLE.getCenter()) < 100);
+			List<ChimeraBeastEntity> chimeras = p.level().getEntitiesOfClass(ChimeraBeastEntity.class,
+					new AABB(CIRCLE).inflate(10), ChimeraBeastEntity::isAlive);
 			long left = p.level().getEntitiesOfClass(Mob.class, new AABB(CIRCLE).inflate(3),
 					m -> m.getType() == a || m.getType() == b).size();
 			return chimeras.size() + " " + chimeras.stream().map(c -> c.kind().name()).findFirst().orElse("aucune")
