@@ -9,7 +9,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -71,14 +70,8 @@ public class BasinBlock extends Block implements EntityBlock {
 			return InteractionResult.FAIL;
 		}
 		if (!player.isCreative()) {
-			boolean bucket = stack.is(Items.WATER_BUCKET) || stack.is(Items.MILK_BUCKET);
+			// Le seau reste dans la bassine avec son eau : le cercle le rendra vide en s'en servant.
 			stack.shrink(poured);
-			if (bucket) {
-				ItemStack empty = new ItemStack(Items.BUCKET, poured);
-				if (!player.getInventory().add(empty)) {
-					com.ajustor.fmab.compat.EntityCompat.drop(player, empty);
-				}
-			}
 		}
 		level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6f, 0.8f);
 		tell(player, basin);

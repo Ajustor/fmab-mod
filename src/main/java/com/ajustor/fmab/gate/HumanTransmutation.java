@@ -88,6 +88,13 @@ public final class HumanTransmutation {
 			new Ingredient("gate.fmab.ingredient.iron", s -> s.is(Items.IRON_NUGGET) || s.is(FmabItems.BLOOD_VIAL), 1),
 			new Ingredient("gate.fmab.ingredient.silicon", s -> s.is(Items.QUARTZ) || s.is(Items.STRING)
 					|| s.is(Items.FEATHER), 1));
+	/** Les Portes déjà ouvertes alourdissent le péage, mais pas sans fin. */
+	public static final int MAX_OPENINGS_WEIGHT = 3;
+	/** L'ambition qu'on porte avant même de tracer : les Portes déjà ouvertes, jusqu'à trois. */
+	public static int baseAmbition(GateState gate) {
+		return Math.min(gate.openings(), MAX_OPENINGS_WEIGHT);
+	}
+
 	/** Ce que coûte au karma une bête sacrifiée pour en faire un corps. */
 	private static final int BEAST_KARMA = -5;
 
@@ -152,7 +159,12 @@ public final class HumanTransmutation {
 		List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, area, ItemEntity::isAlive);
 		List<BasinBlockEntity> basins = basins(level, circle);
 		List<ItemStack> held = ingredients(items, basins, caster);
-		int sets = setsOf(held);
+		// Les corps posés (au sol ou dans la bassine) disent l'ambition ; le sac n'en fournit qu'un,
+		// au besoin : ce qu'on transporte ne rend pas la Vérité plus cruelle.
+		List<ItemStack> placed = new ArrayList<>();
+		items.forEach(e -> placed.add(e.getItem()));
+		basins.forEach(b -> placed.addAll(b.contents()));
+		int sets = Math.max(setsOf(placed), Math.min(1, setsOf(held)));
 		boolean beast = false;
 		if (sets == 0 && sacrificeBeast(caster, level, area)) {
 			// Faute d'ingrédients, une bête du cercle donne son corps : la Vérité le sait.
@@ -172,7 +184,8 @@ public final class HumanTransmutation {
 		int humans = level.getEntitiesOfClass(LivingEntity.class, area,
 				e -> e != caster && e.isAlive() && (e instanceof AbstractVillager || e instanceof Player)).size();
 		boolean severe = sets == 0;
-		int ambition = Math.max(0, sets - 1) + 2 * humans + gate.openings() + (beast ? 1 : 0);
+		int ambition = Math.max(0, sets - 1) + 2 * humans + baseAmbition(gate)
+				+ (beast ? 1 : 0);
 
 		bleed(caster, level);
 		level.sendParticles(ParticleTypes.SQUID_INK, circle.getX() + 0.5, circle.getY() + 0.2, circle.getZ() + 0.5,

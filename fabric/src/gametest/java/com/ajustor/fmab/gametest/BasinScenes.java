@@ -85,7 +85,11 @@ public class BasinScenes implements FabricClientGameTest {
 				level.setBlockAndUpdate(BASIN, FmabBlocks.BASIN.defaultBlockState());
 				BasinBlockEntity basin = (BasinBlockEntity) level.getBlockEntity(BASIN);
 				int halfway = 0;
-				for (ItemStack stack : List.of(new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.BEEF, 5),
+				// Le seau d'eau se verse à la main, comme un joueur : la bassine garde le seau avec l'eau.
+				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+				level.getBlockState(BASIN).useItemOn(p.getMainHandItem(), level, p, net.minecraft.world.InteractionHand.MAIN_HAND,
+						new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(BASIN), Direction.UP, BASIN, false));
+				for (ItemStack stack : List.of(new ItemStack(Items.BEEF, 5),
 						new ItemStack(Items.ROTTEN_FLESH, 3), new ItemStack(Items.BONE, 4), new ItemStack(Items.COD, 2),
 						new ItemStack(Items.SPIDER_EYE, 2), new ItemStack(FmabItems.BLOOD_VIAL),
 						new ItemStack(Items.STRING))) {
@@ -106,12 +110,19 @@ public class BasinScenes implements FabricClientGameTest {
 			String drawn = server(sp, (level, p) -> {
 				cast(level, p);
 				GateState gate = FmabAttachments.GATE.getOrCreate(p);
+				int buckets = 0;
+				for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+					if (p.getInventory().getItem(i).is(Items.BUCKET)) {
+						buckets += p.getInventory().getItem(i).getCount();
+					}
+				}
 				String out = gate.visit().map(v -> "visite " + v.severe()).orElse("rien") + " "
-						+ level.getBlockState(BASIN).getValue(BasinBlock.LEVEL);
+						+ level.getBlockState(BASIN).getValue(BasinBlock.LEVEL) + " seaux " + buckets;
 				FmabAttachments.GATE.set(p, GateState.NONE);
 				return out;
 			});
-			check(drawn.equals("visite false 0"), "le cercle devrait puiser un corps complet dans la bassine : " + drawn);
+			check(drawn.equals("visite false 0 seaux 1"),
+					"le cercle devrait puiser un corps dans la bassine, et rendre un seul seau vide : " + drawn);
 
 			// 4. Rien dans la bassine ni le sac : la vache du cercle donne son corps, et le karma le retient.
 			String beast = server(sp, (level, p) -> {
@@ -127,6 +138,11 @@ public class BasinScenes implements FabricClientGameTest {
 				return out;
 			});
 			check(beast.equals("visite false true true"), "la bête du cercle devrait donner son corps : " + beast);
+
+			// La commande d'ambition fixe le nombre de Portes ouvertes.
+			sp.getServer().runCommand("fmab ambition @a set 5");
+			int openings = server(sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).openings());
+			check(openings == 5, "la commande devrait fixer les Portes ouvertes à cinq : " + openings);
 
 			// 5. Ce qu'apporte chaque objet à un corps, dans son infobulle.
 			boolean told = context.computeOnClient(mc -> {

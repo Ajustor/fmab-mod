@@ -48,8 +48,29 @@ class GateTest {
 		Map<BodyPart, Integer> modest = histogram(0);
 		Map<BodyPart, Integer> greedy = histogram(10);
 		assertTrue(modest.get(BodyPart.ORGANS) > modest.get(BodyPart.SIGHT), modest.toString());
-		assertTrue(greedy.get(BodyPart.SIGHT) > greedy.get(BodyPart.ORGANS), greedy.toString());
+		assertTrue(greedy.get(BodyPart.RIGHT_ARM) > greedy.get(BodyPart.ORGANS), greedy.toString());
 		assertTrue(greedy.get(BodyPart.RIGHT_ARM) > modest.get(BodyPart.RIGHT_ARM));
+	}
+
+	/** La vue reste lourde, mais pas la règle : à ambition moyenne, un bras est plus probable qu'elle. */
+	@Test
+	void sightIsHeavyButNeverTheRule() {
+		Map<BodyPart, Integer> middling = histogram(5);
+		assertTrue(middling.get(BodyPart.RIGHT_ARM) > middling.get(BodyPart.SIGHT), middling.toString());
+		assertTrue(middling.get(BodyPart.SIGHT) < 130, "à peine plus d'une chance sur dix : " + middling);
+		assertTrue(histogram(20).get(BodyPart.SIGHT) < 130, "même très ambitieux");
+	}
+
+	/** Les chances qu'affiche la commande d'ambition : elles font cent pour cent, ce qui est perdu en moins. */
+	@Test
+	void theOddsAddUpWithoutWhatIsLost() {
+		Map<BodyPart, Double> odds = TollChooser.odds(Set.of(BodyPart.SIGHT), 0);
+		assertTrue(!odds.containsKey(BodyPart.SIGHT), "la vue déjà prise ne se reprend pas");
+		assertTrue(Math.abs(odds.values().stream().mapToDouble(Double::doubleValue).sum() - 1) < 1e-9, odds.toString());
+		assertTrue(TollChooser.odds(java.util.EnumSet.of(BodyPart.ORGANS, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG,
+				BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.SIGHT), 0).isEmpty(), "plus rien : le corps entier");
+		assertTrue(com.ajustor.fmab.gate.HumanTransmutation.baseAmbition(
+				com.ajustor.fmab.data.GateState.NONE.withOpenings(9)) == 3, "les Portes ouvertes comptent jusqu'à trois");
 	}
 
 	private static Map<BodyPart, Integer> histogram(int ambition) {

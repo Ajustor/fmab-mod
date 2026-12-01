@@ -93,6 +93,11 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 		return new GateState(openings, lost, adrift, Optional.ofNullable(value));
 	}
 
+	/** Le nombre de Portes ouvertes, fixé (par la commande d'un opérateur). */
+	public GateState withOpenings(int value) {
+		return new GateState(Math.max(0, value), lost, adrift, visit);
+	}
+
 	public GateState withAdrift(boolean value) {
 		return new GateState(openings, lost, value, visit);
 	}
