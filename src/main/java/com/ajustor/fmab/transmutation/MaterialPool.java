@@ -1,5 +1,8 @@
 package com.ajustor.fmab.transmutation;
 
+import com.ajustor.fmab.item.PhilosopherStoneItem;
+import com.ajustor.fmab.stone.PhilosopherStones;
+import net.minecraft.server.level.ServerPlayer;
 import com.ajustor.fmab.alchemy.exchange.ExchangeValue;
 import com.ajustor.fmab.alchemy.exchange.Family;
 import com.ajustor.fmab.data.ExchangeGroup;
@@ -25,16 +28,24 @@ import java.util.Optional;
 
 /**
  * Matière disponible pour l'étape de décomposition : ce qu'a produit l'étage précédent, puis les
- * objets posés sur le cercle, puis l'inventaire de l'alchimiste.
+ * objets posés sur le cercle, puis l'inventaire de l'alchimiste. Une Pierre philosophale en main
+ * paie en âmes ce qui manque : elle se passe de l'échange équivalent.
  */
 public final class MaterialPool {
+	/** La masse qu'une âme de la Pierre remplace : celle d'une émeraude ou d'un diamant. */
+	public static final int MASS_PER_SOUL = 64;
+
 	private record Source(ItemStack stack, int unitMass) {
 	}
 
 	private final List<Source> sources;
+	private final @Nullable ServerPlayer caster;
+	private final @Nullable ItemStack stone;
 
-	private MaterialPool(List<Source> sources) {
+	private MaterialPool(List<Source> sources, @Nullable ServerPlayer caster, @Nullable ItemStack stone) {
 		this.sources = sources;
+		this.caster = caster;
+		this.stone = stone;
 	}
 
 	/**
@@ -77,7 +88,9 @@ public final class MaterialPool {
 			}
 		}
 		sources.sort(Comparator.comparingInt(Source::unitMass));
-		return new MaterialPool(sources);
+		ServerPlayer caster = ctx.caster();
+		ItemStack stone = caster == null ? null : PhilosopherStones.held(caster).orElse(null);
+		return new MaterialPool(sources, caster, stone);
 	}
 
 	private static void add(ServerLevel level, ItemStack stack, TagKey<Item> tag, Family family, List<Source> out) {
@@ -92,12 +105,28 @@ public final class MaterialPool {
 		}
 	}
 
+	/** La masse disponible, matière et âmes de la Pierre comprises. */
 	public int available() {
+		long total = (long) matter() + (long) souls() * MASS_PER_SOUL;
+		return (int) Math.min(Integer.MAX_VALUE, total);
+	}
+
+	/** La masse de la seule matière, sans les âmes de la Pierre. */
+	public int matter() {
 		int total = 0;
 		for (Source s : sources) {
 			total += s.unitMass * s.stack.getCount();
 		}
 		return total;
+	}
+
+	private int souls() {
+		return stone == null || stone.isEmpty() ? 0 : PhilosopherStoneItem.souls(stone);
+	}
+
+	/** Les âmes qu'il faut pour remplacer cette masse : une au moins. */
+	public static int soulsFor(int mass) {
+		return Math.max(1, (mass + MASS_PER_SOUL - 1) / MASS_PER_SOUL);
 	}
 
 	/**
@@ -117,8 +146,18 @@ public final class MaterialPool {
 	 * @return la masse prise (au moins {@code mass}), ou -1, sans rien consommer, s'il n'y a pas assez
 	 */
 	public int take(int mass) {
-		if (available() < mass) {
-			return -1;
+		int matter = matter();
+		if (matter < mass) {
+			// La matière d'abord ; la Pierre paie le reste en âmes.
+			int souls = soulsFor(mass - matter);
+			if (souls() < souls || caster == null) {
+				return -1;
+			}
+			for (Source s : sources) {
+				s.stack.setCount(0);
+			}
+			PhilosopherStones.drain(caster, stone, souls);
+			return mass;
 		}
 		int taken = 0;
 		for (Source s : sources) {

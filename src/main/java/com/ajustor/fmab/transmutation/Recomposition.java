@@ -278,7 +278,8 @@ public final class Recomposition {
 			return;
 		}
 		MaterialPool extra = MaterialPool.collect(ctx, principal, null, false, model);
-		int added = Math.min(extra.available(), paid / 2);
+		// Un renfort, pas un dû : la Pierre n'y met pas d'âmes.
+		int added = Math.min(extra.matter(), paid / 2);
 		if (added <= 0 || !extra.consume(added)) {
 			return;
 		}
