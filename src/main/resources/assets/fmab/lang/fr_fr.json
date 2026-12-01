@@ -373,6 +373,11 @@
   "knowledge.fmab.life.chimera_vigor.desc": "Vos chimères sont moitié plus robustes.",
   "effect.fmab.chimera": "Chimère",
   "transmutation.fmab.chimera_made": "Les deux bêtes se défont et se recousent en une seule. Elle vous regarde, et vous obéit. Shou Tucker serait fier ; personne d'autre.",
+  "transmutation.fmab.chimera_human": "Ils se défont, et se recousent en une seule chose. Elle lève vers vous des yeux d'enfant. Ce que vous venez de faire n'a pas de nom.",
+  "entity.fmab.chimera_beast.words.0": "« Grand... frère... ? »",
+  "entity.fmab.chimera_beast.words.1": "« On... joue... ? »",
+  "entity.fmab.chimera_beast.words.2": "« Ça... fait... mal... »",
+  "entity.fmab.chimera_beast.words.3": "« Papa... ? »",
   "transmutation.fmab.chimera_limit": "Vous tenez déjà %s chimères : la chair n'en supporte pas davantage.",
   "knowledge.fmab.fire.docile_flame": "Flamme docile",
   "knowledge.fmab.fire.docile_flame.desc": "Chaque effet du Feu coûte 1 de concentration en moins.",
@@ -617,7 +622,7 @@
 
   "treatise.fmab.ch7.title": "Tabous",
   "treatise.fmab.ch7.p1": "Deux transmutations sont interdites.\n\nL'or : la loi d'État punit qui en fabrique.\n\nL'être humain : sans Pierre philosophale, nul n'y est jamais parvenu. Ceux qui l'ont tenté ont vu la Porte, et la Vérité a pris son péage.\n\nCe Traité n'en dira pas davantage.",
-  "treatise.fmab.ch7.chimera": "La chimère : posez deux bêtes dans un cercle Humain + Chair + Décomposer (un hexagramme fusionne les deux éléments), et elles se recomposent en une seule créature qui vous obéit (elle vous suit, chasse les monstres, défend son maître). C'est l'école de la Vie, et un tabou : le karma s'effondre. L'alkahestry, elle, fait progresser l'école de la Médecine ; le bras de Scar et la décomposition, celle de la Destruction.",
+  "treatise.fmab.ch7.chimera": "La chimère : posez deux bêtes dans un cercle Humain + Chair + Décomposer (un hexagramme fusionne les deux éléments), et elles s'élèvent, tournent l'une autour de l'autre et se fondent en une seule créature qui vous obéit (elle vous suit, chasse les monstres, défend son maître). Sa forme dépend de ce que vous fondez : ocelot ou chat et loup, le lion-loup ; poule ou perroquet et une bête, un griffon qui plane ; deux parmi chèvre, mouton et vache, une bête cornue qui charge ; grenouille, axolotl ou tortue et une bête, une salamandre qui nage et attrape de la langue ; le reste, une chose cousue. Un villageois et un chien donnent ce que fit Shou Tucker : une chimère qui parle, et le karma s'effondre bien plus bas. C'est l'école de la Vie, et un tabou : le karma s'effondre. L'alkahestry, elle, fait progresser l'école de la Médecine ; le bras de Scar et la décomposition, celle de la Destruction.",
 
   "treatise.fmab.ch8.title": "La Porte de la Vérité",
   "treatise.fmab.ch8.p1": "La transmutation humaine : le glyphe Humain et Recomposer, dans un cercle à la mesure d'un Maître alchimiste : en dessous, il vacille et ne tient que rarement, sauf si une Pierre philosophale le tient. Le cercle écrit la formule complète d'un corps : six satellites, un par élément (Eau, Carbone, Chaux, Soufre, Fer, Cristal pour le silicium). S'il en manque un, le cercle rebondit.\n\nOn verse dans une bassine posée dans le cercle (ou l'on pose sur le cercle, ou l'on garde dans son sac) les ingrédients d'un corps. Chaque élément se trouve pur ou dans ce qui compose un corps : viande et chair pour le carbone, os pour la chaux, poisson pour le phosphore, oeil d'araignée ou oeuf pour le salpêtre, une fiole de son sang (accroupi, une fiole vide en main) pour le fer, ficelle ou plume pour le silicium. Faute de quoi, une bête dans le cercle donne son corps, et le karma s'en souvient. Pur : un seau d'eau, huit charbons, quatre poudres d'os, deux poudres lumineuses, deux poudres à canon, une pépite de fer et un quartz. Le sang, c'est l'alchimiste qui le donne.\n\nSans Pierre philosophale, elle échoue toujours.",

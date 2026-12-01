@@ -67,6 +67,15 @@ public final class EntityCompat {
 		//?}
 	}
 
+	/** L'entité ne peut plus être blessée du tout (sauf par le vide ou une commande). */
+	public static void setInvulnerable(Entity entity, boolean value) {
+		//? if >=26.3 {
+		/*entity.setPermanentlyInvulnerable(value);
+		*///?} else {
+		entity.setInvulnerable(value);
+		//?}
+	}
+
 	/** Les ticks pendant lesquels l'entité ne peut plus être blessée. */
 	public static void setInvulnerableTime(Entity entity, int ticks) {
 		//? if >=26.3 {

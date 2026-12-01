@@ -75,6 +75,15 @@ public final class AlchemyRules {
 	 * polygone juste assez grand, élément en haut, action en bas.
 	 */
 	public Optional<Drawing> simpleCircle(Combination c) {
+		if (c.elements().size() == 2) {
+			// Deux éléments : il faut les fondre dans un hexagramme.
+			List<Optional<Glyph>> both = c.elements().stream().sorted().map(e -> glyph(GlyphLayer.ELEMENT, e)).toList();
+			Optional<Glyph> fusedAction = glyph(GlyphLayer.ACTION, c.action());
+			if (both.stream().anyMatch(Optional::isEmpty) || fusedAction.isEmpty()) {
+				return Optional.empty();
+			}
+			return Optional.of(SimpleCircles.fused(both.get(0).get(), both.get(1).get(), fusedAction.get()));
+		}
 		if (c.elements().size() != 1) {
 			return Optional.empty();
 		}

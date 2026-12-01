@@ -373,6 +373,11 @@
   "knowledge.fmab.life.chimera_vigor.desc": "Your chimeras are half again as sturdy.",
   "effect.fmab.chimera": "Chimera",
   "transmutation.fmab.chimera_made": "The two beasts come apart and stitch themselves into one. It looks at you, and obeys. Shou Tucker would be proud; no one else would.",
+  "transmutation.fmab.chimera_human": "They come apart, and are sewn back into a single thing. It looks up at you with a child's eyes. What you have just done has no name.",
+  "entity.fmab.chimera_beast.words.0": "\"Big... brother...?\"",
+  "entity.fmab.chimera_beast.words.1": "\"Play... with me...?\"",
+  "entity.fmab.chimera_beast.words.2": "\"It... hurts...\"",
+  "entity.fmab.chimera_beast.words.3": "\"Daddy...?\"",
   "transmutation.fmab.chimera_limit": "You already hold %s chimeras: flesh will bear no more.",
   "knowledge.fmab.fire.docile_flame": "Docile flame",
   "knowledge.fmab.fire.docile_flame.desc": "Each Fire effect costs 1 less concentration.",
@@ -617,7 +622,7 @@
 
   "treatise.fmab.ch7.title": "Taboos",
   "treatise.fmab.ch7.p1": "Two transmutations are forbidden.\n\nGold: State law punishes whoever makes it.\n\nHuman beings: without a Philosopher's Stone, no one has ever succeeded. Those who tried saw the Gate, and Truth took its toll.\n\nThis Treatise will say no more.",
-  "treatise.fmab.ch7.chimera": "The chimera: place two beasts in a Human + Flesh + Decompose circle (a hexagram fuses the two elements), and they recompose into a single creature that obeys you (it follows you, hunts monsters, defends its master). That is the school of Life, and a taboo: karma collapses. Alkahestry, for its part, trains the school of Medicine; Scar's arm and decomposition, that of Destruction.",
+  "treatise.fmab.ch7.chimera": "The chimera: place two beasts in a Human + Flesh + Decompose circle (a hexagram fuses the two elements), and they rise, circle each other and fuse into a single creature that obeys you (it follows you, hunts monsters, defends its master). Its form depends on what you fuse: ocelot or cat and wolf, the lion-wolf; chicken or parrot and a beast, a gliding griffon; two of goat, sheep and cow, a charging horned beast; frog, axolotl or turtle and a beast, a salamander that swims and grabs with its tongue; anything else, a stitched thing. A villager and a dog give what Shou Tucker made: a chimera that speaks, and karma falls far lower. That is the school of Life, and a taboo: karma collapses. Alkahestry, for its part, trains the school of Medicine; Scar's arm and decomposition, that of Destruction.",
 
   "treatise.fmab.ch8.title": "The Gate of Truth",
   "treatise.fmab.ch8.p1": "Human transmutation: the Human glyph and Recompose, in a circle sized for a Master Alchemist: below that rank, it wavers and only rarely holds, unless a Philosopher's Stone holds it. The circle writes out the full formula of a body: six satellites, one per element (Water, Carbon, Lime, Sulfur, Iron, Crystal for silicon). If one is missing, the circle rebounds.\n\nPour into a basin set in the circle (or lay on the circle, or keep in your bag) the ingredients of a body. Each element comes pure or from what makes a body: meat and flesh for carbon, bones for lime, fish for phosphorus, spider eye or egg for saltpeter, a vial of your blood (crouching, an empty bottle in hand) for iron, string or feather for silicon. Failing that, a beast in the circle gives its body, and karma remembers. Pure: a bucket of water, eight coal, four bone meal, two glowstone dust, two gunpowder, an iron nugget and a quartz. The blood, the alchemist gives.\n\nWithout a Philosopher's Stone, it always fails.",
