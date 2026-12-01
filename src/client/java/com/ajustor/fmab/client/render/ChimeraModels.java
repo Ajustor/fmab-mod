@@ -25,6 +25,10 @@ public final class ChimeraModels {
 	/** L'état de rendu de la grande chimère : en plus de la marche, à quel point elle se cabre. */
 	public static class BeastState extends LivingEntityRenderState {
 		public float rear;
+		/** Sa forme, selon ce qu'on a fondu. */
+		public com.ajustor.fmab.entity.ChimeraKind kind = com.ajustor.fmab.entity.ChimeraKind.LION;
+		/** En l'air : le griffon ouvre les ailes. */
+		public boolean airborne;
 	}
 
 	/**
