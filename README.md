@@ -87,6 +87,9 @@ l'examen d'État à Central, la Porte, les homonculus, puis Père.
   vue... ou le corps entier : l'âme vit alors dans une armure scellée de son sang). En échange,
   l'Initié comprend tous les glyphes et transmute sans cercle. Le cercle n'est dans aucun traité : on
   le recompose soi-même, ou on trouve de très rares **Notes sur la transmutation humaine**.
+- **Démembrement** (enchantement d'épée et de hache, I à III) : un coup qui vise un bras ou une jambe
+  peut le trancher. Seule la chair se coupe (zombies, piglins, illageois, joueurs ; pas les squelettes
+  ni l'acier). Un joueur le perd comme devant la Porte, pour de bon (réglage serveur `dismember_players`).
 - **Automail** (fer, Rush Valley, Briggs) sur les membres perdus : à l'établi ou dans l'onglet Corps,
   usure, réparation et retrait chez **Winry**. Un alchimiste qui connaît la Lame-bras peut transmuter
   son bras d'automail (Fer et Recomposer) : une lame en sort, qui tranche à mains nues, et la même
@@ -287,6 +290,9 @@ Central, the Gate, the homunculi, then Father.
   or the whole body, leaving the soul in a blood-sealed armor). In exchange, initiates understand
   every glyph and transmute without a circle. The circle is in no treatise: work it out yourself, or
   find very rare **Notes on Human Transmutation**.
+- **Dismemberment** (sword and axe enchantment, I to III): a blow aimed at an arm or a leg may sever
+  it. Only flesh is cut (zombies, piglins, illagers, players; not skeletons nor steel). A player loses it
+  as at the Gate, for good (server setting `dismember_players`).
 - **Automail** (iron, Rush Valley, Briggs) on lost limbs: fitted at the bench or in the Body tab,
   wears out, repaired and removed by **Winry**. An alchemist who knows the Arm blade can transmute
   their automail arm (Iron and Recompose): a blade springs out and cuts bare-handed, and the same
