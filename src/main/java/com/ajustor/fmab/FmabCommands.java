@@ -10,7 +10,16 @@ import com.ajustor.fmab.transmutation.AlchemyRules;
 import com.ajustor.fmab.transmutation.Concentration;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import com.ajustor.fmab.data.GateState;
+import com.ajustor.fmab.gate.BodyPart;
+import com.ajustor.fmab.gate.Restoration;
+import com.ajustor.fmab.item.PhilosopherStoneItem;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -100,7 +109,68 @@ public final class FmabCommands {
 							LivingStone.visit(p);
 							c.getSource().sendSuccess(() -> Component.translatable("command.fmab.offer"), false);
 							return 1;
-						}))));
+						}))
+						// Rend à des joueurs ce que la Vérité (ou une lame) leur a pris : un membre, ou tout.
+						.then(Commands.literal("restore")
+								.then(Commands.argument("targets", EntityArgument.players())
+										.executes(c -> restore(c.getSource(), EntityArgument.getPlayers(c, "targets"), ALL))
+										.then(Commands.argument("part", StringArgumentType.word())
+												.suggests((c, b) -> {
+													b.suggest(ALL);
+													Arrays.stream(BodyPart.values()).forEach(p -> b.suggest(p.serializedName()));
+													return b.buildFuture();
+												})
+												.executes(c -> restore(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+														StringArgumentType.getString(c, "part"))))))));
+	}
+
+	/** Tout ce que la Porte a pris. */
+	static final String ALL = "all";
+
+	/**
+	 * Rend une partie du corps, ou tout ({@link #ALL}), comme la Pierre le ferait, sans rien payer :
+	 * l'âme quitte son armure, les automails des membres rendus retournent au sac.
+	 *
+	 * @return le nombre de joueurs à qui quelque chose a été rendu
+	 */
+	private static int restore(CommandSourceStack source, Collection<ServerPlayer> targets, String part) {
+		Set<BodyPart> asked;
+		if (part.equals(ALL)) {
+			asked = EnumSet.allOf(BodyPart.class);
+		} else {
+			try {
+				asked = EnumSet.of(BodyPart.fromSerializedName(part));
+			} catch (IllegalArgumentException e) {
+				source.sendFailure(Component.translatable("command.fmab.restore.unknown", part));
+				return 0;
+			}
+		}
+		int restored = 0;
+		for (ServerPlayer target : targets) {
+			GateState gate = FmabAttachments.GATE.getOrCreate(target);
+			Set<BodyPart> parts = restorable(gate.lost(), asked);
+			if (parts.isEmpty()) {
+				source.sendFailure(Component.translatable("command.fmab.restore.nothing", target.getDisplayName()));
+				continue;
+			}
+			PhilosopherStoneItem.restore(target, gate, new Restoration.Plan(parts, 0), false);
+			target.sendSystemMessage(Component.translatable("command.fmab.restore.given"));
+			source.sendSuccess(() -> Component.translatable("command.fmab.restore.done", target.getDisplayName(),
+					parts.size()), true);
+			restored++;
+		}
+		return restored;
+	}
+
+	/** Ce qu'on peut rendre de ce qui est demandé : seulement ce qui a été perdu. */
+	static Set<BodyPart> restorable(Set<BodyPart> lost, Set<BodyPart> asked) {
+		Set<BodyPart> out = EnumSet.noneOf(BodyPart.class);
+		for (BodyPart p : asked) {
+			if (lost.contains(p)) {
+				out.add(p);
+			}
+		}
+		return out;
 	}
 
 	private static AlchemistData data(ServerPlayer player) {

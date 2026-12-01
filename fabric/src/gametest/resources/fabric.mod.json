@@ -43,6 +43,7 @@
 			"com.ajustor.fmab.gametest.KnowledgeScreenScenes",
 			"com.ajustor.fmab.gametest.NotebookContentsScenes",
 			"com.ajustor.fmab.gametest.RepairScenes",
+			"com.ajustor.fmab.gametest.RestoreCommandScenes",
 			"com.ajustor.fmab.gametest.BasinScenes",
 			"com.ajustor.fmab.gametest.DismembermentScenes",
 			"com.ajustor.fmab.gametest.ToolScenes",
