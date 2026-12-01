@@ -13,7 +13,7 @@ public enum BodyPart {
 	RIGHT_LEG(3, 1),
 	LEFT_ARM(2, 2),
 	RIGHT_ARM(2, 2),
-	SIGHT(1, 2),
+	SIGHT(1, 1),
 	/** Le corps entier : l'âme survit, fixée dans une armure par un sceau de sang. */
 	BODY(0, 0);
 

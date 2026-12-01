@@ -48,7 +48,7 @@ class GateTest {
 		Map<BodyPart, Integer> modest = histogram(0);
 		Map<BodyPart, Integer> greedy = histogram(10);
 		assertTrue(modest.get(BodyPart.ORGANS) > modest.get(BodyPart.SIGHT), modest.toString());
-		assertTrue(greedy.get(BodyPart.SIGHT) > greedy.get(BodyPart.ORGANS), greedy.toString());
+		assertTrue(greedy.get(BodyPart.RIGHT_ARM) > greedy.get(BodyPart.ORGANS), greedy.toString());
 		assertTrue(greedy.get(BodyPart.RIGHT_ARM) > modest.get(BodyPart.RIGHT_ARM));
 	}
 
@@ -57,7 +57,8 @@ class GateTest {
 	void sightIsHeavyButNeverTheRule() {
 		Map<BodyPart, Integer> middling = histogram(5);
 		assertTrue(middling.get(BodyPart.RIGHT_ARM) > middling.get(BodyPart.SIGHT), middling.toString());
-		assertTrue(middling.get(BodyPart.SIGHT) < 250, "moins d'une chance sur quatre : " + middling);
+		assertTrue(middling.get(BodyPart.SIGHT) < 130, "à peine plus d'une chance sur dix : " + middling);
+		assertTrue(histogram(20).get(BodyPart.SIGHT) < 130, "même très ambitieux");
 	}
 
 	/** Les chances qu'affiche la commande d'ambition : elles font cent pour cent, ce qui est perdu en moins. */
