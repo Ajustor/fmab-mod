@@ -76,7 +76,7 @@ public class BasinBlock extends Block implements EntityBlock {
 			if (bucket) {
 				ItemStack empty = new ItemStack(Items.BUCKET, poured);
 				if (!player.getInventory().add(empty)) {
-					player.drop(empty, false);
+					com.ajustor.fmab.compat.EntityCompat.drop(player, empty);
 				}
 			}
 		}
@@ -97,7 +97,7 @@ public class BasinBlock extends Block implements EntityBlock {
 		if (player.isShiftKeyDown()) {
 			for (ItemStack stack : basin.empty()) {
 				if (!player.getInventory().add(stack)) {
-					player.drop(stack, false);
+					com.ajustor.fmab.compat.EntityCompat.drop(player, stack);
 				}
 			}
 			level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.6f, 0.8f);

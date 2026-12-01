@@ -54,7 +54,7 @@ public final class BloodVials {
 		}
 		ItemStack vial = new ItemStack(FmabItems.BLOOD_VIAL);
 		if (!give(player, vial)) {
-			player.drop(vial, false);
+			com.ajustor.fmab.compat.EntityCompat.drop(player, vial);
 		}
 		level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1, 0.6f);
 		player.sendOverlayMessage(Component.translatable("item.fmab.blood_vial.filled"));
