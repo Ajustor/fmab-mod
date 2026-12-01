@@ -90,6 +90,9 @@ l'examen d'État à Central, la Porte, les homonculus, puis Père.
 - **Bassine** (cuivre) : posée dans le cercle de transmutation humaine, on y verse un corps, pur
   (charbon, poudre d'os...) ou de chair, d'os et de sang (viande, os, poisson, une fiole de son sang).
   Faute d'ingrédients, une bête du cercle donne son corps, au prix du karma.
+- **Démembrement** (enchantement d'épée et de hache, I à III) : un coup qui vise un bras ou une jambe
+  peut le trancher. Seule la chair se coupe (zombies, piglins, illageois, joueurs ; pas les squelettes
+  ni l'acier). Un joueur le perd comme devant la Porte, pour de bon (réglage serveur `dismember_players`).
 - **Automail** (fer, Rush Valley, Briggs) sur les membres perdus : à l'établi ou dans l'onglet Corps,
   usure, réparation et retrait chez **Winry**. Un alchimiste qui connaît la Lame-bras peut transmuter
   son bras d'automail (Fer et Recomposer) : une lame en sort, qui tranche à mains nues, et la même
@@ -293,6 +296,9 @@ Central, the Gate, the homunculi, then Father.
 - **Basin** (copper): set in the human transmutation circle, you pour a body into it, pure (coal,
   bone meal...) or of flesh, bone and blood (meat, bones, fish, a vial of your own blood). Lacking
   ingredients, a beast in the circle gives its body, at a cost in karma.
+- **Dismemberment** (sword and axe enchantment, I to III): a blow aimed at an arm or a leg may sever
+  it. Only flesh is cut (zombies, piglins, illagers, players; not skeletons nor steel). A player loses it
+  as at the Gate, for good (server setting `dismember_players`).
 - **Automail** (iron, Rush Valley, Briggs) on lost limbs: fitted at the bench or in the Body tab,
   wears out, repaired and removed by **Winry**. An alchemist who knows the Arm blade can transmute
   their automail arm (Iron and Recompose): a blade springs out and cuts bare-handed, and the same

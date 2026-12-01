@@ -114,6 +114,7 @@ public final class Fmab {
 		AlchemistTableBlock.registerSealing();
 		ScarArm.register();
 		com.ajustor.fmab.gate.BloodVials.register();
+		com.ajustor.fmab.combat.Dismemberment.register();
 		PlayerMaps.register();
 		IslandTrial.register();
 		PlayerEvents.JOIN.register((player, server) -> {
