@@ -110,6 +110,17 @@ public final class FmabCommands {
 							c.getSource().sendSuccess(() -> Component.translatable("command.fmab.offer"), false);
 							return 1;
 						}))
+						// Prend à des joueurs un membre, la vue ou les organes, comme la Porte, sans l'ouvrir.
+						.then(Commands.literal("amputate")
+								.then(Commands.argument("targets", EntityArgument.players())
+										.then(Commands.argument("part", StringArgumentType.word())
+												.suggests((c, b) -> {
+													Arrays.stream(BodyPart.values()).filter(p -> p != BodyPart.BODY)
+															.forEach(p -> b.suggest(p.serializedName()));
+													return b.buildFuture();
+												})
+												.executes(c -> amputate(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+														StringArgumentType.getString(c, "part"))))))
 						// Rend à des joueurs ce que la Vérité (ou une lame) leur a pris : un membre, ou tout.
 						.then(Commands.literal("restore")
 								.then(Commands.argument("targets", EntityArgument.players())
@@ -160,6 +171,47 @@ public final class FmabCommands {
 			restored++;
 		}
 		return restored;
+	}
+
+	/**
+	 * Prend une partie du corps (pas le corps entier : c'est l'affaire de la Porte), comme si la
+	 * Vérité l'avait prise, sans compter d'ouverture. Ce que tenait une main prise tombe dans le sac.
+	 *
+	 * @return le nombre de joueurs amputés
+	 */
+	private static int amputate(CommandSourceStack source, Collection<ServerPlayer> targets, String part) {
+		BodyPart taken;
+		try {
+			taken = BodyPart.fromSerializedName(part);
+		} catch (IllegalArgumentException e) {
+			source.sendFailure(Component.translatable("command.fmab.restore.unknown", part));
+			return 0;
+		}
+		if (taken == BodyPart.BODY) {
+			source.sendFailure(Component.translatable("command.fmab.amputate.body"));
+			return 0;
+		}
+		int done = 0;
+		for (ServerPlayer target : targets) {
+			GateState gate = FmabAttachments.GATE.getOrCreate(target);
+			if (!amputable(gate, taken)) {
+				source.sendFailure(Component.translatable("command.fmab.amputate.cannot", target.getDisplayName()));
+				continue;
+			}
+			FmabAttachments.GATE.set(target, gate.sever(taken));
+			com.ajustor.fmab.gate.Tolls.dropFromLostHands(target, FmabAttachments.GATE.getOrCreate(target));
+			target.sendSystemMessage(Component.translatable("command.fmab.amputate.taken",
+					Component.translatable(taken.translationKey())));
+			source.sendSuccess(() -> Component.translatable("command.fmab.amputate.done", target.getDisplayName(),
+					Component.translatable(taken.translationKey())), true);
+			done++;
+		}
+		return done;
+	}
+
+	/** Une âme en armure n'a plus de chair à prendre ; ce qui est déjà perdu ne se reperd pas. */
+	static boolean amputable(GateState gate, BodyPart part) {
+		return part != BodyPart.BODY && !gate.soulBound() && !gate.lost(part);
 	}
 
 	/** Ce qu'on peut rendre de ce qui est demandé : seulement ce qui a été perdu. */

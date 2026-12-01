@@ -17,4 +17,14 @@ class RestoreCommandTest {
 		assertEquals(EnumSet.of(BodyPart.LEFT_ARM), FmabCommands.restorable(lost, EnumSet.of(BodyPart.LEFT_ARM)));
 		assertEquals(Set.of(), FmabCommands.restorable(lost, EnumSet.of(BodyPart.RIGHT_LEG)), "rien à rendre");
 	}
+
+	@Test
+	void onlyLivingFleshCanBeAmputated() {
+		com.ajustor.fmab.data.GateState gate = com.ajustor.fmab.data.GateState.NONE.pay(BodyPart.LEFT_ARM);
+		org.junit.jupiter.api.Assertions.assertTrue(FmabCommands.amputable(gate, BodyPart.RIGHT_LEG));
+		org.junit.jupiter.api.Assertions.assertFalse(FmabCommands.amputable(gate, BodyPart.LEFT_ARM), "déjà perdu");
+		org.junit.jupiter.api.Assertions.assertFalse(FmabCommands.amputable(gate, BodyPart.BODY), "le corps : la Porte");
+		org.junit.jupiter.api.Assertions.assertFalse(FmabCommands.amputable(
+				com.ajustor.fmab.data.GateState.NONE.pay(BodyPart.BODY), BodyPart.RIGHT_LEG), "une âme en armure");
+	}
 }
