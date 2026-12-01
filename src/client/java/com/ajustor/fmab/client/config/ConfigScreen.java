@@ -99,6 +99,11 @@ public class ConfigScreen extends Screen {
 				.withTooltip(count -> Tooltip.create(Component.translatable("config.fmab.promised_day_sacrifices.tooltip")))
 				.create(x, y, BUTTON_WIDTH, 20, Component.translatable("config.fmab.promised_day_sacrifices"),
 						(button, count) -> world = world.withPromisedDaySacrifices(count)));
+		y += ROW;
+		addRenderableWidget(CycleButton.onOffBuilder(world.dismemberPlayers())
+				.withTooltip(on -> Tooltip.create(Component.translatable("config.fmab.dismember_players.tooltip")))
+				.create(x, y, BUTTON_WIDTH, 20, Component.translatable("config.fmab.dismember_players"),
+						(button, on) -> world = world.withDismemberPlayers(on)));
 
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
 				.bounds((width - 200) / 2, height - 28, 200, 20).build());

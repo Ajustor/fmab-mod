@@ -206,6 +206,18 @@ public final class FmabAttachments {
 			.copyOnDeath()
 			.register(Fmab.id("slain"));
 
+	/**
+	 * Les membres qu'une lame de démembrement a tranchés à un mob : gardés avec lui, visibles de tous
+	 * pour ne plus les dessiner.
+	 */
+	public static final DataSlot<Set<com.ajustor.fmab.gate.BodyPart>> SEVERED = DataSlot.<Set<com.ajustor.fmab.gate.BodyPart>>builder()
+			.persistent(Codec.STRING.xmap(com.ajustor.fmab.gate.BodyPart::fromSerializedName,
+					com.ajustor.fmab.gate.BodyPart::serializedName).listOf().xmap(Set::copyOf, List::copyOf))
+			.syncWith(ByteBufCodecs.STRING_UTF8.map(com.ajustor.fmab.gate.BodyPart::fromSerializedName,
+					com.ajustor.fmab.gate.BodyPart::serializedName).apply(ByteBufCodecs.list()).map(Set::copyOf, List::copyOf),
+					DataSlot.Sync.ALL)
+			.register(Fmab.id("severed"));
+
 	/** Le geste de transmutation en cours : éphémère, visible de tous pour animer le joueur. */
 	public static final DataSlot<TransmutationPose> POSE = DataSlot.<TransmutationPose>builder()
 			.syncWith(TransmutationPose.STREAM_CODEC, DataSlot.Sync.ALL)

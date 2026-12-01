@@ -109,6 +109,17 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 	 * Ce que la Vérité avait pris revient : la Pierre philosophale a payé. Le corps rendu, l'âme
 	 * n'erre plus.
 	 */
+	/**
+	 * Un membre tranché par une lame : perdu comme devant la Porte (un automail le remplace, la
+	 * Vérité le rend contre des âmes), sans que la Porte ait été ouverte.
+	 */
+	public GateState sever(BodyPart part) {
+		Set<BodyPart> more = EnumSet.noneOf(BodyPart.class);
+		more.addAll(lost);
+		more.add(part);
+		return new GateState(openings, more, adrift, visit);
+	}
+
 	public GateState restore(Set<BodyPart> parts) {
 		Set<BodyPart> rest = EnumSet.noneOf(BodyPart.class);
 		rest.addAll(lost);

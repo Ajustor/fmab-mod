@@ -27,14 +27,16 @@ import com.ajustor.fmab.platform.Platform;
  * @param promisedDaySacrifices       les joueurs qui doivent avoir ouvert leur Porte pour qu'une éclipse
  *                                    éveille le cercle national (le Jour promis) : Père attend ses
  *                                    sacrifices ; 0, et chaque éclipse l'éveille
+ * @param dismemberPlayers            une lame de démembrement tranche aussi les membres des joueurs,
+ *                                    pour de bon comme devant la Porte ; sinon, seulement ceux des mobs
  */
 public record FmabConfig(boolean restartWipesProgress, boolean soulBindingRequiresSacrifice, int gateRestorationCost,
-		int promisedDaySacrifices) {
+		int promisedDaySacrifices, boolean dismemberPlayers) {
 	/** Par défaut, rendre une Porte coûte une Pierre pleine : plus que tout le reste. */
 	public static final int GATE_RESTORATION_COST = Restoration.STONE_SOULS;
 	/** Par défaut, cinq sacrifices, comme ceux que Père attendait pour le Jour promis. */
 	public static final int PROMISED_DAY_SACRIFICES = 5;
-	public static final FmabConfig DEFAULT = new FmabConfig(true, true, GATE_RESTORATION_COST, PROMISED_DAY_SACRIFICES);
+	public static final FmabConfig DEFAULT = new FmabConfig(true, true, GATE_RESTORATION_COST, PROMISED_DAY_SACRIFICES, true);
 
 	public FmabConfig {
 		gateRestorationCost = Math.clamp(gateRestorationCost, 1, Restoration.STONE_SOULS);
@@ -42,19 +44,24 @@ public record FmabConfig(boolean restartWipesProgress, boolean soulBindingRequir
 	}
 
 	public FmabConfig withRestartWipesProgress(boolean value) {
-		return new FmabConfig(value, soulBindingRequiresSacrifice, gateRestorationCost, promisedDaySacrifices);
+		return new FmabConfig(value, soulBindingRequiresSacrifice, gateRestorationCost, promisedDaySacrifices, dismemberPlayers);
 	}
 
 	public FmabConfig withSoulBindingRequiresSacrifice(boolean value) {
-		return new FmabConfig(restartWipesProgress, value, gateRestorationCost, promisedDaySacrifices);
+		return new FmabConfig(restartWipesProgress, value, gateRestorationCost, promisedDaySacrifices, dismemberPlayers);
 	}
 
 	public FmabConfig withGateRestorationCost(int value) {
-		return new FmabConfig(restartWipesProgress, soulBindingRequiresSacrifice, value, promisedDaySacrifices);
+		return new FmabConfig(restartWipesProgress, soulBindingRequiresSacrifice, value, promisedDaySacrifices, dismemberPlayers);
 	}
 
 	public FmabConfig withPromisedDaySacrifices(int value) {
-		return new FmabConfig(restartWipesProgress, soulBindingRequiresSacrifice, gateRestorationCost, value);
+		return new FmabConfig(restartWipesProgress, soulBindingRequiresSacrifice, gateRestorationCost, value, dismemberPlayers);
+	}
+
+	public FmabConfig withDismemberPlayers(boolean value) {
+		return new FmabConfig(restartWipesProgress, soulBindingRequiresSacrifice, gateRestorationCost,
+				promisedDaySacrifices, value);
 	}
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -87,7 +94,9 @@ public record FmabConfig(boolean restartWipesProgress, boolean soulBindingRequir
 				json.has("gate_restoration_cost")
 						? json.get("gate_restoration_cost").getAsInt() : DEFAULT.gateRestorationCost(),
 				json.has("promised_day_sacrifices")
-						? json.get("promised_day_sacrifices").getAsInt() : DEFAULT.promisedDaySacrifices());
+						? json.get("promised_day_sacrifices").getAsInt() : DEFAULT.promisedDaySacrifices(),
+				json.has("dismember_players")
+						? json.get("dismember_players").getAsBoolean() : DEFAULT.dismemberPlayers());
 	}
 
 	/**
@@ -103,6 +112,7 @@ public record FmabConfig(boolean restartWipesProgress, boolean soulBindingRequir
 			out.addProperty("soul_binding_requires_sacrifice", config.soulBindingRequiresSacrifice());
 			out.addProperty("gate_restoration_cost", config.gateRestorationCost());
 			out.addProperty("promised_day_sacrifices", config.promisedDaySacrifices());
+			out.addProperty("dismember_players", config.dismemberPlayers());
 			Files.createDirectories(file.getParent());
 			Files.writeString(file, GSON.toJson(out));
 		} catch (IOException e) {

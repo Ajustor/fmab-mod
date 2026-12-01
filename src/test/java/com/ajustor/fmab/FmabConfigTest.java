@@ -30,6 +30,9 @@ class FmabConfigTest {
 		assertEquals(FmabConfig.DEFAULT.withPromisedDaySacrifices(2),
 				FmabConfig.fromJson(JsonParser.parseString("{\"promised_day_sacrifices\": 2}").getAsJsonObject()));
 		assertEquals(0, FmabConfig.DEFAULT.withPromisedDaySacrifices(-3).promisedDaySacrifices(), "jamais négatif");
+		assertTrue(FmabConfig.DEFAULT.dismemberPlayers(), "par défaut, les joueurs se démembrent");
+		assertEquals(FmabConfig.DEFAULT.withDismemberPlayers(false),
+				FmabConfig.fromJson(JsonParser.parseString("{\"dismember_players\": false}").getAsJsonObject()));
 	}
 
 	@Test
