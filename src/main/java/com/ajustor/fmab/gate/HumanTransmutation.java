@@ -60,6 +60,15 @@ public final class HumanTransmutation {
 	 * @param nameKey clé de traduction de ce qu'il représente (eau, carbone...)
 	 */
 	public record Ingredient(String nameKey, Predicate<ItemStack> matches, int count) {
+		/** Le nom seul de l'élément : « carbone ». */
+		public String elementKey() {
+			return nameKey.replace(".ingredient.", ".element.");
+		}
+	}
+
+	/** L'élément d'un corps qu'apporte cet objet, s'il en apporte un. */
+	public static java.util.Optional<Ingredient> ingredientOf(ItemStack stack) {
+		return INGREDIENTS.stream().filter(i -> i.matches().test(stack)).findFirst();
 	}
 
 	/**

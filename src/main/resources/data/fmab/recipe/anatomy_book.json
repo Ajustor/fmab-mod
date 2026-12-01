@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:bone",
+    "minecraft:rotten_flesh"
+  ],
+  "result": {
+    "id": "minecraft:written_book",
+    "count": 1,
+    "components": {
+      "minecraft:written_book_content": {
+        "title": "Composition du corps humain",
+        "author": "Alchimiste",
+        "pages": [
+          {
+            "translate": "book.fmab.anatomy.p1"
+          },
+          {
+            "translate": "book.fmab.anatomy.p2"
+          },
+          {
+            "translate": "book.fmab.anatomy.p3"
+          },
+          {
+            "translate": "book.fmab.anatomy.p4"
+          }
+        ]
+      },
+      "minecraft:custom_name": {
+        "translate": "book.fmab.anatomy.title",
+        "italic": false
+      }
+    }
+  }
+}

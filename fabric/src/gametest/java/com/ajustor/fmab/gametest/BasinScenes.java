@@ -127,6 +127,28 @@ public class BasinScenes implements FabricClientGameTest {
 				return out;
 			});
 			check(beast.equals("visite false true true"), "la bête du cercle devrait donner son corps : " + beast);
+
+			// 5. Ce qu'apporte chaque objet à un corps, dans son infobulle.
+			boolean told = context.computeOnClient(mc -> {
+				java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+				com.ajustor.fmab.client.ItemHints.append(new ItemStack(Items.BEEF), lines);
+				return lines.stream().anyMatch(l -> l.getContents()
+						instanceof net.minecraft.network.chat.contents.TranslatableContents t
+						&& t.getKey().equals("item.fmab.body_element"));
+			});
+			check(told, "la viande devrait dire qu'elle apporte du carbone à un corps");
+
+			// 6. Le livre de la composition du corps humain : un livre, un os et de la chair.
+			int pages = server(sp, (level, p) -> {
+				var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 1, List.of(new ItemStack(Items.BOOK),
+						new ItemStack(Items.BONE), new ItemStack(Items.ROTTEN_FLESH)));
+				return level.getServer().getRecipeManager()
+						.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level)
+						.map(r -> r.value().assemble(input))
+						.map(book -> book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT))
+						.map(content -> content.pages().size()).orElse(0);
+			});
+			check(pages == 4, "le livre du corps humain devrait avoir ses quatre pages : " + pages);
 		}
 	}
 
