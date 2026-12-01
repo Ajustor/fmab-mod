@@ -36,6 +36,27 @@ public final class SimpleCircles {
 		return new Drawing(out);
 	}
 
+	/**
+	 * Deux éléments fondus : côte à côte en haut, l'action en bas, dans un hexagramme (qui fusionne
+	 * les éléments) inscrit dans un hexagone qui porte la charge, comme le cercle de la Pierre.
+	 */
+	public static Drawing fused(Glyph first, Glyph second, Glyph action) {
+		List<Primitive> out = new ArrayList<>();
+		out.add(new Primitive.Circle(Drawing.CENTER_POINT, RING));
+		List<Vec2> hexagon = new ArrayList<>();
+		for (int i = 0; i < 6; i++) {
+			double a = -Math.PI / 2 + Math.PI * i / 3;
+			hexagon.add(new Vec2(half(16 + RING * Math.cos(a)), half(16 + RING * Math.sin(a))));
+		}
+		out.add(new Primitive.Polygon(List.of(hexagon.get(0), hexagon.get(2), hexagon.get(4))));
+		out.add(new Primitive.Polygon(List.of(hexagon.get(3), hexagon.get(5), hexagon.get(1))));
+		out.add(new Primitive.Polygon(hexagon));
+		out.addAll(place(first, new Vec2(13, 12), 2, 0));
+		out.addAll(place(second, new Vec2(19, 12), 2, 0));
+		out.addAll(place(action, new Vec2(16, 20), 2, 0));
+		return new Drawing(out);
+	}
+
 	/** Polygone le plus simple qui porte les deux glyphes sans rebond : un triangle si possible. */
 	public static int sidesFor(Glyph element, Glyph action) {
 		int load = element.complexity() + action.complexity();

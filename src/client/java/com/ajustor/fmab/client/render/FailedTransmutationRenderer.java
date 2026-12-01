@@ -11,12 +11,12 @@ import net.minecraft.resources.Identifier;
 /** Ce qui sort d'une transmutation humaine : la masse aux six bras (voir {@link FailedTransmutationModel}). */
 public class FailedTransmutationRenderer
 		extends MobRenderer<FailedTransmutationEntity, LivingEntityRenderState, FailedTransmutationModel> {
-	/** La masse d'un corps d'adulte : plus grande que les morceaux du modèle ne le laissent croire. */
-	private static final float SCALE = 1.5f;
+	/** Une masse à peine plus grosse qu'un enfant recroquevillé : ce que le cercle a pu faire. */
+	private static final float SCALE = 0.9f;
 	private static final Identifier TEXTURE = Fmab.id("textures/entity/failed_transmutation.png");
 
 	public FailedTransmutationRenderer(EntityRendererProvider.Context context) {
-		super(context, new FailedTransmutationModel(FailedTransmutationModel.bake()), 1.1f);
+		super(context, new FailedTransmutationModel(FailedTransmutationModel.bake()), 0.65f);
 	}
 
 	@Override
