@@ -61,8 +61,9 @@ public final class FmabCommands {
 										.then(Commands.argument("amount", IntegerArgumentType.integer(0))
 												.executes(c -> {
 													ServerPlayer p = c.getSource().getPlayerOrException();
-													update(p, data(p).addMastery(StringArgumentType.getString(c, "school"),
-															IntegerArgumentType.getInteger(c, "amount")));
+													update(p, com.ajustor.fmab.transmutation.Transmutation.promote(p,
+															data(p).addMastery(StringArgumentType.getString(c, "school"),
+																	IntegerArgumentType.getInteger(c, "amount"))));
 													return 1;
 												}))))
 						.then(Commands.literal("grant")

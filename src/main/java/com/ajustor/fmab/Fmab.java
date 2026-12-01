@@ -118,6 +118,12 @@ public final class Fmab {
 		PlayerEvents.JOIN.register((player, server) -> {
 			equip(player);
 			Notebooks.ensure(player);
+			// Une maîtrise gagnée avant que le rang n'en dépende (ou hors d'un cercle) compte dès l'arrivée.
+			AlchemistData alchemist = FmabAttachments.ALCHEMIST.getOrCreate(player);
+			AlchemistData promoted = com.ajustor.fmab.transmutation.Transmutation.promote(player, alchemist);
+			if (promoted != alchemist) {
+				FmabAttachments.ALCHEMIST.set(player, promoted);
+			}
 		});
 		// Gantelets : frapper un bloc, main libre, y lance leur cercle au lieu de commencer à le casser.
 		InteractionEvents.ATTACK_BLOCK.register((player, level, hand, pos, direction) -> {
