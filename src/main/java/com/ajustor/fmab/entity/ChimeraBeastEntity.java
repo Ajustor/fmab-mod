@@ -191,14 +191,14 @@ public class ChimeraBeastEntity extends Monster {
 				double dx = living.getX() - getX(), dz = living.getZ() - getZ();
 				double len = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
 				living.push(dx / len * 1.6, 0.5, dz / len * 1.6);
-				living.hurtMarked = true;
+				com.ajustor.fmab.compat.EntityCompat.syncVelocity(living);
 			}
 			// La salamandre attrape de la langue : elle tire sa proie à elle.
 			case SALAMANDER -> {
 				double dx = getX() - living.getX(), dz = getZ() - living.getZ();
 				double len = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
 				living.push(dx / len * 0.8, 0.15, dz / len * 0.8);
-				living.hurtMarked = true;
+				com.ajustor.fmab.compat.EntityCompat.syncVelocity(living);
 			}
 			default -> {
 			}

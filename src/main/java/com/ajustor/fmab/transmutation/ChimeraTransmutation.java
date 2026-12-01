@@ -86,7 +86,7 @@ public final class ChimeraTransmutation {
 				mob.setNoAi(true);
 			}
 			being.setNoGravity(true);
-			being.setInvulnerable(true);
+			com.ajustor.fmab.compat.EntityCompat.setInvulnerable(being, true);
 		}
 		// Une greffe maîtrisée tient mieux : la chimère est plus robuste.
 		double graft = ctx.knowledge() == null ? 0 : ctx.knowledge().perk("life", "chimera_vigor");
