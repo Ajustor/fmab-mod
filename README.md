@@ -72,8 +72,9 @@ l'examen d'État à Central, la Porte, les homonculus, puis Père.
 - **Supports** : sol, murs et plafonds ; craie, peinture, gravure au burin ; cercles de 1 à 7 blocs ;
   déclencheurs (retardement, piège, redstone) ; fusion à deux alchimistes. Accroupi, main vide, un
   clic droit sur un cercle inconnu le recopie dans le carnet.
-- **Rangs et savoir** : Apprenti, Alchimiste (par la pratique), Alchimiste d'État (examen contre un
-  golem), Initié de la Porte. La concentration grandit avec le rang ; un cercle au-delà du rang
+- **Rangs et savoir** : Apprenti, Alchimiste, Maître alchimiste (par la pratique), Initié de la
+  Porte ; Alchimiste d'État est un titre militaire (examen contre un golem : la montre, et Scar à vos
+  trousses). La concentration grandit avec la pratique ; un cercle au-delà du rang
   marche, mais perd de sa stabilité. Maîtrise par école (Terre, Métal,
   Eau, Feu, Explosion, Destruction, Médecine, Vie) ; un glyphe non compris marche avec un risque de
   rebond, et s'apprend par l'usage ou par les tomes, qui tombent en poussière une fois lus. Un
@@ -271,8 +272,9 @@ Central, the Gate, the homunculi, then Father.
 - **Media**: floors, walls and ceilings; chalk, paint, chisel engraving; 1 to 7-block circles;
   triggers (delay, trap, redstone); two-alchemist fusion. Crouching empty-handed, right-click an
   unknown circle to copy it into the notebook.
-- **Ranks and knowledge**: Apprentice, Alchemist (through practice), State Alchemist (exam against a
-  golem), Gate initiate; concentration grows with rank; a circle beyond your rank works but loses
+- **Ranks and knowledge**: Apprentice, Alchemist, Master Alchemist (through practice), Gate
+  initiate; State Alchemist is a military title (exam against a golem: the watch, and Scar on your
+  trail); concentration grows with practice; a circle beyond your rank works but loses
   stability; mastery per school (Earth, Metal, Water, Fire, Explosion, Destruction,
   Medicine, Life); unknown glyphs work with
   a rebound risk and are learned through use or tomes, which crumble once read. An alchemist can

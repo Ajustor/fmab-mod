@@ -182,9 +182,8 @@ public final class StateExam {
 		}
 		FmabAttachments.EXAM.set(player, exam.withPassed());
 		AlchemistData me = FmabAttachments.ALCHEMIST.getOrCreate(player);
-		if (!me.rank().atLeast(Rank.STATE)) {
-			FmabAttachments.ALCHEMIST.set(player, me.withRank(Rank.STATE));
-		}
+		// Un titre, pas un savoir : les cercles du Maître s'obtiennent par la pratique.
+		FmabAttachments.ALCHEMIST.set(player, me.commission());
 		for (ItemStack reward : new ItemStack[]{new ItemStack(FmabItems.STATE_WATCH), Tomes.stack(Tomes.FLAME)}) {
 			if (!player.getInventory().add(reward)) {
 				EntityCompat.drop(player, reward);
@@ -198,7 +197,7 @@ public final class StateExam {
 			player.sendSystemMessage(Component.translatable("exam.fmab.mission"));
 		}
 		player.sendSystemMessage(Component.translatable("exam.fmab.passed",
-				Component.translatable(Rank.STATE.translationKey())));
+				Component.translatable(AlchemistData.STATE_TITLE)));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS,
 				1, 1);
 	}

@@ -333,20 +333,26 @@ public final class Transmutation {
 		};
 	}
 
-	/** Un Apprenti devient Alchimiste dès que sa maîtrise le permet, d'où qu'elle vienne. */
+	/**
+	 * La pratique fait le rang, d'où que vienne la maîtrise : Apprenti, puis Alchimiste, puis Maître.
+	 * L'examen d'État ne donne qu'un titre ; la Porte reste la Porte.
+	 */
 	public static AlchemistData promote(ServerPlayer player, AlchemistData data) {
-		if (!promotes(data.rank(), data.mastery().values().stream().mapToInt(Integer::intValue).sum())) {
+		Rank next = promotes(data.rank(), data.totalMastery());
+		if (next == null) {
 			return data;
 		}
 		player.sendSystemMessage(Component.translatable("knowledge.fmab.promoted",
-				Component.translatable(Rank.ALCHEMIST.translationKey())));
+				Component.translatable(next.translationKey())));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1, 1);
-		return data.withRank(Rank.ALCHEMIST);
+		return data.withRank(next);
 	}
 
-	/** La maîtrise totale fait-elle d'un Apprenti un Alchimiste ? */
-	static boolean promotes(Rank rank, int totalMastery) {
-		return rank == Rank.APPRENTICE && totalMastery >= Knowledge.ALCHEMIST_MASTERY;
+	/** Le rang que la maîtrise totale donne au-delà de celui qu'on a, ou {@code null}. */
+	static Rank promotes(Rank rank, int totalMastery) {
+		Rank earned = totalMastery >= Knowledge.MASTER_MASTERY ? Rank.STATE
+				: totalMastery >= Knowledge.ALCHEMIST_MASTERY ? Rank.ALCHEMIST : Rank.APPRENTICE;
+		return rank.atLeast(earned) ? null : earned;
 	}
 
 	/**

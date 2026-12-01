@@ -1,6 +1,5 @@
 package com.ajustor.fmab.entity;
 
-import com.ajustor.fmab.alchemy.glyph.Rank;
 import com.ajustor.fmab.data.Gifts;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabItems;
@@ -80,7 +79,7 @@ public class ScarEntity extends PathfinderMob {
 
 	private static boolean stateAlchemist(ServerPlayer player) {
 		return !player.isCreative() && !player.isSpectator()
-				&& FmabAttachments.ALCHEMIST.getOrCreate(player).rank().atLeast(Rank.STATE);
+				&& FmabAttachments.ALCHEMIST.getOrCreate(player).commissioned();
 	}
 
 	@Override

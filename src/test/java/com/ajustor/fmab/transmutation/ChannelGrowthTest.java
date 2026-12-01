@@ -36,8 +36,22 @@ class ChannelGrowthTest {
 	@Test
 	void anApprenticeIsPromotedAsSoonAsMasteryAllows() {
 		int needed = com.ajustor.fmab.alchemy.knowledge.Knowledge.ALCHEMIST_MASTERY;
-		assertTrue(Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.APPRENTICE, needed));
-		assertTrue(!Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.APPRENTICE, needed - 1));
-		assertTrue(!Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.STATE, needed * 10), "on ne redescend pas");
+		assertEquals(com.ajustor.fmab.alchemy.glyph.Rank.ALCHEMIST,
+				Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.APPRENTICE, needed));
+		assertEquals(null, Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.APPRENTICE, needed - 1));
+		assertEquals(null, Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.STATE, needed * 10),
+				"on ne redescend pas");
+		assertEquals(null, Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.GATE, 0), "la Porte reste");
+	}
+
+	/** L'examen d'État n'est plus le seul chemin vers les grands cercles : la pratique y mène aussi. */
+	@Test
+	void practiceMakesTheMaster() {
+		int master = com.ajustor.fmab.alchemy.knowledge.Knowledge.MASTER_MASTERY;
+		assertEquals(null, Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.ALCHEMIST, master - 1));
+		assertEquals(com.ajustor.fmab.alchemy.glyph.Rank.STATE,
+				Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.ALCHEMIST, master));
+		assertEquals(com.ajustor.fmab.alchemy.glyph.Rank.STATE,
+				Transmutation.promotes(com.ajustor.fmab.alchemy.glyph.Rank.APPRENTICE, master), "d'un coup s'il le faut");
 	}
 }
