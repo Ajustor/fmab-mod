@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.30.0 — 2026-12-01
+
+### New features
+
+- A Philosopher's Stone in hand replaces missing matter, paid in souls (one soul for a diamond's mass): repair, recompose or build without materials. Human transmutation also counts ingredients in your bag: the Truth no longer takes the whole body because you picked your ingredients back up, and it says what was missing.
+
+### Fixes
+
+- An alchemist who already has 300 mastery points becomes a Master Alchemist on joining, and mastery earned with Scar's arm or alkahestry also raises the rank.
 ## 1.29.0 — 2026-12-01
 
 ### New features

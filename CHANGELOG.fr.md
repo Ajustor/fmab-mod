@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.30.0 — 2026-12-01
+
+### Nouveautés
+
+- La Pierre philosophale en main remplace la matière manquante, payée en âmes (une âme pour la masse d'un diamant) : réparer, recomposer ou bâtir sans matériaux. La transmutation humaine compte aussi les ingrédients du sac : la Vérité ne prend plus le corps entier parce qu'on a ramassé ses ingrédients, et elle dit ce qui manquait.
+
+### Corrections
+
+- Un alchimiste qui a déjà 300 points de maîtrise devient Maître alchimiste dès sa connexion, et la maîtrise gagnée par le bras de Scar ou l'alkahestry fait aussi monter de rang.
 ## 1.29.0 — 2026-12-01
 
 ### Nouveautés
