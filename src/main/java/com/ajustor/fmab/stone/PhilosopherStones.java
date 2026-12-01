@@ -8,8 +8,6 @@ import com.ajustor.fmab.registry.FmabItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 
@@ -106,12 +104,11 @@ public final class PhilosopherStones {
 		return false;
 	}
 
-	/** Une Pierre se voit de loin : le porteur luit, et les monstres alentour accourent. */
+	/** Une Pierre se sent de loin : les monstres alentour accourent vers qui la porte. */
 	private static void lure(ServerPlayer player) {
 		if (player.isCreative() || player.isSpectator()) {
 			return;
 		}
-		player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0, true, false, false));
 		for (Monster monster : player.level().getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(LURE),
 				m -> m.getTarget() == null && !(m instanceof HomunculusEntity))) {
 			monster.setTarget(player);
