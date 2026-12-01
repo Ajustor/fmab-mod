@@ -765,6 +765,7 @@
   "book.fmab.anatomy.p2": "Ce qu'un cercle demande pour un corps :\n\nEau : 1 seau (d'eau ou de lait)\nCarbone : 8 (charbon, viande, chair putréfiée)\nChaux : 4 (poudre d'os, os)\nPhosphore : 2 (poudre lumineuse, poisson)\nSalpêtre : 2 (poudre à canon, oeil d'araignée, oeuf)\nFer : 1 (pépite, fiole de sang)\nSilicium : 1 (quartz, ficelle, plume)",
   "book.fmab.anatomy.p3": "Versez-les dans une bassine posée dans le cercle. Votre sang, une fiole vide en main et accroupi, donne le fer.\n\nFaute de quoi, une bête du cercle donnera son corps.\n\nRien de tout cela ne fait une âme.",
   "book.fmab.anatomy.p4": "Le cercle : Humain et Recomposer, au centre d'un hexagramme dans un dodécagone, les six satellites de la formule, un double anneau.\n\nNous avions tout calculé. Il ne manquait rien.\n\nNe le faites pas.",
+  "item.fmab.basin": "Bassine",
   "block.fmab.basin": "Bassine",
   "block.fmab.basin.hint": "À poser dans le cercle de transmutation humaine : on y verse les ingrédients d'un corps.",
   "block.fmab.basin.full": "La bassine en contient assez de celui-ci.",

@@ -765,6 +765,7 @@
   "book.fmab.anatomy.p2": "What a circle asks for one body:\n\nWater: 1 bucket (water or milk)\nCarbon: 8 (coal, meat, rotten flesh)\nLime: 4 (bone meal, bone)\nPhosphorus: 2 (glowstone dust, fish)\nSaltpeter: 2 (gunpowder, spider eye, egg)\nIron: 1 (nugget, blood vial)\nSilicon: 1 (quartz, string, feather)",
   "book.fmab.anatomy.p3": "Pour them into a basin set in the circle. Your blood, an empty bottle in hand while crouching, gives the iron.\n\nFailing that, a beast in the circle will give its body.\n\nNone of this makes a soul.",
   "book.fmab.anatomy.p4": "The circle: Human and Recompose, at the heart of a hexagram in a dodecagon, the six satellites of the formula, a double ring.\n\nWe had calculated everything. Nothing was missing.\n\nDo not do it.",
+  "item.fmab.basin": "Basin",
   "block.fmab.basin": "Basin",
   "block.fmab.basin.hint": "Set it in the human transmutation circle: pour a body's ingredients into it.",
   "block.fmab.basin.full": "The basin holds enough of this one.",
