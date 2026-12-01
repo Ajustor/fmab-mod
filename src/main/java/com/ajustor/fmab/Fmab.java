@@ -113,6 +113,7 @@ public final class Fmab {
 		Milestones.register();
 		AlchemistTableBlock.registerSealing();
 		ScarArm.register();
+		com.ajustor.fmab.gate.BloodVials.register();
 		com.ajustor.fmab.combat.Dismemberment.register();
 		PlayerMaps.register();
 		IslandTrial.register();

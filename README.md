@@ -87,6 +87,9 @@ l'examen d'État à Central, la Porte, les homonculus, puis Père.
   vue... ou le corps entier : l'âme vit alors dans une armure scellée de son sang). En échange,
   l'Initié comprend tous les glyphes et transmute sans cercle. Le cercle n'est dans aucun traité : on
   le recompose soi-même, ou on trouve de très rares **Notes sur la transmutation humaine**.
+- **Bassine** (cuivre) : posée dans le cercle de transmutation humaine, on y verse un corps, pur
+  (charbon, poudre d'os...) ou de chair, d'os et de sang (viande, os, poisson, une fiole de son sang).
+  Faute d'ingrédients, une bête du cercle donne son corps, au prix du karma.
 - **Démembrement** (enchantement d'épée et de hache, I à III) : un coup qui vise un bras ou une jambe
   peut le trancher. Seule la chair se coupe (zombies, piglins, illageois, joueurs ; pas les squelettes
   ni l'acier). Un joueur le perd comme devant la Porte, pour de bon (réglage serveur `dismember_players`).
@@ -290,6 +293,9 @@ Central, the Gate, the homunculi, then Father.
   or the whole body, leaving the soul in a blood-sealed armor). In exchange, initiates understand
   every glyph and transmute without a circle. The circle is in no treatise: work it out yourself, or
   find very rare **Notes on Human Transmutation**.
+- **Basin** (copper): set in the human transmutation circle, you pour a body into it, pure (coal,
+  bone meal...) or of flesh, bone and blood (meat, bones, fish, a vial of your own blood). Lacking
+  ingredients, a beast in the circle gives its body, at a cost in karma.
 - **Dismemberment** (sword and axe enchantment, I to III): a blow aimed at an arm or a leg may sever
   it. Only flesh is cut (zombies, piglins, illagers, players; not skeletons nor steel). A player loses it
   as at the Gate, for good (server setting `dismember_players`).

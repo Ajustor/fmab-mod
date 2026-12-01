@@ -1,6 +1,7 @@
 package com.ajustor.fmab.client;
 
 import com.ajustor.fmab.FmabClientConfig;
+import com.ajustor.fmab.gate.HumanTransmutation;
 import com.ajustor.fmab.gate.Restoration;
 import com.ajustor.fmab.item.GloveItem;
 import com.ajustor.fmab.registry.FmabAttachments;
@@ -38,11 +39,18 @@ public final class ItemHints {
 		if (!FmabClientConfig.get().itemHints()) {
 			return;
 		}
+		// Ce que l'objet apporte à un corps, pour la bassine de la transmutation humaine.
+		HumanTransmutation.ingredientOf(stack).ifPresent(i -> lines.add(Component.translatable("item.fmab.body_element",
+				Component.translatable(i.elementKey()), i.count()).withStyle(ChatFormatting.DARK_RED)));
 		if (stack.is(FmabItems.STATE_WATCH)) {
 			lines.add(hint("item.fmab.state_watch.hint", StateWatch.RANGE_BONUS, Math.round(StateWatch.SAVING * 100)));
 			if (player != null && !FmabAttachments.ALCHEMIST.getOrCreate(player).commissioned()) {
 				lines.add(Component.translatable("item.fmab.state_watch.inert").withStyle(ChatFormatting.RED));
 			}
+		} else if (stack.is(FmabItems.BLOOD_VIAL)) {
+			lines.add(hint("item.fmab.blood_vial.hint"));
+		} else if (stack.is(FmabItems.BASIN)) {
+			lines.add(hint("block.fmab.basin.hint"));
 		} else if (stack.is(FmabItems.PHILOSOPHER_STONE_CORE)) {
 			lines.add(hint("item.fmab.philosopher_stone_core.hint", Restoration.CORES_PER_STONE, Restoration.STONE_SOULS));
 		} else if (stack.is(FmabItems.CRYSTALLIZED_BLOOD)) {
