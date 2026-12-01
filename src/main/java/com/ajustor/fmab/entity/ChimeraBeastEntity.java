@@ -38,6 +38,13 @@ import java.util.UUID;
 public class ChimeraBeastEntity extends Monster {
 	private static final EntityDataAccessor<Boolean> REARING =
 			SynchedEntityData.defineId(ChimeraBeastEntity.class, EntityDataSerializers.BOOLEAN);
+	/** Sa forme ({@link ChimeraKind}), selon ce qu'on a fondu : le client la dessine en conséquence. */
+	private static final EntityDataAccessor<Integer> KIND =
+			SynchedEntityData.defineId(ChimeraBeastEntity.class, EntityDataSerializers.INT);
+	/** Les mots qui restent à la chimère humaine, dits de loin en loin à son maître. */
+	public static final int HUMAN_WORDS = 4;
+	/** Le griffon tombe à cette vitesse au plus : il plane. */
+	private static final double GLIDE = -0.12;
 	private int rearTicks;
 	private float rearBefore;
 	private float rearNow;
@@ -61,6 +68,41 @@ public class ChimeraBeastEntity extends Monster {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(REARING, false);
+		builder.define(KIND, ChimeraKind.LION.ordinal());
+	}
+
+	public ChimeraKind kind() {
+		return ChimeraKind.byOrdinal(entityData.get(KIND));
+	}
+
+	/**
+	 * Donne à la chimère sa forme, et le corps qui va avec : la bête cornue est lourde et frappe fort,
+	 * la chimère humaine est faible, la salamandre et le griffon plus vifs.
+	 */
+	public void setKind(ChimeraKind kind) {
+		entityData.set(KIND, kind.ordinal());
+		double health = switch (kind) {
+			case HORNED -> 55;
+			case HUMAN -> 16;
+			case GRIFFON, SALAMANDER -> 34;
+			default -> 40;
+		};
+		double damage = switch (kind) {
+			case HORNED -> 9;
+			case HUMAN -> 1;
+			case SALAMANDER -> 6;
+			default -> 7;
+		};
+		double speed = switch (kind) {
+			case HORNED -> 0.24;
+			case HUMAN -> 0.25;
+			case GRIFFON, SALAMANDER -> 0.3;
+			default -> 0.27;
+		};
+		getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
+		getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(damage);
+		getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(speed);
+		setHealth(getMaxHealth());
 	}
 
 	/** Dressée sur ses pattes arrière, au moment de frapper. */
@@ -85,13 +127,18 @@ public class ChimeraBeastEntity extends Monster {
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
 				(target, level) -> master == null));
 		targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
-				(target, level) -> master != null && !(target instanceof ChimeraBeastEntity)
+				(target, level) -> master != null && kind() != ChimeraKind.HUMAN && !(target instanceof ChimeraBeastEntity)
 						&& !(target instanceof Creeper)));
 	}
 
 	/** Elle obéit désormais à ce joueur. */
 	public void bindTo(Player creator) {
-		master = creator.getUUID();
+		bindTo(creator.getUUID());
+	}
+
+	/** Elle obéit désormais à ce joueur, connecté ou non. */
+	public void bindTo(UUID creator) {
+		master = creator;
 		setPersistenceRequired();
 	}
 
@@ -107,7 +154,21 @@ public class ChimeraBeastEntity extends Monster {
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return !(master != null && target.getUUID().equals(master)) && super.canAttack(target);
+		// La chimère humaine ne fait de mal à personne : elle n'en a plus la force, ni l'envie.
+		return kind() != ChimeraKind.HUMAN && !(master != null && target.getUUID().equals(master))
+				&& super.canAttack(target);
+	}
+
+	/** La salamandre respire sous l'eau. */
+	@Override
+	public boolean canBreatheUnderwater() {
+		return kind() == ChimeraKind.SALAMANDER || super.canBreatheUnderwater();
+	}
+
+	/** Le griffon plane : il ne se fait pas mal en tombant. */
+	@Override
+	public boolean causeFallDamage(double fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+		return kind() != ChimeraKind.GRIFFON && super.causeFallDamage(fallDistance, multiplier, source);
 	}
 
 	@Override
@@ -115,8 +176,32 @@ public class ChimeraBeastEntity extends Monster {
 		entityData.set(REARING, true);
 		rearTicks = 12;
 		boolean hit = super.doHurtTarget(level, target);
-		if (hit && target instanceof LivingEntity living && random.nextInt(3) == 0) {
-			living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+		if (!hit || !(target instanceof LivingEntity living)) {
+			return hit;
+		}
+		switch (kind()) {
+			// La queue de serpent du lion-loup, et les crochets de ce qui est cousu, empoisonnent.
+			case LION, STITCHED -> {
+				if (random.nextInt(3) == 0) {
+					living.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+				}
+			}
+			// La bête cornue charge : elle projette ce qu'elle frappe.
+			case HORNED -> {
+				double dx = living.getX() - getX(), dz = living.getZ() - getZ();
+				double len = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+				living.push(dx / len * 1.6, 0.5, dz / len * 1.6);
+				com.ajustor.fmab.compat.EntityCompat.syncVelocity(living);
+			}
+			// La salamandre attrape de la langue : elle tire sa proie à elle.
+			case SALAMANDER -> {
+				double dx = getX() - living.getX(), dz = getZ() - living.getZ();
+				double len = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+				living.push(dx / len * 0.8, 0.15, dz / len * 0.8);
+				com.ajustor.fmab.compat.EntityCompat.syncVelocity(living);
+			}
+			default -> {
+			}
 		}
 		return hit;
 	}
@@ -132,6 +217,32 @@ public class ChimeraBeastEntity extends Monster {
 		if (master != null && level() instanceof ServerLevel level && tickCount % 10 == 0) {
 			follow(level);
 		}
+		ChimeraKind kind = kind();
+		// Le griffon déploie ses ailes et plane.
+		if (kind == ChimeraKind.GRIFFON && !onGround() && getDeltaMovement().y < GLIDE) {
+			setDeltaMovement(getDeltaMovement().multiply(1, 0, 1).add(0, GLIDE, 0));
+			resetFallDistance();
+		}
+		// La salamandre file sous l'eau vers sa proie.
+		if (kind == ChimeraKind.SALAMANDER && isInWater() && getTarget() != null) {
+			var to = getTarget().position().subtract(position()).normalize().scale(0.06);
+			setDeltaMovement(getDeltaMovement().add(to));
+		}
+		// La chimère humaine parle encore, un peu, à celui qui l'a faite.
+		if (kind == ChimeraKind.HUMAN && master != null && level() instanceof ServerLevel level
+				&& tickCount % 600 == 0 && random.nextInt(3) == 0) {
+			ServerPlayer owner = level.getServer().getPlayerList().getPlayer(master);
+			if (owner != null && owner.level() == level && distanceToSqr(owner) < 16 * 16) {
+				owner.sendSystemMessage(net.minecraft.network.chat.Component.translatable("entity.fmab.chimera_beast.words."
+						+ random.nextInt(HUMAN_WORDS)).withStyle(net.minecraft.ChatFormatting.GRAY,
+						net.minecraft.ChatFormatting.ITALIC));
+			}
+		}
+	}
+
+	/** En plein vol, ailes ouvertes (côté client, pour l'animer). */
+	public boolean airborne() {
+		return !onGround() && !isInWater();
 	}
 
 	/** Elle suit son maître, défend celui qui l'attaque, et le rejoint s'il s'éloigne trop. */
@@ -164,11 +275,14 @@ public class ChimeraBeastEntity extends Monster {
 		if (master != null) {
 			output.store("master", UUIDUtil.CODEC, master);
 		}
+		output.putString("kind", kind().serializedName());
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		master = input.read("master", UUIDUtil.CODEC).orElse(null);
+		// Une chimère d'avant les formes était un lion-loup.
+		entityData.set(KIND, ChimeraKind.byName(input.getStringOr("kind", "lion")).ordinal());
 	}
 }

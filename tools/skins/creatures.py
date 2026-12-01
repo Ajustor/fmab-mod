@@ -144,6 +144,173 @@ def chimera_crawler(s):
                 s.tint("leg", f, x, 0, 1, h, 1.6)
 
 
+@creature("chimera_griffon", (128, 64), {
+    "body": (0, 0, 10, 10, 18), "head": (56, 0, 7, 7, 6), "beak": (56, 13, 3, 3, 3), "crest": (68, 13, 2, 3, 5),
+    "wing": (82, 0, 1, 9, 16), "tail": (32, 28, 3, 3, 8), "fore": (0, 28, 4, 10, 4), "hind": (16, 28, 4, 10, 4)})
+def chimera_griffon(s):
+    """Le griffon : un corps de fauve fauve, une tête et des ailes de rapace aux plumes brunes et
+    blanches, un bec jaune crochu, des serres devant ; une couture là où les plumes rejoignent le poil."""
+    fawn, feather, white, beak = "#b88a4e", "#6a4a30", "#ece4d4", "#e0b030"
+    s.fill("body", fawn, "fur")
+    s.material("body", "bottom", mix(fawn, white, 0.4), "fur")
+    # Le poitrail et l'avant du dos sont emplumés ; une couture sépare les plumes du pelage.
+    s.material("body", "front", feather, "hair")
+    w, h = s.size("body", "top")
+    s.material("body", "top", feather, "hair", h=h // 3)
+    stitches(s, "body", "top", 0, h // 3, w, vertical=False)
+    for f in ("right", "left"):
+        w, h = s.size("body", f)
+        x = 4 if f == "right" else w - 5
+        s.material("body", f, feather, "hair", x=0 if f == "right" else w - 4, w=4, y=0, h=h)
+        stitches(s, "body", f, x, 0, h)
+    s.fill("head", white, "hair")
+    s.material("head", "top", feather, "hair")
+    for f in ("right", "left"):
+        s.material("head", f, feather, "hair", y=0, h=2)
+    # Les yeux de rapace : un iris orangé, une arcade sombre.
+    s.rect("head", "front", 1, 2, 2, 1, "#f08a20")
+    s.rect("head", "front", 4, 2, 2, 1, "#f08a20")
+    s.px("head", "front", 2, 2, "#120a06")
+    s.px("head", "front", 4, 2, "#120a06")
+    s.tint("head", "front", 0, 1, 7, 1, 0.7)
+    s.fill("beak", beak, "skin")
+    s.material("beak", "bottom", shade(beak, 0.7), "skin")
+    s.px("beak", "front", 1, 2, shade(beak, 0.55))
+    s.fill("crest", feather, "hair")
+    # Les ailes : des rémiges en bandes, plus sombres au bout.
+    s.fill("wing", feather, "hair")
+    for f in ("right", "left"):
+        w, h = s.size("wing", f)
+        for x in range(0, w, 3):
+            s.tint("wing", f, x, 0, 1, h, 0.75)
+        s.band_tint("wing", h - 3, 3, 0.7, faces=(f,))
+        s.material("wing", f, white, "hair", x=0, w=w, y=0, h=2)
+    s.fill("tail", fawn, "fur")
+    s.material("tail", "back", shade(fawn, 0.6), "fur")
+    # Des serres jaunes devant, des pattes de fauve derrière.
+    s.fill("fore", beak, "skin")
+    s.band("fore", 0, 4, feather, "hair")
+    for x in (0, 2):
+        s.px("fore", "front", x, 9, "#2a2018")
+    s.fill("hind", fawn, "fur")
+    s.material("hind", "bottom", "#3a2a22", "leather")
+
+
+@creature("chimera_horned", (128, 64), {
+    "body": (0, 0, 12, 12, 20), "head": (64, 0, 8, 8, 7), "horn": (94, 0, 4, 3, 3), "curl": (94, 6, 2, 4, 3),
+    "beard": (108, 0, 2, 3, 1), "tail": (40, 32, 2, 7, 1), "fore": (0, 32, 5, 10, 5), "hind": (20, 32, 5, 10, 5)})
+def chimera_horned(s):
+    """La bête cornue : la robe pie d'une vache sur un avant de bélier laineux, des cornes enroulées
+    couleur d'os, une barbe de bouc, et des coutures là où les bêtes se rejoignent."""
+    hide, patch, wool, horn = "#e8e2d6", "#3a302a", "#d8d0c0", "#c8b48a"
+    s.fill("body", hide, "fur")
+    for f, x, y, w, h in (("top", 2, 4, 5, 6), ("top", 7, 12, 4, 5), ("right", 6, 2, 6, 5), ("left", 9, 4, 5, 4),
+                          ("back", 3, 3, 5, 4)):
+        s.material("body", f, patch, "fur", x=x, y=y, w=w, h=h)
+    # L'avant est de laine épaisse ; une couture en travers.
+    s.material("body", "front", wool, "hair")
+    w, h = s.size("body", "top")
+    s.material("body", "top", wool, "hair", h=4)
+    stitches(s, "body", "top", 0, 4, w, vertical=False)
+    for f in ("right", "left"):
+        w, h = s.size("body", f)
+        s.material("body", f, wool, "hair", x=0 if f == "right" else w - 4, w=4, y=0, h=h)
+        stitches(s, "body", f, 4 if f == "right" else w - 5, 0, h)
+    s.fill("head", wool, "hair")
+    s.material("head", "front", mix(wool, "#a09080", 0.4), "fur")
+    s.rect("head", "front", 1, 3, 2, 1, "#c8a040")
+    s.rect("head", "front", 5, 3, 2, 1, "#c8a040")
+    s.px("head", "front", 2, 3, "#120c08")
+    s.px("head", "front", 5, 3, "#120c08")
+    s.rect("head", "front", 2, 6, 4, 2, "#6a5a52")
+    s.px("head", "front", 3, 6, "#1a1210")
+    s.px("head", "front", 4, 6, "#1a1210")
+    for part in ("horn", "curl"):
+        s.fill(part, horn, "stone")
+        for f in SIDES:
+            w, h = s.size(part, f)
+            for y in range(0, h, 2):
+                s.tint(part, f, 0, y, w, 1, 0.8)
+    s.fill("beard", "#8a7a6a", "hair")
+    s.fill("tail", hide, "fur")
+    s.material("tail", "front", patch, "hair", y=4, h=3)
+    for leg in ("fore", "hind"):
+        s.fill(leg, hide if leg == "hind" else wool, "fur")
+        s.band(leg, 8, 2, "#2a2420", "stone")
+
+
+@creature("chimera_salamander", (128, 64), {
+    "body": (0, 0, 10, 6, 20), "head": (60, 0, 10, 5, 6), "eye": (92, 0, 3, 2, 3), "tongue": (60, 12, 2, 1, 10),
+    "tail": (0, 30, 6, 4, 8), "tip": (28, 30, 4, 3, 8), "leg": (0, 44, 3, 4, 3)})
+def chimera_salamander(s):
+    """La salamandre : une peau humide vert sombre tachée de jaune, un ventre pâle, une tête de
+    grenouille aux gros yeux dorés, une langue rose, et une couture sur la nuque."""
+    green, spot, belly, pink = "#3e5a3a", "#d8b030", "#c8c8a0", "#d86878"
+    for part in ("body", "head", "tail", "tip", "leg"):
+        s.fill(part, green, "skin")
+        s.material(part, "bottom", belly, "skin")
+    rng = s.rng
+    for part in ("body", "tail", "tip", "head"):
+        for f in ("top", "right", "left"):
+            w, h = s.size(part, f)
+            for _ in range(max(2, w * h // 14)):
+                s.px(part, f, rng.randrange(w), rng.randrange(h), spot)
+    w, h = s.size("body", "top")
+    stitches(s, "body", "top", 0, 2, w, vertical=False)
+    s.material("head", "front", shade(green, 0.85), "skin")
+    s.rect("head", "front", 1, 3, 8, 1, "#1a2418")
+    s.fill("eye", "#e0b020", "flat")
+    s.material("eye", "front", "#e0b020", "flat")
+    s.px("eye", "front", 1, 0, "#0e0a06")
+    s.px("eye", "front", 1, 1, "#0e0a06")
+    s.material("eye", "top", green, "skin")
+    s.fill("tongue", pink, "skin")
+    s.material("tongue", "front", shade(pink, 0.8), "skin")
+    for f in ("front", "right", "left", "back"):
+        s.px("leg", f, 0, 3, "#1a2418")
+        s.px("leg", f, 2, 3, "#1a2418")
+
+
+@creature("chimera_human", (64, 64), {
+    "head": (0, 0, 6, 6, 5), "hair": (22, 0, 7, 9, 4), "ear": (44, 0, 1, 5, 2), "body": (0, 16, 6, 6, 12),
+    "mane": (0, 46, 7, 3, 12), "leg": (0, 36, 2, 7, 2), "tail": (24, 36, 2, 2, 7)})
+def chimera_human(s):
+    """La chimère humaine de Tucker : un pelage de chien long et clair, de longues mèches châtaines
+    tombant de la tête comme des nattes, et un regard d'enfant, triste et doux."""
+    fur, hair, skin = "#e8dcc4", "#8a5a3a", "#e0b8a0"
+    s.fill("body", fur, "fur")
+    s.fill("mane", hair, "hair")
+    for f in SIDES:
+        w, h = s.size("mane", f)
+        for x in range(0, w, 2):
+            s.tint("mane", f, x, 0, 1, h, 0.85)
+    s.fill("leg", fur, "fur")
+    s.material("leg", "bottom", "#6a5a4a", "leather")
+    s.fill("tail", fur, "fur")
+    s.fill("head", fur, "fur")
+    # Le visage : des yeux bleus d'enfant, une petite truffe, presque un sourire.
+    s.material("head", "front", mix(fur, skin, 0.5), "skin")
+    s.rect("head", "front", 1, 2, 1, 1, "#3a6ab0")
+    s.rect("head", "front", 4, 2, 1, 1, "#3a6ab0")
+    s.px("head", "front", 1, 1, "#4a3020")
+    s.px("head", "front", 4, 1, "#4a3020")
+    s.rect("head", "front", 2, 4, 2, 1, "#3a2a24")
+    s.px("head", "front", 2, 5, "#b07a6a")
+    s.px("head", "front", 3, 5, "#b07a6a")
+    # Les longues mèches, et les oreilles pendantes.
+    s.fill("hair", hair, "hair")
+    # Le devant reste ouvert : on y voit le visage.
+    w, h = s.size("hair", "front")
+    s.rect("hair", "front", 0, 0, w, h, None)
+    for f in ("right", "left", "back"):
+        w, h = s.size("hair", f)
+        for x in range(0, w, 2):
+            s.tint("hair", f, x, 0, 1, h, 0.82)
+    s.fill("ear", hair, "hair")
+    w, h = s.size("body", "top")
+    stitches(s, "body", "top", 0, h // 2, w, vertical=False, color="#9a6a5a")
+
+
 # --- le golem de pierre ---------------------------------------------------------------------------
 GLOW = "#7fd8ff"
 

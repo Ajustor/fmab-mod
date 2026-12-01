@@ -87,6 +87,11 @@ l'examen d'État à Central, la Porte, les homonculus, puis Père.
   vue... ou le corps entier : l'âme vit alors dans une armure scellée de son sang). En échange,
   l'Initié comprend tous les glyphes et transmute sans cercle. Le cercle n'est dans aucun traité : on
   le recompose soi-même, ou on trouve de très rares **Notes sur la transmutation humaine**.
+- **Chimères** (Humain + Chair + Décomposer, école de la Vie) : deux bêtes posées dans le cercle
+  s'élèvent, tournent et se fondent en une créature qui vous obéit, selon ce qu'on fond : lion-loup
+  (ocelot ou chat et loup), griffon qui plane (oiseau et bête), bête cornue qui charge (chèvre, mouton,
+  vache), salamandre amphibie (grenouille, axolotl, tortue), chose cousue sinon. Un villageois et un
+  chien : la chimère de Tucker, qui parle. Un tabou, que le karma paie.
 - **Bassine** (cuivre) : posée dans le cercle de transmutation humaine, on y verse un corps, pur
   (charbon, poudre d'os...) ou de chair, d'os et de sang (viande, os, poisson, une fiole de son sang).
   Faute d'ingrédients, une bête du cercle donne son corps, au prix du karma.
@@ -293,6 +298,11 @@ Central, the Gate, the homunculi, then Father.
   or the whole body, leaving the soul in a blood-sealed armor). In exchange, initiates understand
   every glyph and transmute without a circle. The circle is in no treatise: work it out yourself, or
   find very rare **Notes on Human Transmutation**.
+- **Chimeras** (Human + Flesh + Decompose, school of Life): two beasts in the circle rise, circle each
+  other and fuse into a creature that obeys you, shaped by what you fuse: lion-wolf (ocelot or cat and
+  wolf), gliding griffon (bird and beast), charging horned beast (goat, sheep, cow), amphibious
+  salamander (frog, axolotl, turtle), a stitched thing otherwise. A villager and a dog: Tucker's
+  chimera, which speaks. A taboo, paid in karma.
 - **Basin** (copper): set in the human transmutation circle, you pour a body into it, pure (coal,
   bone meal...) or of flesh, bone and blood (meat, bones, fish, a vial of your own blood). Lacking
   ingredients, a beast in the circle gives its body, at a cost in karma.
