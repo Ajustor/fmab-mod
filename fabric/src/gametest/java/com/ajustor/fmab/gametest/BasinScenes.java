@@ -88,7 +88,7 @@ public class BasinScenes implements FabricClientGameTest {
 				// Le seau d'eau se verse à la main, comme un joueur : la bassine garde le seau avec l'eau.
 				p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
 				level.getBlockState(BASIN).useItemOn(p.getMainHandItem(), level, p, net.minecraft.world.InteractionHand.MAIN_HAND,
-						new net.minecraft.world.phys.BlockHitResult(BASIN.getCenter(), Direction.UP, BASIN, false));
+						new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(BASIN), Direction.UP, BASIN, false));
 				for (ItemStack stack : List.of(new ItemStack(Items.BEEF, 5),
 						new ItemStack(Items.ROTTEN_FLESH, 3), new ItemStack(Items.BONE, 4), new ItemStack(Items.COD, 2),
 						new ItemStack(Items.SPIDER_EYE, 2), new ItemStack(FmabItems.BLOOD_VIAL),
