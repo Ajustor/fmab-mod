@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.31.0 — 2026-12-01
+
+### Nouveautés
+
+- Nouvel enchantement Démembrement (épées et haches, I à III) : un coup qui vise un bras ou une jambe peut le trancher. Seule la chair se coupe (zombies, piglins, illageois, joueurs) ; un joueur perd son membre pour de bon, comme devant la Porte, sauf si le serveur le désactive (dismember_players).
+- Nouvelle bassine pour la transmutation humaine : on y verse un corps, pur ou fait de chair, d'os et de sang (viande, os, poisson, fiole de son sang...). Faute d'ingrédients, une bête du cercle donne son corps, au prix du karma.
+- Les infobulles des ingrédients disent l'élément du corps qu'ils apportent, et un livre « Composition du corps humain » (livre, os, chair putréfiée) résume ce qu'il faut pour un corps.
 ## 1.30.0 — 2026-12-01
 
 ### Nouveautés

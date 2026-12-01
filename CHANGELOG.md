@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.31.0 — 2026-12-01
+
+### New features
+
+- New Dismemberment enchantment (swords and axes, I to III): a blow aimed at an arm or a leg may sever it. Only flesh is cut (zombies, piglins, illagers, players); a player loses the limb for good, as at the Gate, unless the server disables it (dismember_players).
+- New basin for human transmutation: pour a body into it, pure or made of flesh, bone and blood (meat, bones, fish, a vial of your blood...). Lacking ingredients, a beast in the circle gives its body, at a cost in karma.
+- Ingredient tooltips tell which element of the body they bring, and a "Composition of the Human Body" book (book, bone, rotten flesh) sums up what a body needs.
 ## 1.30.0 — 2026-12-01
 
 ### New features
