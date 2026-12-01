@@ -54,6 +54,13 @@ public class MidgameScenes implements FabricClientGameTest {
 				return FmabAttachments.ALCHEMIST.getOrCreate(p).rank();
 			});
 			check(rank == Rank.ALCHEMIST, "la récompense d'Izumi qui passe la barre devrait rendre Alchimiste : " + rank);
+			// Une maîtrise gagnée hors d'un cercle (ici par la commande) fait aussi le Maître, sans attendre de transmuter.
+			int toMaster = sp.getServer().computeOnServer(server -> com.ajustor.fmab.alchemy.knowledge.Knowledge.MASTER_MASTERY
+					- FmabAttachments.ALCHEMIST.getOrCreate(server.getPlayerList().getPlayers().getFirst()).totalMastery());
+			sp.getServer().runCommand("execute as @p run fmab mastery metal " + toMaster);
+			Rank master = sp.getServer().computeOnServer(server ->
+					FmabAttachments.ALCHEMIST.getOrCreate(server.getPlayerList().getPlayers().getFirst()).rank());
+			check(master == Rank.STATE, "300 points de maîtrise devraient faire le Maître, même hors d'un cercle : " + master);
 
 			context.waitTicks(60);
 			List<String> missing = sp.getServer().computeOnServer(server -> {

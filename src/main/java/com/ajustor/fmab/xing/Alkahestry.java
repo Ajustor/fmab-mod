@@ -111,7 +111,8 @@ public final class Alkahestry {
 			}
 			Concentration.set(thrower, concentration - cost);
 		}
-		FmabAttachments.ALCHEMIST.set(thrower, alchemist.addMastery(SCHOOL, MASTERY));
+		FmabAttachments.ALCHEMIST.set(thrower,
+				com.ajustor.fmab.transmutation.Transmutation.promote(thrower, alchemist.addMastery(SCHOOL, MASTERY)));
 		ring.forEach(KunaiEntity::spend);
 		boolean trap = kunai.trap();
 		double reach = radius + 0.5 + knowledge.perk(SCHOOL, "range_bonus");

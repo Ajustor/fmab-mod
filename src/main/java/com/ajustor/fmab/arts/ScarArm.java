@@ -167,7 +167,8 @@ public final class ScarArm {
 		}
 		int uses = USES.merge(player.getUUID(), 1, Integer::sum);
 		if (masteryDue(uses)) {
-			FmabAttachments.ALCHEMIST.set(player, data.addMastery(SCHOOL, 1));
+			FmabAttachments.ALCHEMIST.set(player,
+					com.ajustor.fmab.transmutation.Transmutation.promote(player, data.addMastery(SCHOOL, 1)));
 		}
 		return true;
 	}
