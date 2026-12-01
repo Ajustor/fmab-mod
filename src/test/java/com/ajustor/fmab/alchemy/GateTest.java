@@ -52,6 +52,14 @@ class GateTest {
 		assertTrue(greedy.get(BodyPart.RIGHT_ARM) > modest.get(BodyPart.RIGHT_ARM));
 	}
 
+	/** La vue reste lourde, mais pas la règle : à ambition moyenne, un bras est plus probable qu'elle. */
+	@Test
+	void sightIsHeavyButNeverTheRule() {
+		Map<BodyPart, Integer> middling = histogram(5);
+		assertTrue(middling.get(BodyPart.RIGHT_ARM) > middling.get(BodyPart.SIGHT), middling.toString());
+		assertTrue(middling.get(BodyPart.SIGHT) < 250, "moins d'une chance sur quatre : " + middling);
+	}
+
 	private static Map<BodyPart, Integer> histogram(int ambition) {
 		Map<BodyPart, Integer> out = new EnumMap<>(BodyPart.class);
 		for (BodyPart p : BodyPart.values()) {
