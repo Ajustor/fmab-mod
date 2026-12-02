@@ -305,7 +305,10 @@ public final class GateOfTruth {
 		if (t >= RETURN) {
 			close(space, player);
 			FmabAttachments.GATE.set(player, gate.withVisit(null));
-			if (gate.adrift()) {
+			if (gate.adrift() && SoulBinding.hasShell(player)) {
+				SoulBinding.drift(player);
+				SoulBinding.recallShell(player, visit.dimension(), visit.origin());
+			} else if (gate.adrift()) {
 				SoulBinding.drift(player);
 				mock(player);
 			} else {
@@ -663,7 +666,13 @@ public final class GateOfTruth {
 			say(player, "truth.fmab.toll." + familiarity(gate.openings()));
 			player.sendSystemMessage(Component.translatable("gate.fmab.toll_taken",
 					Component.translatable(part.translationKey())).withStyle(s -> s.withColor(0xB0201A)));
-			if (part == BodyPart.BODY) {
+			if (part == BodyPart.BODY && SoulBinding.hasShell(player)) {
+				// Une armure l'attend quelque part (l'ancienne, ou un sceau préparé) : l'âme y retournera
+				// au sortir de l'Espace blanc.
+				paid = paid.withAdrift(true);
+				player.sendSystemMessage(Component.translatable("gate.fmab.soul.old_armor"));
+				SoulArmor.giveNotes(player);
+			} else if (part == BodyPart.BODY) {
 				SoulArmor.bindFirstTime(player);
 				player.sendSystemMessage(Component.translatable("gate.fmab.soul.first_armor"));
 				SoulArmor.giveNotes(player);
@@ -671,7 +680,8 @@ public final class GateOfTruth {
 		}
 		FmabAttachments.GATE.set(player, paid);
 		TattooRitual.forgetLostArms(player);
-		truth(space, player).ifPresent(t -> t.setStolen(paid.lost()));
+		GateState taken = paid;
+		truth(space, player).ifPresent(t -> t.setStolen(taken.lost()));
 		space.playSound(null, player.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1, 0.5f);
 		Tolls.dropFromLostHands(player, paid);
 		AlchemistData me = FmabAttachments.ALCHEMIST.getOrCreate(player);

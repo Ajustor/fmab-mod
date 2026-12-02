@@ -23,6 +23,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -126,9 +127,12 @@ public class AlchemistTableBlock extends FurnitureBlock {
 	public static void registerSealing() {
 		InteractionEvents.USE_BLOCK.register((player, level, hand, hit) -> {
 			ItemStack stack = player.getItemInHand(hand);
-			if (!player.isShiftKeyDown() || !stack.is(ItemTags.CHEST_ARMOR) || stack.is(FmabItems.SOUL_CHESTPLATE)
+			if (!player.isShiftKeyDown() || !stack.is(ItemTags.CHEST_ARMOR)
 					|| !level.getBlockState(hit.getBlockPos()).is(FmabBlocks.ALCHEMIST_TABLE)) {
 				return InteractionResult.PASS;
+			}
+			if (stack.is(FmabItems.SOUL_CHESTPLATE)) {
+				return unseal(stack, level, hit.getBlockPos(), player);
 			}
 			return seal(stack, level, hit.getBlockPos(), player);
 		});
@@ -173,6 +177,38 @@ public class AlchemistTableBlock extends FurnitureBlock {
 		level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 0.8f);
 		player.sendOverlayMessage(Component.translatable("block.fmab.alchemist_table.sealed"));
 		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * Accroupi, un plastron d'âme à la main, sur la table : on efface le sceau. Il redevient un plastron
+	 * de fer ordinaire, sans malédiction, usé d'autant.
+	 */
+	private static InteractionResult unseal(ItemStack stack, Level level, BlockPos pos, Player player) {
+		if (level.isClientSide()) {
+			return InteractionResult.SUCCESS;
+		}
+		ItemStack plain = unsealed(stack);
+		stack.shrink(1);
+		if (!player.getInventory().add(plain)) {
+			EntityCompat.drop(player, plain);
+		}
+		level.playSound(null, pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.8f, 0.9f);
+		player.sendOverlayMessage(Component.translatable("block.fmab.alchemist_table.unsealed"));
+		return InteractionResult.SUCCESS;
+	}
+
+	/** Le plastron de fer qu'on tire d'un plastron d'âme : l'usure à proportion. */
+	public static ItemStack unsealed(ItemStack soul) {
+		ItemStack plain = new ItemStack(Items.IRON_CHESTPLATE);
+		if (soul.isDamageableItem()) {
+			plain.setDamageValue(wear(soul.getDamageValue(), soul.getMaxDamage(), plain.getMaxDamage()));
+		}
+		return plain;
+	}
+
+	/** L'usure reportée d'une pièce à l'autre, à proportion de leur solidité. */
+	public static int wear(int damage, int maxDamage, int newMax) {
+		return maxDamage <= 0 ? 0 : damage * newMax / maxDamage;
 	}
 
 	/** Le fil se consomme ; le burin s'use. */

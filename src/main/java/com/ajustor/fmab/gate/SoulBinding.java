@@ -68,7 +68,22 @@ public final class SoulBinding {
 	/** Rappels en cours : l'âme, les sceaux qui restent à essayer, le temps passé sur le premier. */
 	private static final Map<UUID, Recall> RECALLS = PlayerMaps.track(new HashMap<>());
 
-	private record Recall(List<Anchors.Anchor> left, int ticks) {
+	/**
+	 * @param anywhere l'âme retourne dans son ancienne armure, où qu'elle soit (sans cercle d'âme)
+	 * @param home     faute d'armure retrouvée, où elle se réveille dans une armure neuve ; null pour
+	 *                 un rappel ordinaire, qui la laisse errer
+	 */
+	private record Recall(List<Anchors.Anchor> left, int ticks, boolean anywhere, @Nullable Home home) {
+		Recall(List<Anchors.Anchor> left, int ticks) {
+			this(left, ticks, false, null);
+		}
+
+		Recall next(List<Anchors.Anchor> rest, int t) {
+			return new Recall(rest, t, anywhere, home);
+		}
+	}
+
+	private record Home(String dimension, BlockPos pos) {
 	}
 
 	private SoulBinding() {
@@ -143,6 +158,12 @@ public final class SoulBinding {
 		if (armor.isEmpty()) {
 			ctx.caster().sendOverlayMessage(Component.translatable("gate.fmab.soul.no_armor"));
 			return Effects.Result.NO_MATERIAL;
+		}
+		if (SoulArmor.sealOf(armor.get().chest()).filter(ctx.caster().getUUID()::equals).isPresent()
+				&& !FmabAttachments.GATE.getOrCreate(ctx.caster()).soulBound()) {
+			// Son propre sceau, et un corps : l'âme passe dans l'armure, le corps reste là (Barry).
+			LeftBodies.leave(ctx.caster(), level, ctx.circle(), armor.get());
+			return Effects.Result.DONE;
 		}
 		Optional<ServerPlayer> soul = soulFor(level.getServer(), armor.get().chest(), ctx.caster());
 		if (soul.isEmpty()) {
@@ -240,7 +261,8 @@ public final class SoulBinding {
 	 * L'âme quitte son armure : elle reste debout, vide, sur un porte-armure.
 	 *
 	 * @param asSeal vrai si l'âme change d'armure : le plastron garde le sceau et devient un sceau de
-	 *               rechange ; faux si elle retrouve son corps
+	 *               rechange (y compris quand elle retrouve
+	 *               son corps : l'armure l'attend, si la Vérité le reprend) ; faux pour une armure perdue
 	 */
 	public static void leaveShell(ServerPlayer soul, boolean asSeal) {
 		ServerLevel level = soul.level();
@@ -269,6 +291,37 @@ public final class SoulBinding {
 				shell.getUUID(), shell.blockPosition()));
 	}
 
+	/** L'âme a-t-elle une armure qui l'attend quelque part (un sceau préparé, ou son ancienne armure) ? */
+	public static boolean hasShell(ServerPlayer soul) {
+		return !Anchors.get(soul.level().getServer()).of(soul.getUUID()).isEmpty();
+	}
+
+	/**
+	 * La Vérité a repris le corps : l'âme retourne dans une de ses armures, où qu'elle soit. Faute
+	 * d'en retrouver une, elle se réveille sur son cercle dans une armure de fer neuve.
+	 */
+	public static void recallShell(ServerPlayer soul, String dimension, BlockPos home) {
+		List<Anchors.Anchor> anchors = new ArrayList<>(Anchors.get(soul.level().getServer()).of(soul.getUUID()));
+		RECALLS.put(soul.getUUID(), new Recall(anchors, 0, true, new Home(dimension, home)));
+		soul.sendSystemMessage(Component.translatable("gate.fmab.soul.searching"));
+	}
+
+	/** Aucune armure retrouvée : une armure de fer neuve, sur son cercle. */
+	private static void newShell(MinecraftServer server, ServerPlayer soul, Home home) {
+		ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(home.dimension())));
+		Vec3 at = Vec3.atBottomCenterOf(home.pos());
+		if (level == null) {
+			level = server.overworld();
+			at = Vec3.atBottomCenterOf(level.getRespawnData().pos());
+		}
+		FmabAttachments.GATE.set(soul, FmabAttachments.GATE.getOrCreate(soul).withAdrift(false));
+		FmabAttachments.ADRIFT_SINCE.remove(soul);
+		GateOfTruth.leaveTruth(soul);
+		soul.teleport(new TeleportTransition(level, at, Vec3.ZERO, soul.getYRot(), 0, TeleportTransition.DO_NOTHING));
+		SoulArmor.bindFirstTime(soul);
+		soul.sendSystemMessage(Component.translatable("gate.fmab.soul.first_armor"));
+	}
+
 	/** L'âme demande à la Vérité de la rappeler dans un de ses sceaux préparés. */
 	public static void recall(ServerPlayer soul) {
 		if (RECALLS.containsKey(soul.getUUID())) {
@@ -287,6 +340,11 @@ public final class SoulBinding {
 		for (UUID id : List.copyOf(RECALLS.keySet())) {
 			ServerPlayer soul = server.getPlayerList().getPlayer(id);
 			Recall recall = RECALLS.get(id);
+			if (soul != null && adrift(soul) && recall.left().isEmpty() && recall.home() != null) {
+				RECALLS.remove(id);
+				newShell(server, soul, recall.home());
+				continue;
+			}
 			if (soul == null || !adrift(soul) || recall.left().isEmpty()) {
 				RECALLS.remove(id);
 				if (soul != null && adrift(soul)) {
@@ -304,7 +362,7 @@ public final class SoulBinding {
 			Optional<ArmorStand> stand = level == null ? Optional.empty()
 					: Optional.ofNullable(level.getEntity(anchor.stand())).filter(ArmorStand.class::isInstance)
 							.map(ArmorStand.class::cast);
-			if (stand.isPresent() && ready(level, stand.get(), id)) {
+			if (stand.isPresent() && ready(level, stand.get(), id, recall.anywhere())) {
 				level.setChunkForced(chunk.x(), chunk.z(), false);
 				summon(soul, level, stand.get().position(), stand.get(), null);
 				continue;
@@ -315,17 +373,23 @@ public final class SoulBinding {
 					level.setChunkForced(chunk.x(), chunk.z(), false);
 				}
 				Anchors.get(server).remove(id, anchor);
-				RECALLS.put(id, new Recall(recall.left().subList(1, recall.left().size()), 0));
+				RECALLS.put(id, recall.next(recall.left().subList(1, recall.left().size()), 0));
 				continue;
 			}
-			RECALLS.put(id, new Recall(recall.left(), recall.ticks() + 1));
+			RECALLS.put(id, recall.next(recall.left(), recall.ticks() + 1));
 		}
 	}
 
-	/** Le porte-armure porte-t-il le sceau de l'âme, debout sur un cercle d'âme ? */
-	private static boolean ready(ServerLevel level, ArmorStand stand, UUID soul) {
+	/**
+	 * Le porte-armure porte-t-il le sceau de l'âme, debout sur un cercle d'âme ? Son ancienne armure
+	 * la reprend sans cercle ({@code anywhere}).
+	 */
+	private static boolean ready(ServerLevel level, ArmorStand stand, UUID soul, boolean anywhere) {
 		if (SoulArmor.sealOf(stand.getItemBySlot(EquipmentSlot.CHEST)).filter(soul::equals).isEmpty()) {
 			return false;
+		}
+		if (anywhere) {
+			return true;
 		}
 		if (!(level.getBlockEntity(stand.blockPosition()) instanceof TransmutationCircleBlockEntity circle)) {
 			return false;
