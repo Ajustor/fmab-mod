@@ -5,6 +5,10 @@ import com.ajustor.fmab.alchemy.drawing.SimpleCircles;
 import com.ajustor.fmab.alchemy.glyph.Glyph;
 import com.ajustor.fmab.alchemy.glyph.Rank;
 import com.ajustor.fmab.data.AlchemistData;
+import com.ajustor.fmab.data.Automail;
+import com.ajustor.fmab.data.GateState;
+import com.ajustor.fmab.gate.Automails;
+import com.ajustor.fmab.gate.BodyPart;
 import com.ajustor.fmab.data.Gloves;
 import com.ajustor.fmab.data.Notebooks;
 import com.ajustor.fmab.data.TransmutationPose;
@@ -75,7 +79,37 @@ public class ClapAirScenes implements FabricClientGameTest {
 				return FmabAttachments.GLOVES.getOrCreate(p).get(false).getDamageValue();
 			});
 			check(worn > 0, "un cercle d'air brodé sur les gants de Mustang devrait partir face au ciel");
+
+			// Un bras d'automail, face au ciel : Fer et Recomposer, mains jointes, en sort une lame sans
+			// surface, comme Ed ; le même claquement la fait rentrer.
+			context.waitTicks(20);
+			boolean out = sp.getServer().computeOnServer(server -> bladeClap(server.getPlayerList().getPlayers().getFirst()));
+			check(out, "la lame-bras devrait sortir de l'automail mains jointes, face au ciel");
+			context.waitTicks(20);
+			boolean stillOut = sp.getServer().computeOnServer(server -> bladeClap(server.getPlayerList().getPlayers().getFirst()));
+			check(!stillOut, "le même claquement devrait faire rentrer la lame");
 		}
+	}
+
+	/** Joint les mains sur Fer et Recomposer, un bras d'automail à droite ; rend vrai si la lame est sortie. */
+	private static boolean bladeClap(ServerPlayer p) {
+		p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		FmabAttachments.GLOVES.set(p, Gloves.NONE);
+		if (FmabAttachments.AUTOMAIL.getOrCreate(p).get(BodyPart.RIGHT_ARM).isEmpty()) {
+			FmabAttachments.GATE.set(p, GateState.NONE.pay(BodyPart.RIGHT_ARM));
+			FmabAttachments.AUTOMAIL.set(p, Automail.NONE.with(BodyPart.RIGHT_ARM,
+					new ItemStack(FmabItems.IRON_AUTOMAIL_ARM)));
+		}
+		FmabAttachments.ALCHEMIST.set(p, AlchemistData.NEW.withRank(Rank.ALCHEMIST)
+				.learn("fmab:fer").learn("fmab:recomposer").grant("fmab:metal/arm_blade"));
+		FmabAttachments.LIVING_STONE.set(p, 50);
+		FmabAttachments.POSE.set(p, TransmutationPose.NONE);
+		Concentration.set(p, Concentration.max(p));
+		Drawing drawing = circle(p, "fmab:fer", "fmab:recomposer");
+		Notebooks.add(p, "fmab:fer", drawing);
+		GloveCasting.cast(p, true);
+		return Automails.bladed(FmabAttachments.AUTOMAIL.getOrCreate(p).get(BodyPart.RIGHT_ARM));
 	}
 
 	private static Drawing circle(ServerPlayer p, String element, String action) {

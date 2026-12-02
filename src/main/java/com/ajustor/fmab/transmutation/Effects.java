@@ -7,6 +7,8 @@ import com.ajustor.fmab.alchemy.exchange.ExchangeValue;
 import com.ajustor.fmab.alchemy.exchange.Family;
 import com.ajustor.fmab.alchemy.exchange.RepairCost;
 import com.ajustor.fmab.gate.Automails;
+import com.ajustor.fmab.gate.BodyPart;
+import com.ajustor.fmab.item.AutomailItem;
 import com.ajustor.fmab.item.TransmutedWeaponItem;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabItems;
@@ -500,6 +502,18 @@ public final class Effects {
 				damaged.add(soul.getItemBySlot(slot));
 			}
 		}
+		// Les automails de qui se tient sur le cercle, même hors d'usage : Ed n'attend pas Winry.
+		List<Runnable> refit = new ArrayList<>();
+		for (ServerPlayer wearer : level.getEntitiesOfClass(ServerPlayer.class, ctx.onCircle().expandTowards(0, 1, 0))) {
+			for (BodyPart limb : Automails.LIMBS) {
+				ItemStack piece = FmabAttachments.AUTOMAIL.getOrCreate(wearer).get(limb).copy();
+				if (piece.getItem() instanceof AutomailItem && piece.isDamaged()) {
+					damaged.add(piece);
+					refit.add(() -> FmabAttachments.AUTOMAIL.set(wearer,
+							FmabAttachments.AUTOMAIL.getOrCreate(wearer).with(limb, piece)));
+				}
+			}
+		}
 		boolean target = false;
 		boolean repaired = false;
 		Map<Family, MaterialPool> pools = new HashMap<>();
@@ -520,6 +534,7 @@ public final class Effects {
 			stack.setDamageValue(Math.max(0, stack.getDamageValue() - RepairCost.restored(used, max, mass)));
 			repaired = true;
 		}
+		refit.forEach(Runnable::run);
 		return repaired ? Result.DONE : target ? Result.NO_MATERIAL : Result.NO_TARGET;
 	}
 
@@ -528,6 +543,11 @@ public final class Effects {
 	 * l'enclume), et sa valeur d'échange : la plus légère, si plusieurs conviennent.
 	 */
 	private static Optional<ExchangeValue> repairUnit(ServerLevel level, ItemStack stack, TagKey<Item> element) {
+		if (stack.getItem() instanceof AutomailItem) {
+			// L'automail est d'acier : le fer le répare, comme chez Winry.
+			ItemStack iron = new ItemStack(Items.IRON_INGOT);
+			return iron.is(element) ? MaterialPool.valueOf(level, iron) : Optional.empty();
+		}
 		Repairable repairable = stack.get(DataComponents.REPAIRABLE);
 		if (repairable == null) {
 			return Optional.empty();

@@ -43,7 +43,7 @@ import com.ajustor.fmab.compat.EntityCompat;
  * gravés dans un bras le suivent quand on le retire, mais se brisent quand il lâche.
  */
 public final class Automails {
-	private static final List<BodyPart> LIMBS = List.of(BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM, BodyPart.RIGHT_LEG,
+	public static final List<BodyPart> LIMBS = List.of(BodyPart.RIGHT_ARM, BodyPart.LEFT_ARM, BodyPart.RIGHT_LEG,
 			BodyPart.LEFT_LEG);
 	private static final Identifier RUSH_LEG_SPEED = Fmab.id("automail_rush_valley_speed");
 	private static final Identifier RUSH_ARM_SPEED = Fmab.id("automail_rush_valley_attack");

@@ -8,8 +8,13 @@ import com.ajustor.fmab.block.CircleSize;
 import com.ajustor.fmab.block.TransmutationCircleBlock;
 import com.ajustor.fmab.block.TransmutationCircleBlockEntity;
 import com.ajustor.fmab.data.AlchemistData;
+import com.ajustor.fmab.data.Automail;
+import com.ajustor.fmab.data.GateState;
+import com.ajustor.fmab.gate.Automails;
+import com.ajustor.fmab.gate.BodyPart;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabBlocks;
+import com.ajustor.fmab.registry.FmabItems;
 import com.ajustor.fmab.transmutation.AlchemyRules;
 import com.ajustor.fmab.transmutation.Concentration;
 import com.ajustor.fmab.transmutation.Transmutation;
@@ -117,6 +122,28 @@ public class RepairScenes implements FabricClientGameTest {
 			System.out.println("[fmab-gametest] réparation par la Pierre : âmes " + soulsBefore + " -> " + soulsAfter);
 			check(soulsBefore - soulsAfter >= 3, "la matière devrait coûter des âmes en plus du cercle : "
 					+ soulsBefore + " -> " + soulsAfter);
+
+			// Un bras d'automail hors d'usage, debout sur le cercle de Fer et Réparer, du fer posé à côté :
+			// l'alchimiste le répare lui-même, sans Winry.
+			clear(context, sp);
+			int max2 = new ItemStack(FmabItems.IRON_AUTOMAIL_ARM).getMaxDamage();
+			sp.getServer().runOnServer(server -> {
+				ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+				p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+				ItemStack arm = new ItemStack(FmabItems.IRON_AUTOMAIL_ARM);
+				arm.setDamageValue(max2 - 1);
+				FmabAttachments.GATE.set(p, GateState.NONE.pay(BodyPart.RIGHT_ARM));
+				FmabAttachments.AUTOMAIL.set(p, Automail.NONE.with(BodyPart.RIGHT_ARM, arm));
+			});
+			sp.getServer().runCommand("tp @p " + (CIRCLE.getX() + 0.5) + " " + CIRCLE.getY() + " " + (CIRCLE.getZ() + 0.5));
+			drop(sp, new ItemStack(Items.IRON_INGOT, 8));
+			context.waitTicks(5);
+			check(cast(context, sp, circle(sp, "iron")), "Fer et Réparer devrait réparer l'automail porté");
+			int armDamage = sp.getServer().computeOnServer(server -> FmabAttachments.AUTOMAIL.getOrCreate(
+					server.getPlayerList().getPlayers().getFirst()).get(BodyPart.RIGHT_ARM).getDamageValue());
+			check(armDamage < max2 / 2, "l'automail devrait être réparé : usure " + armDamage + " sur " + max2);
+			check(sp.getServer().computeOnServer(server -> Automails.working(
+					server.getPlayerList().getPlayers().getFirst(), BodyPart.RIGHT_ARM)), "le bras devrait répondre de nouveau");
 		}
 	}
 
