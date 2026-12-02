@@ -60,7 +60,8 @@ public class PhilosopherStoneItem extends Item {
 
 	/**
 	 * La Pierre paie ce que la Vérité exigerait. Une âme qui retrouve son corps quitte son armure,
-	 * qui reste debout, vide ; les automails des membres rendus retournent au sac.
+	 * qui reste debout, vide, et devient un de ses sceaux : si la Vérité reprend le corps, l'âme y
+	 * retournera ; les automails des membres rendus retournent au sac.
 	 */
 	public static void restore(ServerPlayer player, GateState gate, Restoration.Plan plan) {
 		restore(player, gate, plan, true);
@@ -70,7 +71,7 @@ public class PhilosopherStoneItem extends Item {
 	public static void restore(ServerPlayer player, GateState gate, Restoration.Plan plan, boolean announce) {
 		ServerLevel level = player.level();
 		if (plan.restored().contains(BodyPart.BODY) && gate.inArmor()) {
-			SoulBinding.leaveShell(player, false);
+			SoulBinding.leaveShell(player, true);
 		}
 		FmabAttachments.GATE.set(player, gate.restore(plan.restored()));
 		GateOfTruth.returnParts(player);

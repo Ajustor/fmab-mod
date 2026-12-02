@@ -356,6 +356,11 @@ public final class Tolls {
 			}
 			player.setItemSlot(slot, ItemStack.EMPTY);
 		}
+		if (gate.transferred()) {
+			// Son corps l'attend : l'âme y rentre au lieu d'errer.
+			LeftBodies.recall(player);
+			return;
+		}
 		FmabAttachments.GATE.set(player, gate.withAdrift(true));
 		player.sendSystemMessage(Component.translatable("gate.fmab.seal_erased").withStyle(s -> s.withColor(0xB0201A)));
 	}

@@ -60,6 +60,10 @@ public record SoulGift(Stage stage, Optional<BodyPart> part, boolean gate, Optio
 	 * seulement son corps (elle n'a plus de membres de chair à qui rendre quoi que ce soit).
 	 */
 	public static List<BodyPart> restorable(GateState ally) {
+		if (ally.transferred()) {
+			// Son corps l'attend, entier : rien à lui rendre.
+			return List.of();
+		}
 		if (ally.soulBound()) {
 			return ally.inArmor() ? List.of(BodyPart.BODY) : List.of();
 		}
