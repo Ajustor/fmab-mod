@@ -200,10 +200,15 @@ public class AlchemistTableBlock extends FurnitureBlock {
 	/** Le plastron de fer qu'on tire d'un plastron d'âme : l'usure à proportion. */
 	public static ItemStack unsealed(ItemStack soul) {
 		ItemStack plain = new ItemStack(Items.IRON_CHESTPLATE);
-		if (soul.isDamageableItem() && soul.getMaxDamage() > 0) {
-			plain.setDamageValue(soul.getDamageValue() * plain.getMaxDamage() / soul.getMaxDamage());
+		if (soul.isDamageableItem()) {
+			plain.setDamageValue(wear(soul.getDamageValue(), soul.getMaxDamage(), plain.getMaxDamage()));
 		}
 		return plain;
+	}
+
+	/** L'usure reportée d'une pièce à l'autre, à proportion de leur solidité. */
+	public static int wear(int damage, int maxDamage, int newMax) {
+		return maxDamage <= 0 ? 0 : damage * newMax / maxDamage;
 	}
 
 	/** Le fil se consomme ; le burin s'use. */
