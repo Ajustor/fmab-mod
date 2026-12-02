@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.33.0 — 2026-12-02
+
+### New features
+
+- The Truth asks whether to open an already opened Gate again; you can stay in the White Space as your own place and ask to go back.
+- Move your soul into a sealed armor and leave your body behind (like Barry); the armor you leave keeps its seal and takes your soul back if the Truth takes your body again; soul chestplates can be unsealed at the alchemist table.
+- An already sealed soul chestplate on an armor stand is now recognised by the soul circle.
 ## 1.32.0 — 2026-12-01
 
 ### New features

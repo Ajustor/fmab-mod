@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.33.0 — 2026-12-02
+
+### Nouveautés
+
+- La Vérité demande si l'on veut rouvrir une Porte déjà ouverte ; on peut rester dans l'Espace blanc comme chez soi et lui demander de rentrer.
+- Passer son âme dans une armure scellée en laissant son corps sur place (comme Barry) ; l'armure quittée garde le sceau et reprend l'âme si la Vérité reprend le corps ; un plastron d'âme se descelle à la table d'alchimiste.
+- Un plastron d'âme déjà scellé, posé sur un porte-armure, est enfin reconnu par le cercle d'âme.
 ## 1.32.0 — 2026-12-01
 
 ### Nouveautés
