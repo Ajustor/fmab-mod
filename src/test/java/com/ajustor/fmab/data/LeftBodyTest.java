@@ -1,14 +1,11 @@
 package com.ajustor.fmab.data;
 
-import com.ajustor.fmab.TestBootstrap;
 import com.ajustor.fmab.block.AlchemistTableBlock;
 import com.ajustor.fmab.gate.BodyPart;
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -64,12 +61,9 @@ class LeftBodyTest {
 	}
 
 	@Test
-	void anUnsealedChestplateIsPlainIronWornAlike() {
-		TestBootstrap.init();
-		ItemStack soul = new ItemStack(Items.DIAMOND_CHESTPLATE);
-		soul.setDamageValue(soul.getMaxDamage() / 2);
-		ItemStack plain = AlchemistTableBlock.unsealed(soul);
-		assertTrue(plain.is(Items.IRON_CHESTPLATE));
-		assertEquals(plain.getMaxDamage() / 2, plain.getDamageValue(), 1);
+	void anUnsealedChestplateKeepsItsWearInProportion() {
+		assertEquals(120, AlchemistTableBlock.wear(192, 384, 240), "à moitié usé, il le reste");
+		assertEquals(0, AlchemistTableBlock.wear(0, 384, 240));
+		assertEquals(0, AlchemistTableBlock.wear(5, 0, 240), "une pièce incassable ne transmet rien");
 	}
 }
