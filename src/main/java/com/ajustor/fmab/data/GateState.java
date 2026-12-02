@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -12,6 +13,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Ce que la Porte a coûté au joueur, et la visite en cours s'il est dans l'Espace blanc.
@@ -21,9 +23,26 @@ import java.util.Set;
  * @param adrift   l'âme a perdu son armure : elle erre devant la Porte jusqu'à ce qu'un cercle d'âme
  *                 l'appelle dans une autre
  * @param visit    la visite en cours, jusqu'au retour
+ * @param body     le corps laissé sur place quand l'âme est passée dans une armure, comme Barry le
+ *                 Boucher : il l'attend, et elle le réintègre
  */
-public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Optional<Visit> visit) {
+public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Optional<Visit> visit,
+		Optional<LeftBody> body) {
 	public static final GateState NONE = new GateState(0, Set.of(), false, Optional.empty());
+
+	/**
+	 * Le corps qu'une âme a quitté pour une armure : où il est resté, et l'entité qui le figure.
+	 * Le client n'en sait que l'existence ({@link #UNKNOWN}).
+	 */
+	public record LeftBody(String dimension, BlockPos pos, UUID entity) {
+		public static final LeftBody UNKNOWN = new LeftBody("", BlockPos.ZERO, new UUID(0, 0));
+
+		public static final Codec<LeftBody> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.STRING.fieldOf("dimension").forGetter(LeftBody::dimension),
+				BlockPos.CODEC.fieldOf("pos").forGetter(LeftBody::pos),
+				UUIDUtil.STRING_CODEC.fieldOf("entity").forGetter(LeftBody::entity)
+		).apply(i, LeftBody::new));
+	}
 
 	private static final Codec<BodyPart> PART = Codec.STRING.xmap(BodyPart::fromSerializedName,
 			BodyPart::serializedName);
@@ -82,7 +101,8 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 			PART.listOf().xmap(Set::copyOf, List::copyOf).optionalFieldOf("lost", Set.of())
 					.forGetter(GateState::lost),
 			Codec.BOOL.optionalFieldOf("adrift", false).forGetter(GateState::adrift),
-			Visit.CODEC.optionalFieldOf("visit").forGetter(GateState::visit)
+			Visit.CODEC.optionalFieldOf("visit").forGetter(GateState::visit),
+			LeftBody.CODEC.optionalFieldOf("body").forGetter(GateState::body)
 	).apply(i, GateState::new));
 
 	/** Le client n'a besoin que de ce qui a été pris (vue, mains) : la visite reste au serveur. */
@@ -91,23 +111,41 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 			ByteBufCodecs.STRING_UTF8.map(BodyPart::fromSerializedName, BodyPart::serializedName)
 					.apply(ByteBufCodecs.list()).map(Set::copyOf, List::copyOf), GateState::lost,
 			ByteBufCodecs.BOOL, GateState::adrift,
+			ByteBufCodecs.BOOL, GateState::transferred,
 			GateState::clientView);
 
 	public GateState {
 		lost = lost.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(lost));
 	}
 
-	private static GateState clientView(int openings, Set<BodyPart> lost, boolean adrift) {
-		return new GateState(openings, lost, adrift, Optional.empty());
+	public GateState(int openings, Set<BodyPart> lost, boolean adrift, Optional<Visit> visit) {
+		this(openings, lost, adrift, visit, Optional.empty());
+	}
+
+	private static GateState clientView(int openings, Set<BodyPart> lost, boolean adrift, boolean transferred) {
+		return new GateState(openings, lost, adrift, Optional.empty(),
+				transferred ? Optional.of(LeftBody.UNKNOWN) : Optional.empty());
+	}
+
+	/** L'âme a quitté son corps pour une armure ; il l'attend quelque part. */
+	public boolean transferred() {
+		return body.isPresent();
+	}
+
+	public GateState withBody(LeftBody value) {
+		return new GateState(openings, lost, adrift, visit, Optional.ofNullable(value));
 	}
 
 	public boolean lost(BodyPart part) {
 		return lost.contains(part);
 	}
 
-	/** Le corps est perdu : l'âme vit dans une armure, ou erre devant la Porte. */
+	/**
+	 * Le corps est perdu, ou laissé derrière soi : l'âme vit dans une armure, ou erre devant la
+	 * Porte.
+	 */
 	public boolean soulBound() {
-		return lost.contains(BodyPart.BODY);
+		return lost.contains(BodyPart.BODY) || body.isPresent();
 	}
 
 	/** L'âme habite une armure. */
@@ -116,16 +154,16 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 	}
 
 	public GateState withVisit(Visit value) {
-		return new GateState(openings, lost, adrift, Optional.ofNullable(value));
+		return new GateState(openings, lost, adrift, Optional.ofNullable(value), body);
 	}
 
 	/** Le nombre de Portes ouvertes, fixé (par la commande d'un opérateur). */
 	public GateState withOpenings(int value) {
-		return new GateState(Math.max(0, value), lost, adrift, visit);
+		return new GateState(Math.max(0, value), lost, adrift, visit, body);
 	}
 
 	public GateState withAdrift(boolean value) {
-		return new GateState(openings, lost, value, visit);
+		return new GateState(openings, lost, value, visit, body);
 	}
 
 	/** La Vérité a pris son péage : une ouverture de plus, et ce qu'elle a pris. */
@@ -133,7 +171,7 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 		Set<BodyPart> more = EnumSet.noneOf(BodyPart.class);
 		more.addAll(lost);
 		more.add(part);
-		return new GateState(openings + 1, more, adrift, visit);
+		return new GateState(openings + 1, more, adrift, visit, body);
 	}
 
 	/**
@@ -148,14 +186,14 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 		Set<BodyPart> more = EnumSet.noneOf(BodyPart.class);
 		more.addAll(lost);
 		more.add(part);
-		return new GateState(openings, more, adrift, visit);
+		return new GateState(openings, more, adrift, visit, body);
 	}
 
 	public GateState restore(Set<BodyPart> parts) {
 		Set<BodyPart> rest = EnumSet.noneOf(BodyPart.class);
 		rest.addAll(lost);
 		rest.removeAll(parts);
-		return new GateState(openings, rest, adrift && rest.contains(BodyPart.BODY), visit);
+		return new GateState(openings, rest, adrift && (rest.contains(BodyPart.BODY) || body.isPresent()), visit, body);
 	}
 
 	/**
@@ -165,6 +203,6 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 	 * laissée en attente pour revenir.
 	 */
 	public GateState payWithSeal() {
-		return new GateState(openings + 1, lost, adrift, visit);
+		return new GateState(openings + 1, lost, adrift, visit, body);
 	}
 }

@@ -99,6 +99,7 @@ public final class Fmab {
 		Automails.register();
 		Wheelchairs.register();
 		SoulBinding.register();
+		com.ajustor.fmab.gate.LeftBodies.register();
 		SoulOffering.register();
 		SoulGifts.register();
 		Shells.register();
