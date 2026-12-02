@@ -39,7 +39,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.ajustor.fmab.tattoo.TattooRitual;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import com.ajustor.fmab.network.FmabNetwork;
+import com.ajustor.fmab.network.OpenTruthPayload;
+import com.ajustor.fmab.network.TruthChoicePayload;
+import com.ajustor.fmab.util.PlayerMaps;
 import com.ajustor.fmab.platform.event.PlayerEvents;
 import com.ajustor.fmab.platform.event.ServerEvents;
 import com.ajustor.fmab.compat.EntityCompat;
@@ -52,6 +59,9 @@ import com.ajustor.fmab.compat.EntityCompat;
  *
  * <p>Qui porte une Pierre philosophale peut, le péage payé, racheter ce que la Vérité lui a pris
  * (voir {@link StoneBargain}).
+ *
+ * <p>Qui a déjà ouvert sa Porte n'est pas obligé de la rouvrir : la Vérité lui demande. Il peut rester
+ * dans l'Espace blanc, chez lui, et lui demander de le renvoyer quand il veut (voir {@link #answer}).
  *
  * <p>Une âme qui a perdu son armure erre ici jusqu'à ce qu'un cercle d'âme l'appelle (voir
  * {@link SoulBinding}).
@@ -71,6 +81,8 @@ public final class GateOfTruth {
 
 	private static final int GREETING = 40;
 	private static final int PRESENTATION = 110;
+	/** Qui a déjà ouvert sa Porte : la Vérité lui demande s'il veut la rouvrir, et la visite attend. */
+	public static final int QUESTION = 160;
 	private static final int OPENING = 190;
 	/** Les deux battants s'écartent depuis le centre, une paire de colonnes tous les {@link #DOOR_PERIOD} ticks. */
 	private static final int DOOR_PERIOD = 4;
@@ -90,7 +102,22 @@ public final class GateOfTruth {
 	private static final int MOCKERY_PERIOD = 1200;
 	private static final int MOCKERIES = 5;
 
+	/** Ceux à qui la Vérité a posé la question pendant cette connexion : on ne la repose pas à chaque tick. */
+	private static final Map<UUID, Boolean> ASKED = PlayerMaps.track(new HashMap<>());
+
 	private GateOfTruth() {
+	}
+
+	/**
+	 * La Vérité demande-t-elle s'il faut rouvrir la Porte ? Seulement à qui l'a déjà ouverte, a encore
+	 * un corps ou une armure pour repartir, et n'a pas encore répondu.
+	 */
+	static boolean asks(int openings, boolean adrift, int choice) {
+		return openings > 0 && !adrift && choice == GateState.Visit.UNDECIDED;
+	}
+
+	private static boolean waitsForAnswer(GateState gate, GateState.Visit visit) {
+		return visit.ticks() == QUESTION && asks(gate.openings(), gate.adrift(), visit.choice());
 	}
 
 	/** Ce que fait la visite arrivée au marché ({@link #BARGAIN}). */
@@ -125,6 +152,10 @@ public final class GateOfTruth {
 				return;
 			}
 			int t = gate.visit().get().ticks();
+			if (gate.visit().get().staying() || waitsForAnswer(gate, gate.visit().get())) {
+				// Chez lui dans l'Espace blanc, ou la question en suspens : pas de bandes noires.
+				return;
+			}
 			if (t < -1) {
 				CinematicPayload.play(player, CinematicPayload.GATE_PULL, -t);
 			} else if (t >= 0 && t < RETURN) {
@@ -176,6 +207,14 @@ public final class GateOfTruth {
 			FmabAttachments.GATE.set(player, gate.withVisit(null));
 			return;
 		}
+		if (visit.staying()) {
+			if (player.level() != space) {
+				// Mort, ou reparti par un autre chemin : il n'est plus chez lui.
+				FmabAttachments.GATE.set(player, gate.withVisit(null));
+				leaveTruth(player);
+			}
+			return;
+		}
 		if (visit.ticks() < -1 && player.level() != space) {
 			// Les bras noirs le tiennent : il ne bouge plus, le monde s'assombrit.
 			player.setDeltaMovement(player.getDeltaMovement().multiply(0.2, 0.2, 0.2));
@@ -194,6 +233,24 @@ public final class GateOfTruth {
 			return;
 		}
 		int t = visit.ticks();
+		if (waitsForAnswer(gate, visit)) {
+			// La visite attend sa réponse ; la question ne se pose qu'une fois l'écran prêt.
+			if (!ASKED.containsKey(player.getUUID()) && player.connection.hasClientLoaded()) {
+				ASKED.put(player.getUUID(), true);
+				Optional<TruthEntity> truth = truth(space, player);
+				if (truth.isEmpty()) {
+					FmabAttachments.GATE.set(player, gate.withVisit(visit.withChoice(GateState.Visit.REOPEN).tick()));
+					return;
+				}
+				// Les bandes noires s'écartent : il a le choix, et le temps.
+				CinematicPayload.play(player, CinematicPayload.GATE, 0);
+				say(player, "truth.fmab.reopen.ask");
+				player.sendSystemMessage(Component.translatable("truth.fmab.reopen.ask_hint")
+						.withStyle(s -> s.withColor(0x707070)));
+				ask(player, truth.get(), OpenTruthPayload.RETURNING);
+			}
+			return;
+		}
 		if (t == BARGAIN) {
 			// La visite reste à cet instant tant qu'on marchande. Revenu en pleine visite (le marché oublié
 			// à la déconnexion), l'alchimiste se le voit reproposer.
@@ -258,6 +315,82 @@ public final class GateOfTruth {
 			return;
 		}
 		FmabAttachments.GATE.set(player, gate.withVisit(visit.tick()));
+	}
+
+	private static void ask(ServerPlayer player, TruthEntity truth, int mode) {
+		FmabNetwork.send(player, new OpenTruthPayload(truth.getId(), false, mode));
+	}
+
+	/**
+	 * Parler à sa Vérité pendant la visite : la question en suspens revient, et qui est resté chez lui
+	 * peut rentrer ou rouvrir sa Porte.
+	 *
+	 * @return vrai si la Vérité a répondu
+	 */
+	public static boolean talk(ServerPlayer player, TruthEntity truth) {
+		GateState gate = FmabAttachments.GATE.getOrCreate(player);
+		if (gate.visit().isEmpty()) {
+			return false;
+		}
+		GateState.Visit visit = gate.visit().get();
+		if (visit.staying()) {
+			ask(player, truth, OpenTruthPayload.STAYING);
+			return true;
+		}
+		if (waitsForAnswer(gate, visit)) {
+			ask(player, truth, OpenTruthPayload.RETURNING);
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * La réponse à la Vérité : rouvrir la Porte (la visite reprend, péage compris), rester dans
+	 * l'Espace blanc comme chez soi, ou rentrer sur son cercle sans rien payer.
+	 */
+	public static void answer(ServerPlayer player, String choice) {
+		MinecraftServer server = player.level().getServer();
+		ServerLevel space = server.getLevel(WHITE_SPACE);
+		GateState gate = FmabAttachments.GATE.getOrCreate(player);
+		if (space == null || player.level() != space || gate.visit().isEmpty()) {
+			return;
+		}
+		GateState.Visit visit = gate.visit().get();
+		boolean asked = waitsForAnswer(gate, visit);
+		if (!asked && !visit.staying()) {
+			return;
+		}
+		ASKED.remove(player.getUUID());
+		switch (choice) {
+			case TruthChoicePayload.REOPEN -> {
+				GateState.Visit go = visit.withChoice(GateState.Visit.REOPEN).withTicks(QUESTION + 1);
+				FmabAttachments.GATE.set(player, gate.withVisit(go));
+				// Revenu devant sa Porte, d'où qu'il soit dans l'Espace blanc.
+				Vec3 back = at(player, ARRIVAL);
+				player.teleportTo(back.x, back.y, back.z);
+				player.setYRot(180);
+				player.setDeltaMovement(Vec3.ZERO);
+				EntityCompat.syncVelocity(player);
+				CinematicPayload.play(player, CinematicPayload.GATE, RETURN + 2 - go.ticks());
+				say(player, "truth.fmab.reopen.yes");
+			}
+			case TruthChoicePayload.STAY -> {
+				if (asked) {
+					FmabAttachments.GATE.set(player, gate.withVisit(visit.withChoice(GateState.Visit.STAYING)));
+					say(player, "truth.fmab.reopen.stay");
+					player.sendSystemMessage(Component.translatable("truth.fmab.reopen.stay_hint")
+							.withStyle(s -> s.withColor(0x707070)));
+				}
+			}
+			case TruthChoicePayload.LEAVE -> {
+				say(player, "truth.fmab.reopen.leave");
+				FmabAttachments.GATE.set(player, gate.withVisit(null));
+				leaveTruth(player);
+				sendHome(server, player, visit);
+			}
+			default -> {
+			}
+		}
 	}
 
 	/** Une âme sans armure attend devant sa Porte, face à sa Vérité, qui ne se prive pas de s'en moquer. */

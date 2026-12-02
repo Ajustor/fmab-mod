@@ -3,6 +3,7 @@ package com.ajustor.fmab.entity;
 import com.ajustor.fmab.FmabConfig;
 import com.ajustor.fmab.data.GateState;
 import com.ajustor.fmab.gate.BodyPart;
+import com.ajustor.fmab.gate.GateOfTruth;
 import com.ajustor.fmab.gate.StoneBargain;
 import com.ajustor.fmab.network.OpenTruthPayload;
 import com.ajustor.fmab.registry.FmabAttachments;
@@ -100,13 +101,18 @@ public class TruthEntity extends PathfinderMob {
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
 		if (player instanceof ServerPlayer server && owner().filter(server.getUUID()::equals).isPresent()) {
 			GateState gate = FmabAttachments.GATE.getOrCreate(server);
+			if (!gate.adrift() && GateOfTruth.talk(server, this)) {
+				// Rouvrir la Porte, rester, ou rentrer : l'alchimiste répond.
+				return InteractionResult.SUCCESS;
+			}
 			if (gate.visit().isPresent() && StoneBargain.offer(server)) {
 				// Pendant la visite, une Pierre en poche : la Vérité rouvre le marché.
 				return InteractionResult.SUCCESS;
 			}
 			if (gate.adrift()) {
 				// Être rappelée dans un sceau, ou repartir de zéro : l'âme choisit.
-				FmabNetwork.send(server, new OpenTruthPayload(getId(), FmabConfig.get().restartWipesProgress()));
+				FmabNetwork.send(server, new OpenTruthPayload(getId(), FmabConfig.get().restartWipesProgress(),
+						OpenTruthPayload.ADRIFT));
 			}
 		}
 		return InteractionResult.SUCCESS;

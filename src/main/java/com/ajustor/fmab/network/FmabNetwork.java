@@ -17,6 +17,7 @@ import com.ajustor.fmab.gate.StoneChoice;
 import com.ajustor.fmab.gate.Automails;
 import com.ajustor.fmab.gate.BodyMenu;
 import com.ajustor.fmab.gate.BodyPart;
+import com.ajustor.fmab.gate.GateOfTruth;
 import com.ajustor.fmab.gate.Rebirth;
 import com.ajustor.fmab.gate.Shells;
 import com.ajustor.fmab.gate.SoulBinding;
@@ -163,16 +164,20 @@ public final class FmabNetwork {
 		}
 	}
 
-	/** L'âme errante répond à sa Vérité : il faut que ce soit bien la sienne, et qu'elle erre. */
+	/**
+	 * L'alchimiste répond à sa Vérité : il faut que ce soit bien la sienne. Une âme errante choisit son
+	 * issue ; qui revient devant sa Porte choisit de la rouvrir, de rester ou de rentrer.
+	 */
 	private static void truth(ServerPlayer player, TruthChoicePayload payload) {
 		if (!(player.level().getEntity(payload.entityId()) instanceof TruthEntity truth)
-				|| truth.owner().filter(player.getUUID()::equals).isEmpty() || player.distanceToSqr(truth) > 100
-				|| !FmabAttachments.GATE.getOrCreate(player).adrift()) {
+				|| truth.owner().filter(player.getUUID()::equals).isEmpty() || player.distanceToSqr(truth) > 100) {
 			return;
 		}
-		if (payload.restart()) {
+		if (!FmabAttachments.GATE.getOrCreate(player).adrift()) {
+			GateOfTruth.answer(player, payload.choice());
+		} else if (TruthChoicePayload.RESTART.equals(payload.choice())) {
 			Rebirth.restart(player);
-		} else {
+		} else if (TruthChoicePayload.RECALL.equals(payload.choice())) {
 			SoulBinding.recall(player);
 		}
 	}
