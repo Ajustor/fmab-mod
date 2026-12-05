@@ -5,6 +5,7 @@ import com.ajustor.fmab.alchemy.glyph.Rank;
 import com.ajustor.fmab.data.Gloves;
 import com.ajustor.fmab.data.Notebooks;
 import com.ajustor.fmab.data.TransmutationPose;
+import com.ajustor.fmab.gate.Automails;
 import com.ajustor.fmab.gate.BodyPart;
 import com.ajustor.fmab.gate.Tolls;
 import com.ajustor.fmab.gate.Wheelchairs;
@@ -128,9 +129,9 @@ public final class GloveCasting {
 		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
 			circle = block.getBlockPos().relative(block.getDirection());
 			frame = CircleFrame.forFace(block.getDirection(), player.getDirection());
-		} else if (!needsSurface(elements(player, drawing))) {
-			// L'air, le feu et l'eau se tirent de l'air même : le cercle agit devant les mains, comme
-			// tracé au sol à cet endroit.
+		} else if (!needsSurface(elements(player, drawing)) || bladeFromArm(player, drawing)) {
+			// L'air, le feu et l'eau se tirent de l'air même, et la lame-bras du métal de l'automail : le
+			// cercle agit devant les mains, comme tracé au sol à cet endroit.
 			circle = BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(AIR_REACH)));
 			frame = CircleFrame.forFace(Direction.UP, player.getDirection());
 		} else {
@@ -150,6 +151,22 @@ public final class GloveCasting {
 	 */
 	public static boolean needsSurface(Collection<? extends Collection<String>> elements) {
 		return elements.stream().anyMatch(effect -> !FROM_THE_AIR.containsAll(effect));
+	}
+
+	/**
+	 * Une lame-bras sur un bras d'automail en état : le métal vient du bras lui-même, comme chez Ed, et
+	 * le claquement se passe de surface (le même claquement fait rentrer la lame).
+	 */
+	private static boolean bladeFromArm(ServerPlayer player, Drawing drawing) {
+		Analysis analysis = AlchemyRules.of(player.level().registryAccess())
+				.analyze(drawing, FmabAttachments.ALCHEMIST.getOrCreate(player));
+		return onlyArmBlade(analysis.effects().stream().map(effect -> effect.combination().effect()).toList())
+				&& Automails.armToTransmute(player).isPresent();
+	}
+
+	/** Le cercle ne fait-il qu'une lame-bras ? */
+	public static boolean onlyArmBlade(Collection<String> effects) {
+		return !effects.isEmpty() && effects.stream().allMatch("fmab:arm_blade"::equals);
 	}
 
 	/** Les éléments de chaque effet du cercle, tels que cet alchimiste le comprend. */

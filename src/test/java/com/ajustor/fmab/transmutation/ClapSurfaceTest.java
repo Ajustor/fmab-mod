@@ -32,4 +32,12 @@ class ClapSurfaceTest {
 		assertTrue(GloveCasting.needsSurface(List.of(Set.of("earth", "air"))), "un pont de terre puise dans le sol");
 		assertTrue(GloveCasting.needsSurface(List.of(Set.of("fire"), Set.of("iron"))), "un seul effet de matière suffit");
 	}
+
+	@Test
+	void anArmBladeComesFromTheAutomail() {
+		assertTrue(GloveCasting.onlyArmBlade(List.of("fmab:arm_blade")));
+		assertFalse(GloveCasting.onlyArmBlade(List.of()), "un cercle sans effet ne fait pas de lame");
+		assertFalse(GloveCasting.onlyArmBlade(List.of("fmab:arm_blade", "fmab:wall")),
+				"un mur avec la lame puise encore dans le sol");
+	}
 }
