@@ -25,7 +25,14 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import com.ajustor.fmab.entity.WheelchairEntity;
+import com.ajustor.fmab.platform.event.InteractionEvents;
+import com.ajustor.fmab.registry.FmabEntities;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -156,6 +163,32 @@ public class StoneCostScenes implements FabricClientGameTest {
 			});
 			check(offered, "une Pierre vivante qui n'a pas répondu devrait d'abord recevoir l'offre de Lust");
 
+			// Accroupie, main vide, une Pierre vivante replie son fauteuil roulant au lieu d'en absorber
+			// l'âme ; un cochon, lui, se fait absorber.
+			String chair = server(sp, p -> {
+				p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				p.setShiftKeyDown(true);
+				var level = p.level();
+				WheelchairEntity wheelchair = FmabEntities.WHEELCHAIR.create(level, EntitySpawnReason.COMMAND);
+				wheelchair.snapTo(p.getX() + 1, p.getY(), p.getZ(), 0, 0);
+				level.addFreshEntity(wheelchair);
+				InteractionResult onChair = InteractionEvents.USE_ENTITY.invoker()
+						.use(p, level, InteractionHand.MAIN_HAND, wheelchair, null);
+				if (onChair == InteractionResult.PASS) {
+					wheelchair.interact(p, InteractionHand.MAIN_HAND, wheelchair.position());
+				}
+				Pig pig = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
+				pig.snapTo(p.getX() - 1, p.getY(), p.getZ(), 0, 0);
+				level.addFreshEntity(pig);
+				InteractionResult onPig = InteractionEvents.USE_ENTITY.invoker()
+						.use(p, level, InteractionHand.MAIN_HAND, pig, null);
+				pig.discard();
+				p.setShiftKeyDown(false);
+				return (onChair == InteractionResult.PASS) + " " + wheelchair.isRemoved() + " "
+						+ (onPig != InteractionResult.PASS);
+			});
+			check(chair.equals("true true true"),
+					"une Pierre vivante devrait replier le fauteuil, pas l'absorber (laissé passer, replié, cochon absorbé) : " + chair);
 			server(sp, p -> {
 				FmabAttachments.LIVING_STONE.remove(p);
 				return null;

@@ -7,6 +7,7 @@ import com.ajustor.fmab.entity.EnvyEntity;
 import com.ajustor.fmab.entity.HomunculusEntity;
 import com.ajustor.fmab.entity.LustEntity;
 import com.ajustor.fmab.entity.TruthEntity;
+import com.ajustor.fmab.entity.WheelchairEntity;
 import com.ajustor.fmab.gate.GateOfTruth;
 import com.ajustor.fmab.item.PhilosopherStoneItem;
 import com.ajustor.fmab.registry.FmabAttachments;
@@ -26,6 +27,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -183,7 +185,7 @@ public final class LivingStone {
 		InteractionEvents.USE_ENTITY.register((player, level, hand, entity, hit) -> {
 			if (!(player instanceof ServerPlayer absorber) || hand != InteractionHand.MAIN_HAND
 					|| !player.getMainHandItem().isEmpty() || souls(absorber) <= 0 || !player.isShiftKeyDown()
-					|| !(entity instanceof LivingEntity target) || entity instanceof TruthEntity) {
+					|| !(entity instanceof LivingEntity target) || !hasSoul(target)) {
 				return InteractionResult.PASS;
 			}
 			absorb(absorber, target);
@@ -231,6 +233,14 @@ public final class LivingStone {
 				}
 			}
 		});
+	}
+
+	/**
+	 * A-t-il une âme à prendre ? Pas la Vérité, ni ce qui n'est qu'un objet : un fauteuil roulant (que
+	 * le même geste replie), un porte-armure.
+	 */
+	public static boolean hasSoul(LivingEntity entity) {
+		return !(entity instanceof TruthEntity || entity instanceof WheelchairEntity || entity instanceof ArmorStand);
 	}
 
 	/**
