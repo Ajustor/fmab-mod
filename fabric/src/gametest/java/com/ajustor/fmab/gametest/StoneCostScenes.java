@@ -25,7 +25,10 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import com.ajustor.fmab.data.Automail;
+import com.ajustor.fmab.data.GateState;
 import com.ajustor.fmab.entity.WheelchairEntity;
+import com.ajustor.fmab.gate.BodyPart;
 import com.ajustor.fmab.platform.event.InteractionEvents;
 import com.ajustor.fmab.registry.FmabEntities;
 import net.minecraft.world.InteractionHand;
@@ -142,6 +145,23 @@ public class StoneCostScenes implements FabricClientGameTest {
 						+ " " + TransmutationLightning.crackles(p.level(), circle, true);
 			});
 			check(plain.equals("DONE true false"), "sans Pierre, des éclairs bleus : " + plain);
+
+			// Devenir une Pierre vivante rend le bras pris par la Porte : son automail retourne au sac.
+			String arm = server(sp, p -> {
+				FmabAttachments.LIVING_STONE.remove(p);
+				p.getInventory().clearContent();
+				FmabAttachments.GATE.set(p, GateState.NONE.pay(BodyPart.RIGHT_ARM));
+				FmabAttachments.AUTOMAIL.set(p, Automail.NONE.with(BodyPart.RIGHT_ARM,
+						new ItemStack(FmabItems.IRON_AUTOMAIL_ARM)));
+				LivingStone.become(p, 50, p.blockPosition());
+				boolean back = !FmabAttachments.GATE.getOrCreate(p).lost().contains(BodyPart.RIGHT_ARM);
+				boolean worn = !FmabAttachments.AUTOMAIL.getOrCreate(p).get(BodyPart.RIGHT_ARM).isEmpty();
+				boolean bagged = p.getInventory().countItem(FmabItems.IRON_AUTOMAIL_ARM) == 1;
+				FmabAttachments.LIVING_STONE.remove(p);
+				return back + " " + worn + " " + bagged;
+			});
+			check(arm.equals("true false true"),
+					"devenue Pierre vivante, le bras revient et l'automail retourne au sac (bras rendu, porté, au sac) : " + arm);
 
 			// Devenir une Pierre vivante ne touche pas au karma ; ses âmes referment ses plaies.
 			int karma = server(sp, p -> {

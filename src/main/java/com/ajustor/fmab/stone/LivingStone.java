@@ -8,7 +8,7 @@ import com.ajustor.fmab.entity.HomunculusEntity;
 import com.ajustor.fmab.entity.LustEntity;
 import com.ajustor.fmab.entity.TruthEntity;
 import com.ajustor.fmab.entity.WheelchairEntity;
-import com.ajustor.fmab.gate.GateOfTruth;
+import com.ajustor.fmab.gate.Restoration;
 import com.ajustor.fmab.item.PhilosopherStoneItem;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabEntities;
@@ -139,15 +139,17 @@ public final class LivingStone {
 
 	/**
 	 * Les âmes se fondent dans le corps du joueur : il devient une Pierre vivante, ou grossit celle qu'il
-	 * est déjà. Ses membres pris par la Porte lui reviennent ; son karma ne bouge pas. Une Pierre
-	 * vivante transmute sans cercle, mains jointes, même sans avoir vu sa Porte.
+	 * est déjà. Ses membres pris par la Porte lui reviennent, comme ceux que rachète une Pierre : leurs
+	 * automails retournent au sac, et une âme scellée dans une armure retrouve son corps. Son karma ne
+	 * bouge pas. Une Pierre vivante transmute sans cercle, mains jointes, même sans avoir vu sa Porte.
 	 */
 	public static void become(ServerPlayer player, int souls, BlockPos circle) {
 		boolean already = souls(player) > 0;
 		FmabAttachments.LIVING_STONE.set(player, souls(player) + souls);
 		GateState gate = FmabAttachments.GATE.getOrCreate(player);
-		FmabAttachments.GATE.set(player, gate.restore(gate.lost()));
-		GateOfTruth.returnParts(player);
+		if (!gate.lost().isEmpty()) {
+			PhilosopherStoneItem.restore(player, gate, new Restoration.Plan(gate.lost(), 0), false);
+		}
 		player.setHealth(player.getMaxHealth());
 		ServerLevel level = player.level();
 		level.sendParticles(RED, player.getX(), player.getY(0.5), player.getZ(), 300, 1.5, 1.5, 1.5, 0);

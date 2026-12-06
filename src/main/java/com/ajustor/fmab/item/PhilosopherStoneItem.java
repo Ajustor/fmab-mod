@@ -1,7 +1,7 @@
 package com.ajustor.fmab.item;
 
-import com.ajustor.fmab.data.Automail;
 import com.ajustor.fmab.data.GateState;
+import com.ajustor.fmab.gate.Automails;
 import com.ajustor.fmab.gate.BodyPart;
 import com.ajustor.fmab.gate.GateOfTruth;
 import com.ajustor.fmab.gate.Restoration;
@@ -23,9 +23,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
-import java.util.Map;
 import java.util.function.Consumer;
-import com.ajustor.fmab.compat.EntityCompat;
 
 /**
  * La Pierre philosophale : des âmes humaines condensées en une pierre rouge (sa barre d'usure
@@ -75,16 +73,12 @@ public class PhilosopherStoneItem extends Item {
 		}
 		FmabAttachments.GATE.set(player, gate.restore(plan.restored()));
 		GateOfTruth.returnParts(player);
-		Automail automail = FmabAttachments.AUTOMAIL.getOrCreate(player);
-		for (Map.Entry<BodyPart, ItemStack> limb : automail.limbs().entrySet()) {
-			if (plan.restored().contains(limb.getKey())) {
-				if (!player.getInventory().add(limb.getValue().copy())) {
-					EntityCompat.drop(player, limb.getValue().copy());
-				}
-				automail = automail.with(limb.getKey(), ItemStack.EMPTY);
+		// Les automails des membres rendus retournent au sac, leur lame rentrée.
+		for (BodyPart limb : FmabAttachments.AUTOMAIL.getOrCreate(player).limbs().keySet()) {
+			if (plan.restored().contains(limb)) {
+				Automails.remove(player, limb);
 			}
 		}
-		FmabAttachments.AUTOMAIL.set(player, automail);
 		player.setHealth(player.getMaxHealth());
 		level.sendParticles(RED, player.getX(), player.getY(0.5), player.getZ(), 120, 0.5, 1, 0.5, 0);
 		level.playSound(null, player.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1, 1.2f);
