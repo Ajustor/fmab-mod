@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.34.0 — 2026-12-05
+
+### Nouveautés
+
+- La lame-bras d'automail se forme et se rentre mains jointes, sans surface ; un cercle de Fer et Réparer répare les automails de qui se tient dessus, même hors d'usage.
 ## 1.33.0 — 2026-12-02
 
 ### Nouveautés

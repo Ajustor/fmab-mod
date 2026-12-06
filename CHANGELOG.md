@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.34.0 — 2026-12-05
+
+### New features
+
+- The automail arm blade comes out and goes back in with a clap, no surface needed; an Iron and Repair circle repairs the automail of whoever stands on it, even when broken.
 ## 1.33.0 — 2026-12-02
 
 ### New features
