@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:gold_block",
+    "minecraft:raw_gold_block",
+    {
+      "id": "#c:storage_blocks/gold",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_gold",
+      "required": false
+    }
+  ]
+}

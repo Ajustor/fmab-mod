@@ -217,12 +217,14 @@ public class ToolScenes implements FabricClientGameTest {
 	}
 
 	/**
-	 * Un cercle sur une paroi de pierre la traverse d'un tunnel de trois sur trois. Le minerai de fer
-	 * pris dans la paroi reste en place : le cercle ne porte pas le symbole du Fer.
+	 * Un cercle sur une paroi de pierre et de netherrack la traverse d'un tunnel de trois sur trois. Le
+	 * minerai de fer pris dans la paroi reste en place : le cercle ne porte pas le symbole du Fer.
 	 */
 	private static void tunnel(ClientGameTestContext context, TestSingleplayerContext sp) {
 		clear(context, sp);
 		sp.getServer().runCommand("fill -3 -60 -2 3 -55 2 stone");
+		// La moitié de la paroi en netherrack : c'est de la Terre aussi.
+		sp.getServer().runCommand("fill -3 -60 1 3 -55 2 netherrack");
 		sp.getServer().runCommand("fill -1 -59 -1 -1 -59 -1 iron_ore");
 		BlockPos circle = new BlockPos(0, -59, 3);
 		check(cast(context, sp, Direction.SOUTH, circle, "treatise.fmab.everyday.tunnel"), "le tunnel devrait partir");
