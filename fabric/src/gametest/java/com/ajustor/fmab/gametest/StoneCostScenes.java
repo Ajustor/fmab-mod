@@ -197,6 +197,8 @@ public class StoneCostScenes implements FabricClientGameTest {
 				if (onChair == InteractionResult.PASS) {
 					wheelchair.interact(p, InteractionHand.MAIN_HAND, wheelchair.position());
 				}
+				// Le fauteuil replié est revenu en main : la main se vide avant le cochon.
+				p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 				Pig pig = EntityTypes.PIG.create(level, EntitySpawnReason.COMMAND);
 				pig.snapTo(p.getX() - 1, p.getY(), p.getZ(), 0, 0);
 				level.addFreshEntity(pig);
