@@ -156,6 +156,13 @@ public final class Transmutation {
 	 */
 	public static Result activate(ServerLevel level, BlockPos circle, CircleFrame frame, Drawing drawing,
 			ServerPlayer caster, boolean inscribed, int maxStages, CircleSize size) {
+		// Toute l'activation, lecture du cercle comprise : chaque effet est aussi mesuré à part.
+		return SlowTransmutations.timed("activation du cercle", level, circle, caster,
+				() -> perform(level, circle, frame, drawing, caster, inscribed, maxStages, size));
+	}
+
+	private static Result perform(ServerLevel level, BlockPos circle, CircleFrame frame, Drawing drawing,
+			ServerPlayer caster, boolean inscribed, int maxStages, CircleSize size) {
 		// Père capte l'énergie tectonique : autour de lui, rien ne s'allume.
 		if (AntiAlchemy.blocks(level, circle, caster)) {
 			return Result.INERT;
