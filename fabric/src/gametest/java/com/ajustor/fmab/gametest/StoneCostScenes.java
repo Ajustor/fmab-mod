@@ -26,7 +26,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
@@ -36,7 +38,8 @@ import static com.ajustor.fmab.gametest.GametestAsserts.check;
 /**
  * La Pierre paie à chaque usage qui fait quelque chose : une transmutation réussie, chaque
  * prolongation (une âme sur quatre) ; un essai à vide ne coûte ni âme ni concentration. La Pierre
- * vivante paie même un cercle à un étage. Lancer avec
+ * vivante ne paie que la matière qui manque, au prorata : un mur ne lui coûte rien, cuire sans
+ * charbon entame une âme qui sert aux cuissons suivantes, et avec du charbon, aucune. Lancer avec
  * {@code ./gradlew :fabric:26.2:runClientGameTest -PfmabGametest=stone_cost}.
  */
 public class StoneCostScenes implements FabricClientGameTest {
@@ -95,14 +98,30 @@ public class StoneCostScenes implements FabricClientGameTest {
 			});
 			check(tired.equals("NOTHING true"), "un essai à vide ne devrait coûter aucune concentration : " + tired);
 
-			// La Pierre vivante paie même un cercle à un étage.
+			// La Pierre vivante ne paie pas l'énergie : un mur, fait de la terre du sol, ne lui coûte rien.
 			String living = server(sp, p -> {
 				p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 				FmabAttachments.LIVING_STONE.set(p, 50);
 				Transmutation.Result result = cast(p, new BlockPos(30, -60, 4), "fmab:terre", "fmab:fixer");
 				return result + " " + LivingStone.souls(p);
 			});
-			check(living.equals("DONE 49"), "un mur coûte une âme à la Pierre vivante : " + living);
+			check(living.equals("DONE 50"), "un mur ne devrait rien coûter à la Pierre vivante : " + living);
+
+			// Cuire sans charbon : la Pierre vivante paie le combustible en âmes, une âme entamée sert
+			// encore à la cuisson suivante ; avec du charbon dans le sac, aucune âme ne part.
+			String smelted = server(sp, p -> {
+				p.getInventory().clearContent();
+				BlockPos circle = new BlockPos(30, -60, 14);
+				String first = smelt(p, circle) + " " + LivingStone.souls(p);
+				String second = smelt(p, circle.east(3)) + " " + LivingStone.souls(p);
+				p.getInventory().add(new ItemStack(Items.COAL, 4));
+				// La matière passe avant les âmes, même avant le reste de l'âme entamée.
+				String third = smelt(p, circle.east(6)) + " " + LivingStone.souls(p) + " "
+						+ p.getInventory().countItem(Items.COAL);
+				return first + " | " + second + " | " + third;
+			});
+			check(smelted.equals("DONE true 49 | DONE true 49 | DONE true 49 3"),
+					"cuire avec la Pierre vivante devrait entamer une seule âme, et rien avec du charbon : " + smelted);
 			check(server(sp, p -> TransmutationLightning.crackles(p.level(), new BlockPos(30, -60, 4), true)),
 					"une Pierre vivante : ses éclairs sont rouges");
 
@@ -136,11 +155,24 @@ public class StoneCostScenes implements FabricClientGameTest {
 				return came.size() == 1 && came.getFirst().envoy();
 			});
 			check(offered, "une Pierre vivante qui n'a pas répondu devrait d'abord recevoir l'offre de Lust");
+
 			server(sp, p -> {
 				FmabAttachments.LIVING_STONE.remove(p);
 				return null;
 			});
 		}
+	}
+
+	/** Un fer brut posé sur un cercle de Feu et Décomposer : le résultat, et s'il en sort un lingot. */
+	private static String smelt(ServerPlayer p, BlockPos circle) {
+		ItemEntity raw = new ItemEntity(p.level(), circle.getX() + 0.5, circle.getY() + 0.1, circle.getZ() + 0.5,
+				new ItemStack(Items.RAW_IRON));
+		raw.setPickUpDelay(200);
+		p.level().addFreshEntity(raw);
+		Transmutation.Result result = cast(p, circle, "fmab:feu", "fmab:decomposer");
+		boolean ingot = !p.level().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(circle).inflate(1),
+				e -> e.getItem().is(Items.IRON_INGOT)).isEmpty();
+		return result + " " + ingot;
 	}
 
 	/** Les blocs pleins autour du cercle : de quoi voir si un mur a grandi. */

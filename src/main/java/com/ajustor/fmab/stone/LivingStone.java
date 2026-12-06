@@ -42,10 +42,12 @@ import com.ajustor.fmab.compat.EntityCompat;
 /**
  * La Pierre philosophale vivante, comme Van Hohenheim : l'alchimiste a fondu dans son corps les âmes
  * de deux Pierres pleines, pendant une éclipse, sur un cercle de transmutation humaine. Il ne paie
- * plus de péage à la Porte, ses transmutations ne lui coûtent rien, et il ressuscite sur place à
- * chaque mort ; ses âmes le nourrissent, il n'a plus besoin de manger, et ses plaies se referment
- * d'elles-mêmes : en théorie, il est immortel. Mais chaque grande transmutation et chaque mort
- * consument des âmes ; à zéro, il meurt pour de bon et redevient un homme. Et les homonculus le traquent.
+ * plus de péage à la Porte, ses transmutations ne lui coûtent ni concentration ni âme, et il
+ * ressuscite sur place à chaque mort ; ses âmes le nourrissent, il n'a plus besoin de manger, et ses
+ * plaies se referment d'elles-mêmes : en théorie, il est immortel. Mais la matière qui lui manque se
+ * paie en âmes, au prorata (voir {@code MaterialPool}), et chaque mort en consume ; à zéro, il meurt
+ * pour de bon et redevient un homme. Son corps cache les Pierres qu'il porte aux monstres, mais les
+ * homonculus le traquent.
  *
  * <p>Ses âmes n'ont pas de limite : main nue, il absorbe celles des vivants en gardant la main sur
  * eux, de plus en plus vite. Une autre Pierre vivante (ou un homonculus) perd ses âmes une à une ;
@@ -65,7 +67,7 @@ public final class LivingStone {
 	}
 
 	private static final Map<UUID, Grip> GRIPS = PlayerMaps.track(new HashMap<>());
-	/** Une mort coûte cher ; une grande transmutation (deux étages ou plus), une âme. */
+	/** Ce que coûte une mort. */
 	private static final int DEATH = 20;
 	private static final DustParticleOptions RED = new DustParticleOptions(0xD01020, 1.2f);
 	/** Toutes les dix minutes, une chance sur trois qu'un homonculus vienne le chercher. */
