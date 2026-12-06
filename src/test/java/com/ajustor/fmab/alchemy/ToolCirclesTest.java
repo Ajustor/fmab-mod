@@ -49,6 +49,20 @@ class ToolCirclesTest {
 		assertTrue(a.effects().getFirst().hasDirection(), "la flèche fait du puits un tunnel");
 	}
 
+	/** Un satellite Fer (le glyphe seul) sur un sommet du carré : le tunnel prendra aussi le minerai de fer. */
+	@Test
+	void anIronSatelliteLetsTheTunnelTakeIronOre() {
+		List<Primitive> out = new ArrayList<>(example("treatise.fmab.everyday.tunnel").drawing().primitives());
+		out.add(new Primitive.Circle(new Vec2(2, 16), 3));
+		out.addAll(TestGlyphs.drawn("fer", new Vec2(2, 16), 2, 0));
+		Analysis a = analyzer.analyze(parser.parse(new Drawing(out)), Rank.GATE, null);
+		assertEquals(Analysis.Outcome.WORKS, a.outcome(), () -> a.issues().toString());
+		Analysis.StageEffect tunnel = a.effects().getFirst();
+		assertEquals("fmab:decompose", tunnel.combination().effect());
+		assertTrue(tunnel.hasDirection(), "toujours un tunnel");
+		assertEquals(java.util.Set.of("iron"), tunnel.infusions(), "le satellite infuse le Fer dans l'étage");
+	}
+
 	@Test
 	void bridgesAndEarthworksAreAnAlchemistsWork() {
 		for (String page : new String[]{"treatise.fmab.everyday.bridge", "treatise.fmab.everyday.leveling"}) {

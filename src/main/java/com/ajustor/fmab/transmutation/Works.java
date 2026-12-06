@@ -1,6 +1,7 @@
 package com.ajustor.fmab.transmutation;
 
 import com.ajustor.fmab.Fmab;
+import com.ajustor.fmab.alchemy.exchange.Composition;
 import com.ajustor.fmab.registry.FmabTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -277,9 +279,10 @@ public final class Works {
 
 	/**
 	 * Terre + Décomposer, sur un mur ou avec une flèche de direction : un tunnel de trois sur trois
-	 * s'enfonce droit devant, dans la pierre, la terre et les minerais qu'elle enferme. Sur un mur, il
-	 * traverse la paroi qui porte le cercle ; au sol, il part au ras du sol dans le sens de la flèche ;
-	 * au plafond, il monte. Les blocs taillés passent dans la matière du cercle.
+	 * s'enfonce droit devant, dans la pierre et la terre. Sur un mur, il traverse la paroi qui porte le
+	 * cercle ; au sol, il part au ras du sol dans le sens de la flèche ; au plafond, il monte. Les blocs
+	 * taillés passent dans la matière du cercle. Un minerai n'est pris que si l'étage porte le symbole
+	 * de son élément (un satellite Fer pour le minerai de fer) : sinon, il reste en place.
 	 */
 	static Effects.Result tunnel(EffectContext ctx) {
 		if (!ctx.stage().aimsBlocks()) {
@@ -296,15 +299,33 @@ public final class Works {
 			bore = WorkShapes.tunnel(ctx.support(), frame.normal().getOpposite(), length, -1);
 		}
 		TagKey<Block> earth = FmabTags.elementBlocks("earth");
+		Set<String> aimed = new HashSet<>(ctx.stage().combination().elements());
+		aimed.addAll(ctx.stage().infusions());
 		int dug = 0;
 		for (BlockPos p : bore) {
 			BlockState state = level.getBlockState(p);
-			if ((state.is(earth) || state.is(ORES)) && !state.hasBlockEntity() && state.getDestroySpeed(level, p) >= 0) {
+			if (state.hasBlockEntity() || state.getDestroySpeed(level, p) < 0) {
+				continue;
+			}
+			boolean ore = state.is(ORES);
+			if (bores(state.is(earth), ore, ore ? Recomposition.composition(level, state.getBlock().asItem())
+					.map(Composition::principal) : Optional.empty(), aimed)) {
 				dig(ctx, p);
 				dug++;
 			}
 		}
 		return dug > 0 ? Effects.Result.DONE : Effects.Result.NO_TARGET;
+	}
+
+	/**
+	 * Le tunnel taille-t-il ce bloc ? La pierre et la terre, toujours ; un minerai, seulement si
+	 * l'étage porte le symbole de son élément principal.
+	 */
+	public static boolean bores(boolean earth, boolean ore, Optional<String> principal, Set<String> aimed) {
+		if (ore) {
+			return Recomposition.minable(principal, aimed);
+		}
+		return earth;
 	}
 
 	/**
