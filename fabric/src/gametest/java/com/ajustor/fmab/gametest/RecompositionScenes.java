@@ -222,6 +222,27 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.takeScreenshot("recomposition_10b_log_into_slabs");
 			clear(context, sp);
 
+			// 9 ter. L'ampleur : qui a vu la Porte et l'a réglée à ×16 fait seize dalles d'un coup, de
+			// deux bûches ; la troisième reste sur le cercle.
+			server(context, sp, (level, p) -> {
+				FmabAttachments.ALCHEMIST.set(p, FmabAttachments.ALCHEMIST.getOrCreate(p).withRank(Rank.GATE));
+				com.ajustor.fmab.transmutation.Scale.choose(p, 16);
+				return null;
+			});
+			drop(context, sp, new ItemStack(Items.OAK_SLAB));
+			drop(context, sp, new ItemStack(Items.OAK_LOG, 3));
+			cast(context, sp, "fmab:bois", "fmab:recomposer");
+			check(count(context, sp, Items.OAK_SLAB) == 1 + 16 && count(context, sp, Items.OAK_LOG) == 1,
+					"à l'ampleur ×16, deux bûches devraient faire seize dalles : " + count(context, sp, Items.OAK_SLAB)
+							+ " dalles, " + count(context, sp, Items.OAK_LOG) + " bûches");
+			context.takeScreenshot("recomposition_10c_scale_sixteen");
+			clear(context, sp);
+			server(context, sp, (level, p) -> {
+				FmabAttachments.ALCHEMIST.set(p, FmabAttachments.ALCHEMIST.getOrCreate(p).withRank(Rank.ALCHEMIST));
+				FmabAttachments.SCALE.remove(p);
+				return null;
+			});
+
 			// 10. Fibre : un lit est surtout de laine ; le bois de son cadre vient avec.
 			drop(context, sp, new ItemStack(Items.BED.white()));
 			cast(context, sp, "fmab:bois", "fmab:decomposer");

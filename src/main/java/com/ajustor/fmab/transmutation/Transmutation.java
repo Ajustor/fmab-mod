@@ -226,7 +226,8 @@ public final class Transmutation {
 		// une transmutation, ou un rebond. Un essai à vide ne coûte rien. Une Pierre vivante ne paie
 		// rien de plus : ses âmes ne partent que pour la matière qui manque (voir MaterialPool).
 		Runnable pay = () -> {
-			Concentration.set(caster, concentration - cost);
+			// Relue : les copies en plus d'une recomposition ample en ont déjà pris (voir Scale).
+			Concentration.set(caster, Concentration.of(caster) - cost);
 			stone.ifPresent(s -> PhilosopherStones.drain(caster, s, PhilosopherStones.cost(analysis)));
 		};
 		// L'énergie est partie : quoi qu'il arrive, on s'est familiarisé avec les glyphes tracés.

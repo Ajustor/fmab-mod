@@ -286,6 +286,16 @@ public final class FmabAttachments {
 			.register(Fmab.id("design"));
 
 	/**
+	 * L'ampleur des recompositions, réglée sur la roue des cercles par qui a vu la Porte : combien de
+	 * copies d'un coup (voir {@link com.ajustor.fmab.transmutation.Scale}). Gardée à la mort.
+	 */
+	public static final DataSlot<Integer> SCALE = DataSlot.<Integer>builder()
+			.persistent(Codec.INT)
+			.copyOnDeath()
+			.syncWith(ByteBufCodecs.VAR_INT, DataSlot.Sync.OWNER)
+			.register(Fmab.id("scale"));
+
+	/**
 	 * L'alchimiste a donné sa Porte pour rendre son corps à un autre (voir SoulGifts) : il ne
 	 * transmutera plus jamais. Gardé à la mort, visible de lui.
 	 */
