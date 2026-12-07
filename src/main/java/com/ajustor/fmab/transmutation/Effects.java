@@ -161,6 +161,10 @@ public final class Effects {
 
 	/** Déclenche l'effet d'une combinaison : décrit en données s'il l'est, sinon l'effet codé de ce nom. */
 	public static Result run(com.ajustor.fmab.alchemy.rules.Combination c, EffectContext ctx) {
+		return SlowTransmutations.timed(c.id(), ctx.level(), ctx.circle(), ctx.caster(), () -> apply(c, ctx));
+	}
+
+	private static Result apply(com.ajustor.fmab.alchemy.rules.Combination c, EffectContext ctx) {
 		if (c.spec().isPresent()) {
 			return DataEffects.apply(ctx, c.spec().get());
 		}
