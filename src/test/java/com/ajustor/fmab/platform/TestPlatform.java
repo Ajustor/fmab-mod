@@ -43,6 +43,11 @@ public final class TestPlatform implements Platform {
 	}
 
 	@Override
+	public Path gameDir() {
+		return Path.of("build", "test-game");
+	}
+
+	@Override
 	public boolean isModLoaded(String modId) {
 		return false;
 	}

@@ -165,6 +165,9 @@ public final class Effects {
 	}
 
 	private static Result apply(com.ajustor.fmab.alchemy.rules.Combination c, EffectContext ctx) {
+		if (Schematics.aimed(c, ctx.stage().aims())) {
+			return Schematics.build(ctx);
+		}
 		if (c.spec().isPresent()) {
 			return DataEffects.apply(ctx, c.spec().get());
 		}

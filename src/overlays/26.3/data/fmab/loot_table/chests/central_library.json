@@ -193,7 +193,8 @@
                     "fmab:cibles",
                     "fmab:objet",
                     "fmab:bloc",
-                    "fmab:creature"
+                    "fmab:creature",
+                    "fmab:schema"
                   ]
                 }
               }
