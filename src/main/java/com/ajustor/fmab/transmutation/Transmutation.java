@@ -223,13 +223,11 @@ public final class Transmutation {
 			partner.ifPresent(id -> fuse(level, circle, caster, id));
 		}
 		// Le prix (concentration, âmes de la Pierre) ne se paie que si l'énergie fait quelque chose :
-		// une transmutation, ou un rebond. Un essai à vide ne coûte rien.
+		// une transmutation, ou un rebond. Un essai à vide ne coûte rien. Une Pierre vivante ne paie
+		// rien de plus : ses âmes ne partent que pour la matière qui manque (voir MaterialPool).
 		Runnable pay = () -> {
 			Concentration.set(caster, concentration - cost);
 			stone.ifPresent(s -> PhilosopherStones.drain(caster, s, PhilosopherStones.cost(analysis)));
-			if (living && stone.isEmpty()) {
-				LivingStone.spend(caster, analysis.parsed().stages().size());
-			}
 		};
 		// L'énergie est partie : quoi qu'il arrive, on s'est familiarisé avec les glyphes tracés.
 		practiceGlyphs(caster, rules, analysis);
@@ -453,12 +451,8 @@ public final class Transmutation {
 		// La prolongation ne se paie que si elle a fait quelque chose.
 		if (!amplified) {
 			Concentration.set(caster, Concentration.of(caster) - 1);
-		} else if (channelPaysASoul(prolonged)) {
-			if (stone.isPresent()) {
-				PhilosopherStones.drain(caster, stone.get(), 1);
-			} else {
-				LivingStone.spend(caster, 1);
-			}
+		} else if (stone.isPresent() && channelPaysASoul(prolonged)) {
+			PhilosopherStones.drain(caster, stone.get(), 1);
 		}
 		CHANNELS.put(caster.getUUID(), new Channel(circle, now, prolonged));
 		TransmutationLightning.discharge(level, circle, size.blocks() / 2.0, 0.4, amplified);

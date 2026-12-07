@@ -98,11 +98,19 @@ public final class PhilosopherStones {
 			}
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				// Une Pierre vivante se cache dans un corps, comme Hohenheim : seule la Pierre qu'on porte se voit.
-				if (carries(player)) {
+				if (lures(carries(player), LivingStone.souls(player))) {
 					lure(player);
 				}
 			}
 		});
+	}
+
+	/**
+	 * Les monstres sentent-ils la Pierre ? Seulement celle qu'on porte, et pas sur une Pierre vivante :
+	 * son corps couvre l'odeur des Pierres qu'elle a sur elle, comme il cache la sienne.
+	 */
+	public static boolean lures(boolean carries, int livingSouls) {
+		return carries && livingSouls <= 0;
 	}
 
 	private static boolean carries(ServerPlayer player) {

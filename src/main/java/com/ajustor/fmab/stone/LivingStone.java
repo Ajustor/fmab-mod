@@ -7,7 +7,8 @@ import com.ajustor.fmab.entity.EnvyEntity;
 import com.ajustor.fmab.entity.HomunculusEntity;
 import com.ajustor.fmab.entity.LustEntity;
 import com.ajustor.fmab.entity.TruthEntity;
-import com.ajustor.fmab.gate.GateOfTruth;
+import com.ajustor.fmab.entity.WheelchairEntity;
+import com.ajustor.fmab.gate.Restoration;
 import com.ajustor.fmab.item.PhilosopherStoneItem;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabEntities;
@@ -26,6 +27,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -42,10 +44,12 @@ import com.ajustor.fmab.compat.EntityCompat;
 /**
  * La Pierre philosophale vivante, comme Van Hohenheim : l'alchimiste a fondu dans son corps les âmes
  * de deux Pierres pleines, pendant une éclipse, sur un cercle de transmutation humaine. Il ne paie
- * plus de péage à la Porte, ses transmutations ne lui coûtent rien, et il ressuscite sur place à
- * chaque mort ; ses âmes le nourrissent, il n'a plus besoin de manger, et ses plaies se referment
- * d'elles-mêmes : en théorie, il est immortel. Mais chaque grande transmutation et chaque mort
- * consument des âmes ; à zéro, il meurt pour de bon et redevient un homme. Et les homonculus le traquent.
+ * plus de péage à la Porte, ses transmutations ne lui coûtent ni concentration ni âme, et il
+ * ressuscite sur place à chaque mort ; ses âmes le nourrissent, il n'a plus besoin de manger, et ses
+ * plaies se referment d'elles-mêmes : en théorie, il est immortel. Mais la matière qui lui manque se
+ * paie en âmes, au prorata (voir {@code MaterialPool}), et chaque mort en consume ; à zéro, il meurt
+ * pour de bon et redevient un homme. Son corps cache les Pierres qu'il porte aux monstres, mais les
+ * homonculus le traquent.
  *
  * <p>Ses âmes n'ont pas de limite : main nue, il absorbe celles des vivants en gardant la main sur
  * eux, de plus en plus vite. Une autre Pierre vivante (ou un homonculus) perd ses âmes une à une ;
@@ -65,7 +69,7 @@ public final class LivingStone {
 	}
 
 	private static final Map<UUID, Grip> GRIPS = PlayerMaps.track(new HashMap<>());
-	/** Une mort coûte cher ; une grande transmutation (deux étages ou plus), une âme. */
+	/** Ce que coûte une mort. */
 	private static final int DEATH = 20;
 	private static final DustParticleOptions RED = new DustParticleOptions(0xD01020, 1.2f);
 	/** Toutes les dix minutes, une chance sur trois qu'un homonculus vienne le chercher. */
@@ -135,15 +139,17 @@ public final class LivingStone {
 
 	/**
 	 * Les âmes se fondent dans le corps du joueur : il devient une Pierre vivante, ou grossit celle qu'il
-	 * est déjà. Ses membres pris par la Porte lui reviennent ; son karma ne bouge pas. Une Pierre
-	 * vivante transmute sans cercle, mains jointes, même sans avoir vu sa Porte.
+	 * est déjà. Ses membres pris par la Porte lui reviennent, comme ceux que rachète une Pierre : leurs
+	 * automails retournent au sac, et une âme scellée dans une armure retrouve son corps. Son karma ne
+	 * bouge pas. Une Pierre vivante transmute sans cercle, mains jointes, même sans avoir vu sa Porte.
 	 */
 	public static void become(ServerPlayer player, int souls, BlockPos circle) {
 		boolean already = souls(player) > 0;
 		FmabAttachments.LIVING_STONE.set(player, souls(player) + souls);
 		GateState gate = FmabAttachments.GATE.getOrCreate(player);
-		FmabAttachments.GATE.set(player, gate.restore(gate.lost()));
-		GateOfTruth.returnParts(player);
+		if (!gate.lost().isEmpty()) {
+			PhilosopherStoneItem.restore(player, gate, new Restoration.Plan(gate.lost(), 0), false);
+		}
 		player.setHealth(player.getMaxHealth());
 		ServerLevel level = player.level();
 		level.sendParticles(RED, player.getX(), player.getY(0.5), player.getZ(), 300, 1.5, 1.5, 1.5, 0);
@@ -181,7 +187,7 @@ public final class LivingStone {
 		InteractionEvents.USE_ENTITY.register((player, level, hand, entity, hit) -> {
 			if (!(player instanceof ServerPlayer absorber) || hand != InteractionHand.MAIN_HAND
 					|| !player.getMainHandItem().isEmpty() || souls(absorber) <= 0 || !player.isShiftKeyDown()
-					|| !(entity instanceof LivingEntity target) || entity instanceof TruthEntity) {
+					|| !(entity instanceof LivingEntity target) || !hasSoul(target)) {
 				return InteractionResult.PASS;
 			}
 			absorb(absorber, target);
@@ -229,6 +235,14 @@ public final class LivingStone {
 				}
 			}
 		});
+	}
+
+	/**
+	 * A-t-il une âme à prendre ? Pas la Vérité, ni ce qui n'est qu'un objet : un fauteuil roulant (que
+	 * le même geste replie), un porte-armure.
+	 */
+	public static boolean hasSoul(LivingEntity entity) {
+		return !(entity instanceof TruthEntity || entity instanceof WheelchairEntity || entity instanceof ArmorStand);
 	}
 
 	/**

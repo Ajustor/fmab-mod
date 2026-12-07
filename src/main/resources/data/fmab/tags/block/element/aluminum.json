@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "#c:storage_blocks/aluminum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_aluminum",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/aluminium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_aluminium",
+      "required": false
+    }
+  ]
+}

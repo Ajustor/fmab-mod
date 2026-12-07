@@ -49,6 +49,32 @@ class ToolCirclesTest {
 		assertTrue(a.effects().getFirst().hasDirection(), "la flèche fait du puits un tunnel");
 	}
 
+	/**
+	 * Un satellite Fer (le glyphe seul) sur un sommet : le tunnel prendra aussi le minerai de fer. Le
+	 * carré est déjà plein (Terre, Décomposer, flèche) : le tunnel passe dans un hexagone.
+	 */
+	@Test
+	void anIronSatelliteLetsTheTunnelTakeIronOre() {
+		List<Primitive> out = new ArrayList<>(example("treatise.fmab.everyday.tunnel").drawing().primitives());
+		// Seul le carré part : le triangle du glyphe Terre est aussi un polygone.
+		out.removeIf(p -> p instanceof Primitive.Polygon poly
+				&& poly.points().stream().anyMatch(v -> v.distance(new Vec2(16, 16)) > 10));
+		List<Vec2> hexagon = new ArrayList<>();
+		for (int i = 0; i < 6; i++) {
+			double a = Math.toRadians(180 + 60 * i);
+			hexagon.add(new Vec2(16 + 14 * Math.cos(a), 16 + 14 * Math.sin(a)));
+		}
+		out.add(new Primitive.Polygon(hexagon));
+		out.add(new Primitive.Circle(new Vec2(2, 16), 3));
+		out.addAll(TestGlyphs.drawn("fer", new Vec2(2, 16), 2, 0));
+		Analysis a = analyzer.analyze(parser.parse(new Drawing(out)), Rank.GATE, null);
+		assertEquals(Analysis.Outcome.WORKS, a.outcome(), () -> a.issues().toString());
+		Analysis.StageEffect tunnel = a.effects().getFirst();
+		assertEquals("fmab:decompose", tunnel.combination().effect());
+		assertTrue(tunnel.hasDirection(), "toujours un tunnel");
+		assertEquals(java.util.Set.of("iron"), tunnel.infusions(), "le satellite infuse le Fer dans l'étage");
+	}
+
 	@Test
 	void bridgesAndEarthworksAreAnAlchemistsWork() {
 		for (String page : new String[]{"treatise.fmab.everyday.bridge", "treatise.fmab.everyday.leveling"}) {

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:netherite_block",
+    {
+      "id": "#c:storage_blocks/netherite",
+      "required": false
+    }
+  ]
+}

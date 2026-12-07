@@ -216,24 +216,33 @@ public class ToolScenes implements FabricClientGameTest {
 		context.takeScreenshot("tools_growth");
 	}
 
-	/** Un cercle sur une paroi de pierre la traverse d'un tunnel de trois sur trois. */
+	/**
+	 * Un cercle sur une paroi de pierre et de netherrack la traverse d'un tunnel de trois sur trois. Le
+	 * minerai de fer pris dans la paroi reste en place : le cercle ne porte pas le symbole du Fer.
+	 */
 	private static void tunnel(ClientGameTestContext context, TestSingleplayerContext sp) {
 		clear(context, sp);
 		sp.getServer().runCommand("fill -3 -60 -2 3 -55 2 stone");
+		// La moitié de la paroi en netherrack : c'est de la Terre aussi.
+		sp.getServer().runCommand("fill -3 -60 1 3 -55 2 netherrack");
 		sp.getServer().runCommand("fill -1 -59 -1 -1 -59 -1 iron_ore");
 		BlockPos circle = new BlockPos(0, -59, 3);
 		check(cast(context, sp, Direction.SOUTH, circle, "treatise.fmab.everyday.tunnel"), "le tunnel devrait partir");
 		boolean bored = sp.getServer().computeOnServer(server -> {
 			ServerLevel level = server.overworld();
+			BlockPos ore = new BlockPos(-1, -59, -1);
 			for (BlockPos p : BlockPos.betweenClosed(new BlockPos(-1, -60, -2), new BlockPos(1, -58, 2))) {
-				if (!level.getBlockState(p).isAir()) {
+				if (!p.equals(ore) && !level.getBlockState(p).isAir()) {
 					return false;
 				}
 			}
 			return level.getBlockState(new BlockPos(2, -59, 0)).is(Blocks.STONE);
 		});
 		check(bored, "la paroi devrait être percée de part en part, sur trois de large seulement");
-		check(count(sp, Items.RAW_IRON) >= 1, "le minerai pris dans la paroi devrait tomber sur le cercle");
+		boolean oreKept = sp.getServer().computeOnServer(server -> server.overworld()
+				.getBlockState(new BlockPos(-1, -59, -1)).is(Blocks.IRON_ORE));
+		check(oreKept && count(sp, Items.RAW_IRON) == 0,
+				"sans le symbole du Fer, le minerai de fer devrait rester dans la paroi");
 		context.takeScreenshot("tools_tunnel");
 	}
 

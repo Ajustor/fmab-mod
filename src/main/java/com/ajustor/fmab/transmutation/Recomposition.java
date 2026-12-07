@@ -228,8 +228,9 @@ public final class Recomposition {
 					shown.getHoverName(), element(principal)));
 			return Optional.of(Effects.Result.NO_TARGET);
 		}
-		if (fromNothing(caster)) {
-			// La Pierre ignore l'échange équivalent : rien n'est pris, l'objet sort tel quel.
+		if (PhilosopherStones.held(caster).isPresent()) {
+			// La Pierre en main ignore l'échange équivalent : rien n'est pris, l'objet sort tel quel. Une
+			// Pierre vivante, elle, paie la matière, et ses âmes ce qui manque (voir MaterialPool).
 			Effects.drop(ctx, shown);
 			return Optional.of(Effects.Result.DONE);
 		}

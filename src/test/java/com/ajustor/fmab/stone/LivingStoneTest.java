@@ -5,6 +5,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Une Pierre vivante se nourrit de ses âmes : sa barre de faim reste pleine, celle des autres ne bouge pas,
@@ -33,5 +35,12 @@ class LivingStoneTest {
 	void othersKeepTheirHunger() {
 		assertEquals(2, LivingStone.fed(0, 2));
 		assertEquals(17, LivingStone.fed(0, 17));
+	}
+
+	@Test
+	void aLivingStoneDoesNotLureMonstersWithTheStonesItCarries() {
+		assertTrue(PhilosopherStones.lures(true, 0), "une Pierre portée attire les monstres");
+		assertFalse(PhilosopherStones.lures(true, 120), "pas sur une Pierre vivante");
+		assertFalse(PhilosopherStones.lures(false, 0));
 	}
 }

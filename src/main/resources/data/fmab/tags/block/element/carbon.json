@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:coal_block",
+    "minecraft:diamond_block",
+    {
+      "id": "#c:storage_blocks/coal",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/diamond",
+      "required": false
+    }
+  ]
+}
