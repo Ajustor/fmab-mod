@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.35.0 — 2026-12-07
+
+### New features
+
+- The server logs transmutations that slow it down, to track down the cause of a freeze.
+- As a Living Stone, the Philosopher's Stones you carry no longer lure monsters.
+- A Philosopher's Stone's souls (held or Living Stone) now only pay for missing matter, to the closest measure: a Living Stone can smelt without coal, and its circles no longer cost it souls.
+- The tunnel now leaves ores in place unless the circle bears their symbol; add a satellite of their element (Iron for iron) to take them.
+- A Living Stone can fold a wheelchair again (sneaking, bare-handed) instead of trying to absorb its soul.
+- Alchemy now recognizes many more blocks: netherrack, basalt, blackstone, end stone, terracotta, cut sandstones and stones for Earth, and blocks for every matter (glass and quartz, oxidized copper, metal blocks, wool, coral, hay, slime…).
+- Becoming a Living Stone now properly gives your limbs back: their automails go back to your bag instead of staying in place.
+- The Treatise explains that a tunnel taking iron ore must be drawn in a hexagon, the square being already full.
 ## 1.34.0 — 2026-12-05
 
 ### New features

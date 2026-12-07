@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.35.0 — 2026-12-07
+
+### Nouveautés
+
+- Le serveur note dans ses logs les transmutations qui le ralentissent, pour retrouver la cause d'un gel.
+- Devenu Pierre vivante, les Pierres philosophales que vous portez n'attirent plus les monstres.
+- Les âmes d'une Pierre philosophale (en main ou Pierre vivante) ne paient plus que la matière qui manque, au plus juste : une Pierre vivante peut cuire sans charbon, et ses cercles ne lui coûtent plus d'âme.
+- Le tunnel laisse en place les minerais dont le cercle ne porte pas le symbole ; ajoutez un satellite de leur élément (Fer pour le fer) pour les prendre.
+- Une Pierre vivante peut de nouveau replier un fauteuil roulant (accroupi, main vide) au lieu d'essayer d'absorber son âme.
+- L'alchimie reconnaît bien plus de blocs : netherrack, basalte, blackstone, end stone, terracotta, grès et pierres taillées pour la Terre, et des blocs pour chaque matière (verre et quartz, cuivre oxydé, blocs de métaux, laine, corail, foin, slime…).
+- Devenir une Pierre vivante rend bien vos membres : leurs automails retournent dans votre sac au lieu de rester en place.
+- Le Traité précise qu'un tunnel qui prend le minerai de fer se trace dans un hexagone, le carré étant déjà plein.
 ## 1.34.0 — 2026-12-05
 
 ### Nouveautés
