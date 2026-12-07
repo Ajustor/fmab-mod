@@ -47,6 +47,10 @@ public class PhilosopherStoneItem extends Item {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		if (player instanceof ServerPlayer server && com.ajustor.fmab.stone.LivingStone.absorbStone(server,
+				player.getItemInHand(hand))) {
+			return InteractionResult.SUCCESS;
+		}
 		if (player instanceof ServerPlayer server) {
 			// Seule la Vérité rend ce qu'elle a pris : on le lui rachète devant sa Porte (voir StoneBargain).
 			GateState gate = FmabAttachments.GATE.getOrCreate(server);

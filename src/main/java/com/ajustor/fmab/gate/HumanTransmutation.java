@@ -7,6 +7,7 @@ import com.ajustor.fmab.entity.FailedTransmutationEntity;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabEntities;
 import com.ajustor.fmab.registry.FmabItems;
+import com.ajustor.fmab.item.PhilosopherStoneItem;
 import com.ajustor.fmab.stone.Karma;
 import com.ajustor.fmab.stone.LivingStone;
 import com.ajustor.fmab.stone.PhilosopherStones;
@@ -104,6 +105,8 @@ public final class HumanTransmutation {
 	private static final double REACH = 2.5;
 	/** L'âme que la Pierre donne à l'être créé. */
 	private static final int BEING_SOUL = 1;
+	/** Ce que coûte à la Pierre un corps qu'on ne lui fournit pas : moins qu'un humain, qui en vaut douze. */
+	static final int BODY_SOULS = 10;
 	/** Donner à un corps l'âme d'un autre : un tabou de plus. */
 	private static final int BEING_KARMA = -10;
 	private static final DustParticleOptions STONE_RED = new DustParticleOptions(0xD01020, 1.2f);
@@ -140,8 +143,8 @@ public final class HumanTransmutation {
 			caster.sendSystemMessage(Component.translatable("stone.fmab.wrong_circle"));
 			return Effects.Result.NO_TARGET;
 		}
-		if (PhilosopherStones.held(caster).isPresent()) {
-			// La Pierre en main : l'alchimiste choisit d'ouvrir sa Porte ou de donner une âme à un être.
+		if (PhilosopherStones.held(caster).isPresent() || LivingStone.is(caster)) {
+			// La Pierre en main, ou dans le corps : l'alchimiste choisit d'ouvrir sa Porte ou de donner une âme à un être.
 			StoneChoice.ask(caster, circle);
 			return Effects.Result.DONE;
 		}
@@ -206,19 +209,22 @@ public final class HumanTransmutation {
 	 * âme de la Pierre, et il vit, sous la forme que l'alchimiste a choisie. Une bête s'attache à
 	 * lui. La Porte ne s'ouvre pas ; mais cette âme était celle de quelqu'un.
 	 */
-	static void createBeing(ServerPlayer caster, ServerLevel level, BlockPos circle, BeingKind kind) {
+	public static void createBeing(ServerPlayer caster, ServerLevel level, BlockPos circle, BeingKind kind) {
 		AABB area = new AABB(circle).inflate(REACH, 1, REACH);
 		List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, area, ItemEntity::isAlive);
 		List<BasinBlockEntity> basins = basins(level, circle);
 		List<ItemStack> held = ingredients(items, basins, caster);
 		boolean beast = setsOf(held) == 0 && beasts(level, area).findAny().isPresent();
-		if (setsOf(held) == 0 && !beast) {
-			caster.sendSystemMessage(Component.translatable("gate.fmab.being.no_body"));
+		// Sans corps ni bête, la Pierre en paie un de ses âmes.
+		boolean fromSouls = setsOf(held) == 0 && !beast;
+		int cost = BEING_SOUL + (fromSouls ? BODY_SOULS : 0);
+		if (!PhilosopherStones.held(caster).isPresent() && !LivingStone.is(caster)) {
+			caster.sendSystemMessage(Component.translatable("gate.fmab.being.no_stone"));
 			return;
 		}
-		Optional<ItemStack> stone = PhilosopherStones.held(caster);
-		if (stone.isEmpty()) {
-			caster.sendSystemMessage(Component.translatable("gate.fmab.being.no_stone"));
+		if (stoneSouls(caster) < cost) {
+			caster.sendSystemMessage(Component.translatable(fromSouls ? "gate.fmab.being.no_body" : "gate.fmab.being.too_few_souls",
+					cost, stoneSouls(caster)));
 			return;
 		}
 		Mob being = kind.type().create(level, EntitySpawnReason.MOB_SUMMONED);
@@ -227,11 +233,13 @@ public final class HumanTransmutation {
 		}
 		if (beast) {
 			sacrificeBeast(caster, level, area);
-		} else {
+		} else if (!fromSouls) {
 			consume(level, held, 1, caster, Vec3.atCenterOf(circle));
+		} else {
+			caster.sendSystemMessage(Component.translatable("gate.fmab.being.body_from_souls", BODY_SOULS));
 		}
 		settle(items, basins);
-		PhilosopherStones.drain(caster, stone.get(), BEING_SOUL);
+		spendStone(caster, cost);
 		bleed(caster, level);
 		being.setPos(Vec3.atBottomCenterOf(circle));
 		being.setCustomName(Component.translatable("entity.fmab.transmuted_being"));
@@ -247,6 +255,25 @@ public final class HumanTransmutation {
 		level.playSound(null, circle, SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1.2f, 0.8f);
 		Karma.add(caster, BEING_KARMA);
 		caster.sendSystemMessage(Component.translatable("gate.fmab.being.created"));
+	}
+
+	/**
+	 * Les âmes que la Pierre peut donner : celle qu'on tient, sinon le corps d'une Pierre vivante, qui
+	 * garde la dernière (la sienne).
+	 */
+	public static int stoneSouls(ServerPlayer caster) {
+		return PhilosopherStones.held(caster).map(PhilosopherStoneItem::souls)
+				.orElseGet(() -> Math.max(0, LivingStone.souls(caster) - 1));
+	}
+
+	/** Puise ces âmes dans la Pierre tenue, sinon dans le corps de la Pierre vivante. */
+	private static void spendStone(ServerPlayer caster, int souls) {
+		Optional<ItemStack> stone = PhilosopherStones.held(caster);
+		if (stone.isPresent()) {
+			PhilosopherStones.drain(caster, stone.get(), souls);
+		} else {
+			LivingStone.spend(caster, souls);
+		}
 	}
 
 	/** Le sang qu'on donne : jamais jusqu'à la mort, la Porte veut son dû vivant. */

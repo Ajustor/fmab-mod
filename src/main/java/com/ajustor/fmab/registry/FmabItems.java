@@ -147,7 +147,8 @@ public final class FmabItems {
 	public static final Item PHILOSOPHER_STONE = register("philosopher_stone", PhilosopherStoneItem::new,
 			new Item.Properties().durability(Restoration.STONE_SOULS).rarity(Rarity.EPIC));
 	public static final Item CRYSTALLIZED_BLOOD = register("crystallized_blood",
-			p -> new BlockItem(FmabBlocks.CRYSTALLIZED_BLOOD, p), new Item.Properties().useBlockDescriptionPrefix());
+			p -> new com.ajustor.fmab.item.CrystallizedBloodItem(FmabBlocks.CRYSTALLIZED_BLOOD, p),
+			new Item.Properties().useBlockDescriptionPrefix());
 	public static final Item LUST_SPAWN_EGG = register("lust_spawn_egg", SpawnEggItem::new,
 			new Item.Properties().spawnEgg(FmabEntities.LUST));
 	public static final Item GLUTTONY_SPAWN_EGG = register("gluttony_spawn_egg", SpawnEggItem::new,

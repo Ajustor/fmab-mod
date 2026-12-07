@@ -56,9 +56,6 @@ import com.ajustor.fmab.compat.EntityCompat;
  * tout autre être se vide, et sa mort lui rapporte ses âmes.
  */
 public final class LivingStone {
-	/** Ce que vaut la mort d'un être absorbé : un humain, une bête. */
-	private static final int HUMAN_SOULS = 12;
-	private static final int BEAST_SOULS = 3;
 	/** Le jeu répète le geste toutes les quatre ticks tant qu'on maintient le clic. */
 	private static final int ABSORB_GAP = 8;
 	/** Une absorption soutenue s'accélère jusqu'à ce rythme, en âmes par pulsation. */
@@ -157,6 +154,66 @@ public final class LivingStone {
 		level.playSound(null, circle, SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 1.5f, 0.6f);
 		player.sendSystemMessage(Component.translatable(already ? "stone.fmab.living_stone_grew" : "stone.fmab.became_living_stone",
 				souls(player)));
+	}
+
+	/**
+	 * Une Pierre vivante absorbe la Pierre qu'elle tient (accroupie, clic droit) : ses âmes se fondent
+	 * dans son corps, sans limite.
+	 *
+	 * @return vrai si la Pierre a été absorbée
+	 */
+	public static boolean absorbStone(ServerPlayer player, ItemStack stone) {
+		if (!is(player) || !stone.is(FmabItems.PHILOSOPHER_STONE) || !player.isShiftKeyDown()) {
+			return false;
+		}
+		int souls = PhilosopherStoneItem.souls(stone);
+		FmabAttachments.LIVING_STONE.set(player, souls(player) + souls);
+		if (!player.isCreative()) {
+			stone.shrink(1);
+		}
+		ServerLevel level = player.level();
+		level.sendParticles(RED, player.getX(), player.getY(0.5), player.getZ(), 80, 0.4, 0.8, 0.4, 0);
+		level.playSound(null, player.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 0.8f, 1.4f);
+		player.sendSystemMessage(Component.translatable("stone.fmab.absorbed_stone", souls, souls(player)));
+		return true;
+	}
+
+	/**
+	 * Une Pierre vivante condense ses âmes dans du sang cristallisé (accroupie, clic droit dans le
+	 * vide) : une Pierre philosophale qu'elle
+	 * peut donner, pleine au plus ({@link Restoration#STONE_SOULS} âmes). Elle garde toujours la
+	 * dernière, la sienne.
+	 *
+	 * @return vrai si le geste était celui d'une Pierre vivante (réussi ou non)
+	 */
+	public static boolean condense(ServerPlayer player, ItemStack blood) {
+		if (!is(player) || !blood.is(FmabItems.CRYSTALLIZED_BLOOD) || !player.isShiftKeyDown()) {
+			return false;
+		}
+		int given = condensed(souls(player));
+		if (given <= 0) {
+			player.sendOverlayMessage(Component.translatable("stone.fmab.condense_too_few"));
+			return true;
+		}
+		FmabAttachments.LIVING_STONE.set(player, souls(player) - given);
+		if (!player.isCreative()) {
+			blood.shrink(1);
+		}
+		ItemStack stone = new ItemStack(FmabItems.PHILOSOPHER_STONE);
+		stone.setDamageValue(stone.getMaxDamage() - given);
+		if (!player.getInventory().add(stone)) {
+			player.drop(stone, false);
+		}
+		ServerLevel level = player.level();
+		level.sendParticles(RED, player.getX(), player.getY(0.6), player.getZ(), 60, 0.3, 0.3, 0.3, 0);
+		level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, 0.6f);
+		player.sendSystemMessage(Component.translatable("stone.fmab.condensed", given, souls(player)));
+		return true;
+	}
+
+	/** Les âmes qu'une Pierre vivante qui en a tant met dans une Pierre : cent au plus, sauf la sienne. */
+	public static int condensed(int souls) {
+		return Math.max(0, Math.min(Restoration.STONE_SOULS, souls - 1));
 	}
 
 	private static boolean full(ItemStack stack) {
@@ -283,8 +340,7 @@ public final class LivingStone {
 		} else {
 			// Tout autre être se vide de sa vie ; à sa mort, ses âmes passent dans la Pierre.
 			target.hurtServer(level, level.damageSources().magic(), 2 * rate);
-			gained = target.isAlive() ? 0
-					: target instanceof Player || target instanceof AbstractVillager ? HUMAN_SOULS : BEAST_SOULS;
+			gained = target.isAlive() ? 0 : Souls.of(target);
 		}
 		if (gained > 0) {
 			FmabAttachments.LIVING_STONE.set(absorber, souls(absorber) + gained);
