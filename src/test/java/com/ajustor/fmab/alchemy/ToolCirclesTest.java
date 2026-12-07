@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -116,6 +117,28 @@ class ToolCirclesTest {
 		Analysis plain = analyzer.analyze(parser.parse(example("treatise.fmab.everyday.recycling").drawing()), Rank.APPRENTICE, null);
 		assertTrue(plain.effects().getFirst().aimsItems() && plain.effects().getFirst().aimsBlocks(),
 				"sans glyphe de cible, rien ne change : les deux");
+	}
+
+	/**
+	 * Avec Create : la lance de pierre (Terre et Recomposer), le glyphe Schéma sur l'anneau. Il pèse
+	 * comme l'Objet : un pentagone. Le cercle bâtit alors le schéma au lieu de recomposer.
+	 */
+	@Test
+	void theSchematicGlyphTurnsARecompositionIntoAConstruction() {
+		List<Primitive> out = new ArrayList<>(example("treatise.fmab.ch5.stone_lance").drawing().primitives());
+		out.set(1, new Primitive.Polygon(List.of(new Vec2(16, 2), new Vec2(29, 12), new Vec2(24, 27), new Vec2(8, 27),
+				new Vec2(3, 12))));
+		out.addAll(TestGlyphs.drawn("schema", new Vec2(30, 16), 2, 90));
+		Analysis a = analyzer.analyze(parser.parse(new Drawing(out)), Rank.ALCHEMIST, null);
+		assertEquals(Analysis.Outcome.WORKS, a.outcome(), () -> a.issues().toString());
+		Analysis.StageEffect stage = a.effects().getFirst();
+		assertEquals(java.util.Set.of("schema"), stage.aims());
+		assertTrue(com.ajustor.fmab.transmutation.Schematics.aimed(stage.combination(), stage.aims()),
+				"Recomposer et le Schéma : le cercle bâtit");
+		Analysis lance = analyzer.analyze(parser.parse(example("treatise.fmab.ch5.stone_lance").drawing()), Rank.ALCHEMIST, null);
+		Analysis.StageEffect plain = lance.effects().getFirst();
+		assertFalse(com.ajustor.fmab.transmutation.Schematics.aimed(plain.combination(), plain.aims()),
+				"sans le Schéma, la lance reste une lance");
 	}
 
 	private static Treatise.ExamplePage example(String key) {

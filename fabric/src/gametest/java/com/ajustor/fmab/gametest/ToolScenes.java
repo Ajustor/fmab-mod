@@ -18,6 +18,11 @@ import com.ajustor.fmab.registry.FmabItems;
 import com.ajustor.fmab.transmutation.AlchemyRules;
 import com.ajustor.fmab.transmutation.Concentration;
 import com.ajustor.fmab.transmutation.Transmutation;
+import com.ajustor.fmab.transmutation.Schematics;
+import com.ajustor.fmab.transmutation.EffectContext;
+import com.ajustor.fmab.transmutation.CircleFrame;
+import com.ajustor.fmab.alchemy.rules.Analysis;
+import com.ajustor.fmab.alchemy.circle.LinkKind;
 import com.google.gson.JsonParser;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -44,6 +49,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 import static com.ajustor.fmab.gametest.GametestAsserts.check;
 
@@ -90,6 +96,7 @@ public class ToolScenes implements FabricClientGameTest {
 			tunnel(context, sp);
 			bridge(context, sp);
 			leveling(context, sp);
+			schematic(context, sp);
 			context.runOnClient(mc -> RenderShowcase.hideGui(mc, false));
 		}
 	}
@@ -486,6 +493,53 @@ public class ToolScenes implements FabricClientGameTest {
 		sp.getServer().runCommand("kill @e[type=item]");
 		sp.getConnection().waitForClientboundPackets();
 		context.waitTicks(5);
+	}
+
+	/**
+	 * Le chantier d'un schéma (Create absent des tests : on le lance avec ses blocs). Six pavés, deux
+	 * rangs : la terre déjà posée reste, l'eau cède la place ; quatre pavés dans le sac en bâtissent
+	 * quatre, du bas vers le haut, puis le chantier s'arrête faute de terre.
+	 */
+	private static void schematic(ClientGameTestContext context, TestSingleplayerContext sp) {
+		clear(context, sp);
+		List<Schematics.Piece> pieces = new ArrayList<>();
+		for (int y = -59; y >= -60; y--) {
+			for (int x = 2; x <= 4; x++) {
+				pieces.add(new Schematics.Piece(new BlockPos(x, y, 6), Blocks.COBBLESTONE.defaultBlockState()));
+			}
+		}
+		pieces.sort(java.util.Comparator.comparingInt(p -> p.pos().getY()));
+		sp.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+			level.setBlockAndUpdate(new BlockPos(4, -59, 6), Blocks.DIRT.defaultBlockState());
+			level.setBlockAndUpdate(new BlockPos(2, -60, 6), Blocks.WATER.defaultBlockState());
+			p.getInventory().clearContent();
+			p.getInventory().add(new ItemStack(Items.COBBLESTONE, 4));
+			Analysis.StageEffect stage = new Analysis.StageEffect(0, -1, null, 1, 0, Vec2.ZERO, Double.NaN, Set.of(),
+					LinkKind.NONE, "line", 0, 0, Set.of(Schematics.AIM));
+			Schematics.start(new EffectContext(level, CIRCLE, CircleFrame.forFace(Direction.UP, Direction.NORTH), p,
+					stage, new ArrayList<>(), null, 0, 1, 0), pieces);
+		});
+		context.waitTicks(10);
+		String built = sp.getServer().computeOnServer(server -> {
+			ServerLevel level = server.overworld();
+			StringBuilder out = new StringBuilder();
+			for (Schematics.Piece piece : pieces) {
+				BlockState s = level.getBlockState(piece.pos());
+				out.append(s.is(Blocks.COBBLESTONE) ? 'C' : s.is(Blocks.DIRT) ? 'D' : s.isAir() ? '.' : '?');
+			}
+			return out.toString();
+		});
+		// Rang du bas (eau, air, air) puis rang du haut (air, air, terre).
+		check(built.equals("CCCC.D"), "quatre pavés du bas vers le haut, la terre intacte : " + built);
+		int left = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst()
+				.getInventory().countItem(Items.COBBLESTONE));
+		check(left == 0, "les pavés du sac ont payé le chantier : " + left);
+		boolean stopped = sp.getServer().computeOnServer(server ->
+				!Schematics.building(server.getPlayerList().getPlayers().getFirst()));
+		check(stopped, "faute de terre, le chantier s'arrête");
+		context.takeScreenshot("tools_schematic");
 	}
 
 	/** Pose des objets au centre du cercle, immobiles et hors de portée du joueur. */

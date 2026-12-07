@@ -24,6 +24,9 @@ public interface Platform {
 	/** Le dossier des fichiers de configuration. */
 	Path configDir();
 
+	/** Le dossier du jeu (ou du serveur) : celui où d'autres mods rangent leurs fichiers. */
+	Path gameDir();
+
 	boolean isModLoaded(String modId);
 
 	DataSlots dataSlots();

@@ -90,6 +90,7 @@ public final class Fmab {
 		com.ajustor.fmab.stone.StoneRite.register();
 		GoldTransmutation.register();
 		CopperCircuits.register();
+		com.ajustor.fmab.transmutation.Schematics.register();
 		PromisedDay.register();
 		Transmutation.register();
 		ItemCompositions.register();
