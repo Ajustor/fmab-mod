@@ -257,10 +257,6 @@ public final class Schematics {
 				&& !state.is(Blocks.STRUCTURE_BLOCK) && state.getBlock().asItem() != Items.AIR;
 	}
 
-	/** Les blocs qui en comptent plusieurs : chaque bougie, cornichon, pétale ou couche de neige se paie. */
-	private static final List<IntegerProperty> COUNTS = List.of(BlockStateProperties.CANDLES,
-			BlockStateProperties.PICKLES, BlockStateProperties.FLOWER_AMOUNT, BlockStateProperties.LAYERS);
-
 	/**
 	 * Combien d'objets coûte ce bloc. Une moitié seule paie celle qui rend l'objet quand on la casse :
 	 * le bas d'une porte ou d'une plante haute, la tête d'un lit ; l'autre est gratuite (seule, elle
@@ -279,7 +275,10 @@ public final class Schematics {
 				&& state.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.DOUBLE) {
 			return 2;
 		}
-		for (IntegerProperty count : COUNTS) {
+		// Les blocs qui en comptent plusieurs : chaque bougie, cornichon, pétale ou couche de neige se paie.
+		// (Une liste locale : la classe se charge aussi sans Minecraft, dans les tests du cercle.)
+		for (IntegerProperty count : List.of(BlockStateProperties.CANDLES, BlockStateProperties.PICKLES,
+				BlockStateProperties.FLOWER_AMOUNT, BlockStateProperties.LAYERS)) {
 			if (state.hasProperty(count)) {
 				return state.getValue(count);
 			}
