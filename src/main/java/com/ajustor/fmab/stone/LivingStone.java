@@ -202,7 +202,7 @@ public final class LivingStone {
 		ItemStack stone = new ItemStack(FmabItems.PHILOSOPHER_STONE);
 		stone.setDamageValue(stone.getMaxDamage() - given);
 		if (!player.getInventory().add(stone)) {
-			player.drop(stone, false);
+			EntityCompat.drop(player, stone);
 		}
 		ServerLevel level = player.level();
 		level.sendParticles(RED, player.getX(), player.getY(0.6), player.getZ(), 60, 0.3, 0.3, 0.3, 0);
