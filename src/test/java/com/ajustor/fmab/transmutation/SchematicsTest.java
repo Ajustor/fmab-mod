@@ -95,9 +95,9 @@ class SchematicsTest {
 		assertEquals(1, Schematics.units(Blocks.STONE.defaultBlockState()));
 		assertEquals(3, Schematics.units(Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3)),
 				"trois bougies, trois objets");
-		assertEquals(1, Schematics.units(Blocks.RED_BED.defaultBlockState().setValue(BedBlock.PART, BedPart.HEAD)),
+		assertEquals(1, Schematics.units(Blocks.BED.asList().getFirst().defaultBlockState().setValue(BedBlock.PART, BedPart.HEAD)),
 				"la tête du lit, celle qui rend le lit, paie");
-		assertEquals(0, Schematics.units(Blocks.RED_BED.defaultBlockState().setValue(BedBlock.PART, BedPart.FOOT)));
+		assertEquals(0, Schematics.units(Blocks.BED.asList().getFirst().defaultBlockState().setValue(BedBlock.PART, BedPart.FOOT)));
 	}
 
 	@Test

@@ -4,7 +4,6 @@ import com.ajustor.fmab.alchemy.exchange.Composition;
 import com.ajustor.fmab.alchemy.rules.Combination;
 import com.ajustor.fmab.platform.Platform;
 import com.ajustor.fmab.platform.event.ServerEvents;
-import com.ajustor.fmab.stone.PhilosopherStones;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -64,7 +63,7 @@ import java.util.Set;
  * <p>Le chantier avance couche par couche, du bas vers le haut, {@link #PER_TICK} blocs par tick. Il
  * ne remplit que l'air et les liquides : ce qui est déjà bâti reste. Chaque bloc se paie comme une
  * Recomposition, par la matière de ses éléments : celle de l'étage précédent, du cercle, du sac,
- * puis les âmes d'une Pierre vivante. Une Pierre philosophale en main bâtit de rien. Un bloc sans
+ * puis les âmes de la Pierre qu'on tient ou qu'on est, pour ce qui manque. Un bloc sans
  * matière connue, ou d'or (la loi l'interdit), n'est pas bâti ; le chantier s'arrête quand une
  * matière manque.
  *
@@ -320,7 +319,6 @@ public final class Schematics {
 				stop(Component.translatable("transmutation.fmab.schematic.left", built, pieces.size()));
 				return true;
 			}
-			boolean stone = PhilosopherStones.held(caster).isPresent();
 			Map<String, MaterialPool> pools = new HashMap<>();
 			int budget = PER_TICK;
 			while (budget > 0 && next < pieces.size()) {
@@ -341,7 +339,7 @@ public final class Schematics {
 					next++;
 					continue;
 				}
-				String verdict = pay(piece.state(), pools, stone);
+				String verdict = pay(piece.state(), pools);
 				if (verdict.equals(SKIP)) {
 					next++;
 					continue;
@@ -369,12 +367,13 @@ public final class Schematics {
 		private static final String SKIP = "-";
 
 		/**
-		 * Paie un bloc, élément par élément, tout ou rien. Une Pierre philosophale en main paie tout.
+		 * Paie un bloc, élément par élément, tout ou rien : la matière d'abord, puis les âmes de la
+		 * Pierre tenue ou du corps d'une Pierre vivante, pour ce qui manque.
 		 *
 		 * @return {@link #PAID} ; {@link #SKIP} si ce bloc ne se recompose pas (sans matière connue, ou
 		 *         d'or) ; sinon l'élément qui manque
 		 */
-		private String pay(BlockState state, Map<String, MaterialPool> pools, boolean stone) {
+		private String pay(BlockState state, Map<String, MaterialPool> pools) {
 			Item item = state.getBlock().asItem();
 			Optional<Composition> composition = compositions.computeIfAbsent(item,
 					i -> Recomposition.composition(ctx.level(), i));
@@ -382,7 +381,7 @@ public final class Schematics {
 				return SKIP;
 			}
 			int units = units(state);
-			if (units == 0 || stone) {
+			if (units == 0) {
 				return PAID;
 			}
 			Map<String, Integer> need = new LinkedHashMap<>();
