@@ -56,7 +56,9 @@ class ToolCirclesTest {
 	@Test
 	void anIronSatelliteLetsTheTunnelTakeIronOre() {
 		List<Primitive> out = new ArrayList<>(example("treatise.fmab.everyday.tunnel").drawing().primitives());
-		out.removeIf(p -> p instanceof Primitive.Polygon);
+		// Seul le carré part : le triangle du glyphe Terre est aussi un polygone.
+		out.removeIf(p -> p instanceof Primitive.Polygon poly
+				&& poly.points().stream().anyMatch(v -> v.distance(new Vec2(16, 16)) > 10));
 		List<Vec2> hexagon = new ArrayList<>();
 		for (int i = 0; i < 6; i++) {
 			double a = Math.toRadians(180 + 60 * i);
