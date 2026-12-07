@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.36.0 — 2026-12-07
+
+### New features
+
+- With the Create mod, the Schematic glyph on the ring of a Recomposition builds the schematic placed in the world, layer by layer, paying each block with its matter.
+- A schematic construction is paid with matter first; a held Philosopher's Stone only pays the shortfall in souls.
+- The souls of an absorbed or sacrificed creature depend on its health: the Warden gives seventy-five, a cow two, a human still twelve.
+- A Living Stone absorbs the Philosopher's Stone it holds with a sneaking right click.
+- A Living Stone condenses its souls into crystallized blood (sneaking, right click into the air) as a Stone it can give away.
+- A Living Stone performing a human transmutation chooses, like one holding a Stone, between opening its Gate and creating a being.
+- With no body on the circle, the Stone pays ten souls for the body of the being it creates.
+- A condensed Stone with no room in the bag drops at the Living Stone's feet.
 ## 1.35.0 — 2026-12-07
 
 ### New features

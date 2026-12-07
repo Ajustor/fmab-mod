@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.36.0 — 2026-12-07
+
+### Nouveautés
+
+- Avec le mod Create, le glyphe Schéma sur l'anneau d'une Recomposition bâtit le schéma placé dans le monde, couche par couche, en payant chaque bloc de sa matière.
+- Le chantier d'un schéma se paie d'abord en matière ; la Pierre philosophale tenue ne paie en âmes que ce qui manque.
+- Les âmes d'une créature absorbée ou sacrifiée dépendent de sa vie : le Warden en donne soixante-quinze, une vache deux, un humain toujours douze.
+- Une Pierre vivante absorbe d'un clic droit accroupi la Pierre philosophale qu'elle tient.
+- Une Pierre vivante condense ses âmes dans du sang cristallisé (accroupie, clic droit dans le vide) en une Pierre qu'elle peut donner.
+- Une Pierre vivante qui fait une transmutation humaine choisit, comme qui tient une Pierre, d'ouvrir sa Porte ou de créer un être.
+- Sans corps sur le cercle, la Pierre paie de dix âmes le corps de l'être qu'elle crée.
+- Une Pierre condensée sans place dans le sac tombe aux pieds de la Pierre vivante.
 ## 1.35.0 — 2026-12-07
 
 ### Nouveautés
