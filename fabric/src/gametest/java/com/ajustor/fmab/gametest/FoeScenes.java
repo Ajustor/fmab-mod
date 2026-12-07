@@ -21,6 +21,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Husk;
@@ -61,6 +62,8 @@ public class FoeScenes implements FabricClientGameTest {
 			offerRefused(context, sp);
 			barry(context, sp);
 			absorbed(context, sp);
+			wardenSouls(context, sp);
+			stoneGestures(context, sp);
 			greed(context, sp);
 		}
 	}
@@ -133,6 +136,73 @@ public class FoeScenes implements FabricClientGameTest {
 			husk[0].discard();
 			FmabAttachments.LIVING_STONE.remove(p);
 		});
+	}
+
+	/** Un Warden absorbé vaut selon sa vie : soixante-quinze âmes, pas trois comme une bête. */
+	private static void wardenSouls(ClientGameTestContext context, TestSingleplayerContext sp) {
+		int[] gained = new int[1];
+		onPlayer(context, sp, p -> {
+			FmabAttachments.LIVING_STONE.set(p, 50);
+			var warden = EntityTypes.WARDEN.create(p.level(), EntitySpawnReason.COMMAND);
+			warden.snapTo(p.getX() + 3, p.getY(), p.getZ() + 3, 0, 0);
+			p.level().addFreshEntity(warden);
+			warden.setHealth(1);
+			LivingStone.absorb(p, warden);
+			gained[0] = LivingStone.souls(p) - 50;
+			warden.discard();
+			FmabAttachments.LIVING_STONE.remove(p);
+		});
+		check(gained[0] == com.ajustor.fmab.stone.Souls.forHealth(500) && gained[0] == 75,
+				"le Warden devrait rendre soixante-quinze âmes, il en a rendu " + gained[0]);
+	}
+
+	/**
+	 * Une Pierre vivante absorbe la Pierre qu'elle tient, puis condense ses âmes dans du sang
+	 * cristallisé : une Pierre à donner, et elle garde la sienne.
+	 */
+	private static void stoneGestures(ClientGameTestContext context, TestSingleplayerContext sp) {
+		String[] result = new String[1];
+		onPlayer(context, sp, p -> {
+			p.getInventory().clearContent();
+			FmabAttachments.LIVING_STONE.set(p, 50);
+			ItemStack stone = new ItemStack(com.ajustor.fmab.registry.FmabItems.PHILOSOPHER_STONE);
+			stone.setDamageValue(stone.getMaxDamage() - 30);
+			p.setShiftKeyDown(true);
+			boolean absorbed = LivingStone.absorbStone(p, stone);
+			p.setShiftKeyDown(false);
+			int afterAbsorb = LivingStone.souls(p);
+			ItemStack blood = new ItemStack(com.ajustor.fmab.registry.FmabItems.CRYSTALLIZED_BLOOD, 2);
+			p.setShiftKeyDown(true);
+			LivingStone.condense(p, blood);
+			p.setShiftKeyDown(false);
+			int made = 0;
+			for (ItemStack s : p.getInventory()) {
+				if (s.is(com.ajustor.fmab.registry.FmabItems.PHILOSOPHER_STONE)) {
+					made += com.ajustor.fmab.item.PhilosopherStoneItem.souls(s);
+				}
+			}
+			result[0] = absorbed + " " + stone.isEmpty() + " " + afterAbsorb + " " + made + " " + LivingStone.souls(p)
+					+ " " + blood.getCount();
+			p.getInventory().clearContent();
+			FmabAttachments.LIVING_STONE.remove(p);
+		});
+		// Absorbée, la Pierre de 30 disparaît (80 âmes) ; la Pierre condensée en prend 79, il en reste 1.
+		check("true true 80 79 1 1".equals(result[0]), "absorber puis condenser une Pierre : " + result[0]);
+
+		// Sans corps sur le cercle, la Pierre vivante en paie un de ses âmes : dix, plus celle de l'être.
+		String being = sp.getServer().computeOnServer(server -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+			FmabAttachments.LIVING_STONE.set(p, 50);
+			net.minecraft.core.BlockPos circle = p.blockPosition().offset(4, 0, 0);
+			com.ajustor.fmab.gate.HumanTransmutation.createBeing(p, p.level(), circle, com.ajustor.fmab.gate.BeingKind.DOG);
+			var wolves = p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.wolf.Wolf.class,
+					new net.minecraft.world.phys.AABB(circle).inflate(2));
+			String out = wolves.size() + " " + LivingStone.souls(p);
+			wolves.forEach(net.minecraft.world.entity.Entity::discard);
+			FmabAttachments.LIVING_STONE.remove(p);
+			return out;
+		});
+		check("1 39".equals(being), "un être né des seules âmes d'une Pierre vivante : " + being);
 	}
 
 	private static void onPlayer(ClientGameTestContext context, TestSingleplayerContext sp, Consumer<ServerPlayer> action) {

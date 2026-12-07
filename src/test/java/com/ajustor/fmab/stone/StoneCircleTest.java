@@ -50,7 +50,14 @@ class StoneCircleTest {
 
 	@Test
 	void livesBecomeSoulsAndSoulsBecomeStones() {
-		assertEquals(10 * 12 + 4 * 3, Sacrifice.souls(10, 4), "douze par villageois, trois par bête");
+		assertEquals(3, Souls.forHealth(20), "une bête de vingt points de vie, un zombie : trois âmes");
+		assertEquals(1, Souls.forHealth(4), "un poulet : une âme au moins");
+		assertEquals(2, Souls.forHealth(10), "une vache");
+		assertEquals(75, Souls.forHealth(500), "le Warden vaut sa vie, pas trois âmes");
+		assertEquals(30, Souls.forHealth(200), "le dragon");
+		assertEquals(0, LivingStone.condensed(1), "une Pierre vivante garde sa propre âme");
+		assertEquals(49, LivingStone.condensed(50));
+		assertEquals(100, LivingStone.condensed(500), "une Pierre pleine au plus");
 		assertEquals(List.of(100, 32), Sacrifice.stones(132), "une Pierre pleine, et le reste");
 		assertEquals(List.of(100, 100, 100), Sacrifice.stones(300));
 	}

@@ -1,10 +1,8 @@
 package com.ajustor.fmab.gate;
 
 import com.ajustor.fmab.block.TransmutationCircleBlockEntity;
-import com.ajustor.fmab.item.PhilosopherStoneItem;
 import com.ajustor.fmab.network.StoneChoicePayload;
 import com.ajustor.fmab.registry.FmabAttachments;
-import com.ajustor.fmab.stone.PhilosopherStones;
 import com.ajustor.fmab.util.PlayerMaps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -48,7 +46,7 @@ public final class StoneChoice {
 		ServerLevel level = caster.level();
 		PENDING.put(caster.getUUID(), new Pending(level.dimension(), circle.immutable(), level.getGameTime(),
 				level.getBlockEntity(circle) instanceof TransmutationCircleBlockEntity));
-		int souls = PhilosopherStones.held(caster).map(PhilosopherStoneItem::souls).orElse(0);
+		int souls = HumanTransmutation.stoneSouls(caster);
 		FmabNetwork.send(caster, new StoneChoicePayload(souls));
 	}
 

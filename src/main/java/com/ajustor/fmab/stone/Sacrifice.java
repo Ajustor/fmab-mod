@@ -23,7 +23,7 @@ import java.util.Optional;
 /**
  * Le prix d'une Pierre philosophale : des vies. Le cercle de la Pierre philosophale, avec du sang
  * cristallisé posé dessus, consume tout ce qui vit dans son aire (le rayon que l'alchimiste a choisi,
- * voir {@link StoneCircle}) et condense leurs âmes. Un villageois vaut douze âmes, une bête trois.
+ * voir {@link StoneCircle}) et condense leurs âmes (voir {@link Souls}).
  *
  * <p>Du sang cristallisé posé sur le cercle : les âmes s'y condensent en Pierres, une par cent âmes,
  * même si quelqu'un se tient au centre. Sans sang, celui qui se tient au centre du cercle devient la
@@ -35,8 +35,6 @@ import java.util.Optional;
  * (voir {@link StoneRite}).
  */
 public final class Sacrifice {
-	private static final int VILLAGER_SOULS = 12;
-	private static final int BEAST_SOULS = 3;
 	/** En dessous, il n'y a pas de quoi condenser une Pierre : les âmes se dispersent. */
 	static final int MIN_SOULS = 10;
 	/** Ce que tient une Pierre ; au-delà, le cercle en condense plusieurs. */
@@ -58,10 +56,6 @@ public final class Sacrifice {
 				p -> p.isAlive() && !p.isSpectator()).stream().findFirst();
 	}
 
-	/** Les âmes de ces vies : douze par villageois, trois par bête. */
-	public static int souls(int villagers, int beasts) {
-		return villagers * VILLAGER_SOULS + beasts * BEAST_SOULS;
-	}
 
 	/** Les Pierres que donnent tant d'âmes : pleines de cent, la dernière du reste. */
 	public static List<Integer> stones(int souls) {
@@ -80,14 +74,15 @@ public final class Sacrifice {
 		List<LivingEntity> victims = victims(level, area);
 		int villagers = 0;
 		int beasts = 0;
+		int souls = 0;
 		for (LivingEntity victim : victims) {
 			if (victim instanceof AbstractVillager) {
 				villagers++;
 			} else {
 				beasts++;
 			}
+			souls += Souls.of(victim);
 		}
-		int souls = souls(villagers, beasts);
 		if (souls < MIN_SOULS) {
 			caster.sendOverlayMessage(Component.translatable("stone.fmab.sacrifice_too_few", MIN_SOULS));
 			return Effects.Result.NO_TARGET;
