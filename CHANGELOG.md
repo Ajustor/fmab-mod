@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.37.2 — 2026-12-08
+
+### Fixes
+
+- Water dismantles and recomposes ice and snow (Water + Decompose, Water + Recompose): nine ice make a packed ice.
 ## 1.37.1 — 2026-12-08
 
 ### Fixes

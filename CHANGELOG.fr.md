@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.37.2 — 2026-12-08
+
+### Corrections
+
+- L'Eau défait et recompose la glace et la neige (Eau + Décomposer, Eau + Recomposer) : neuf glaces font une glace compactée.
 ## 1.37.1 — 2026-12-08
 
 ### Corrections
