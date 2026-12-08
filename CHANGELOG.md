@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.37.0 — 2026-12-08
+
+### New features
+
+- Gate initiates set the scale of their recompositions on the circle wheel (Shift + scroll): up to 8, 16 or 64 copies at once.
 ## 1.36.0 — 2026-12-07
 
 ### New features

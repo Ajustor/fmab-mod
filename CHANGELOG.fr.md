@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.37.0 — 2026-12-08
+
+### Nouveautés
+
+- Qui a vu la Porte règle l'ampleur de ses recompositions sur la roue des cercles (Maj + molette) : jusqu'à 8, 16 ou 64 copies d'un coup.
 ## 1.36.0 — 2026-12-07
 
 ### Nouveautés
