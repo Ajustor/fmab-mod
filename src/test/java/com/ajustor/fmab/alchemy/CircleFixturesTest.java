@@ -128,8 +128,8 @@ class CircleFixturesTest {
 				circle(4, glyph("terre", top), glyph("decomposer", bottom))));
 		s.put("repair", new Scenario("apprentice", "Fer + Réparer",
 				circle(4, glyph("fer", top), glyph("reparer", bottom))));
-		s.put("unknown_combination", new Scenario("apprentice", "Eau + Décomposer : rebond",
-				circle(4, glyph("eau", top), glyph("decomposer", bottom))));
+		s.put("unknown_combination", new Scenario("apprentice", "Eau + Réparer : rebond",
+				circle(4, glyph("eau", top), glyph("reparer", bottom))));
 		s.put("ice_spike", new Scenario("apprentice", "Eau + Projeter : pique de glace",
 				circle(4, glyph("eau", top), glyph("projeter", bottom))));
 		s.put("no_ring", new Scenario("apprentice", "Pas d'anneau", glyph("terre", top)));

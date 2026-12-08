@@ -52,8 +52,6 @@ public final class ItemCompositions {
 	private static final Map<String, List<String>> UNITS = Map.ofEntries(Map.entry("carbon",
 					List.of("minecraft:diamond", "minecraft:coal")),
 			Map.entry("crystal", List.of("minecraft:amethyst_shard")),
-			// La glace compactée, la neige se défont en glace : sans quoi chaque forme serait sa propre pièce.
-			Map.entry("water", List.of("minecraft:ice")),
 			Map.entry("mercury", List.of("minecraft:redstone_block", "minecraft:redstone")),
 			Map.entry("sulfur", List.of("minecraft:gunpowder")),
 			Map.entry("calcium", List.of("minecraft:bone_block", "minecraft:bone_meal")),
