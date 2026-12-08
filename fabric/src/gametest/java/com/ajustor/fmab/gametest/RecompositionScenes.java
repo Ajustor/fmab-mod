@@ -237,6 +237,22 @@ public class RecompositionScenes implements FabricClientGameTest {
 							+ " dalles, " + count(context, sp, Items.OAK_LOG) + " bûches");
 			context.takeScreenshot("recomposition_10c_scale_sixteen");
 			clear(context, sp);
+
+			// 9 quater. Sans matière, une Pierre en main paie toutes les copies en âmes : seize dalles.
+			server(context, sp, (level, p) -> {
+				p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(FmabItems.PHILOSOPHER_STONE));
+				return null;
+			});
+			drop(context, sp, new ItemStack(Items.OAK_SLAB));
+			cast(context, sp, "fmab:bois", "fmab:recomposer");
+			check(count(context, sp, Items.OAK_SLAB) == 1 + 16,
+					"la Pierre devrait payer les seize dalles en âmes : " + count(context, sp, Items.OAK_SLAB) + " dalles");
+			context.takeScreenshot("recomposition_10d_scale_from_the_stone");
+			clear(context, sp);
+			server(context, sp, (level, p) -> {
+				p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+				return null;
+			});
 			server(context, sp, (level, p) -> {
 				FmabAttachments.ALCHEMIST.set(p, FmabAttachments.ALCHEMIST.getOrCreate(p).withRank(Rank.ALCHEMIST));
 				FmabAttachments.SCALE.remove(p);

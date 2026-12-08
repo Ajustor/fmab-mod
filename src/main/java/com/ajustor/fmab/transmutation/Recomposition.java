@@ -263,12 +263,12 @@ public final class Recomposition {
 		cost.forEach((element, mass) -> paid.put(element, pools.get(element).take(mass)));
 		int stack = shown.getMaxStackSize();
 		int first = composition.copies(paid, stack);
-		// L'ampleur : d'autres copies, tant que la matière posée ou portée les paie (pas les âmes).
+		// L'ampleur : d'autres copies, tant que la matière posée ou portée les paie, puis les âmes de la Pierre.
 		boolean tireless = fromNothing(caster);
 		int goal = Math.min(stack, Scale.target(wanted, first, Concentration.of(caster), tireless));
 		int copies = first;
 		while (copies < goal && cost.entrySet().stream()
-				.allMatch(e -> pools.get(e.getKey()).matter() >= e.getValue())) {
+				.allMatch(e -> pools.get(e.getKey()).available() >= e.getValue())) {
 			Map<String, Integer> more = new LinkedHashMap<>();
 			cost.forEach((element, mass) -> more.put(element, pools.get(element).take(mass)));
 			copies += composition.copies(more, goal - copies);

@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
  * L'ampleur d'une transmutation : combien de copies une Recomposition fait d'un coup. Qui a vu la
  * Porte (ou est une Pierre vivante) la règle sur la roue des cercles ; les autres recomposent un
  * objet à la fois. Chaque copie en plus se paie de sa matière, prise sur le cercle ou dans le sac
- * (jamais en âmes : la Pierre ne paie que la première), et d'un peu de concentration.
+ * (puis, pour une Pierre, en âmes, comme la première), et d'un peu de concentration (rien pour une Pierre).
  */
 public final class Scale {
 	/** Les ampleurs qu'on peut choisir, de la plus petite à la plus grande. */
