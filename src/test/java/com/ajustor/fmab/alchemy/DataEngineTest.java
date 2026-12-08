@@ -47,6 +47,20 @@ class DataEngineTest {
 		assertEquals("fmab:repair", table.find(Set.of("tin"), "repair").orElseThrow().effect());
 	}
 
+	/** La glace et la neige sont d'Eau : l'Eau les défait et les recompose, comme chaque matière. */
+	@Test
+	void waterDismantlesAndRecomposesIceAndSnow() {
+		assertEquals("fmab:dismantle", table.find(Set.of("water"), "decompose").orElseThrow().effect());
+		assertEquals("fmab:recompose", table.find(Set.of("water"), "recompose").orElseThrow().effect());
+		Glyph water = TestGlyphs.all().get("fmab:eau");
+		for (String action : new String[]{"decomposer", "recomposer"}) {
+			Glyph glyph = TestGlyphs.all().get("fmab:" + action);
+			Drawing d = SimpleCircles.of(water, glyph, SimpleCircles.sidesFor(water, glyph));
+			Analysis a = analyzer.analyze(parser.parse(d), Rank.GATE, null);
+			assertEquals(Analysis.Outcome.WORKS, a.outcome(), () -> action + " : " + a.issues());
+		}
+	}
+
 	/** Avant les jokers, ces cercles rebondissaient : ils marchent tous, au rang qui tient leurs glyphes. */
 	@TestFactory
 	List<DynamicTest> everyMatterElementCanBeFixedProjectedAndRepaired() {

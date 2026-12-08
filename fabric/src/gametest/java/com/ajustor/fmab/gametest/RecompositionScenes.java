@@ -335,6 +335,18 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.takeScreenshot("recomposition_15_plant_bread");
 			clear(context, sp);
 
+			// 14 bis. Eau : la glace bleue se défait en neuf glaces compactées, et se recompose de neuf glaces compactées.
+			drop(context, sp, new ItemStack(Items.BLUE_ICE));
+			cast(context, sp, "fmab:eau", "fmab:decomposer");
+			check(count(context, sp, Items.BLUE_ICE) == 0 && count(context, sp, Items.PACKED_ICE) == 9,
+					"la glace bleue devrait rendre neuf glaces compactées : " + count(context, sp, Items.PACKED_ICE));
+			drop(context, sp, new ItemStack(Items.BLUE_ICE));
+			cast(context, sp, "fmab:eau", "fmab:recomposer");
+			check(count(context, sp, Items.BLUE_ICE) == 2 && count(context, sp, Items.PACKED_ICE) == 0,
+					"neuf glaces compactées devraient refaire une glace bleue : " + count(context, sp, Items.BLUE_ICE));
+			context.takeScreenshot("recomposition_15b_water_packed_ice");
+			clear(context, sp);
+
 			// 15. Le nouveau cercle de transmutation humaine, vu d'en haut (tracé, pas activé).
 			server(context, sp, (level, p) -> {
 				BlockState state = ((TransmutationCircleBlock) FmabBlocks.TRANSMUTATION_CIRCLE)
