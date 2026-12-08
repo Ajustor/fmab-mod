@@ -190,7 +190,8 @@ public final class Recomposition {
 	 * (un objet ne se coupe pas) donne d'autres copies, jusqu'à une pile ; ce qu'on pose en
 	 * plus de l'élément principal sur le cercle (la moitié de sa masse au plus) rend l'objet plus
 	 * solide. Avec une Pierre philosophale en main ou dans le corps, plus besoin de matière : l'objet
-	 * est créé de toutes pièces.
+	 * est créé de toutes pièces. Qui a vu la Porte en fait plusieurs d'un coup, selon son ampleur
+	 * ({@link Scale}).
 	 *
 	 * @return vide s'il n'y a ni modèle ni conception : l'étage fait alors ce qu'il fait d'ordinaire
 	 */
@@ -228,9 +229,11 @@ public final class Recomposition {
 					shown.getHoverName(), element(principal)));
 			return Optional.of(Effects.Result.NO_TARGET);
 		}
-		if (PhilosopherStones.held(caster).isPresent()) {
+		int wanted = Scale.of(caster);
+		if (PhilosopherStones.held(caster).isPresent() && wanted == 1) {
 			// La Pierre en main ignore l'échange équivalent : rien n'est pris, l'objet sort tel quel. Une
-			// Pierre vivante, elle, paie la matière, et ses âmes ce qui manque (voir MaterialPool).
+			// Pierre vivante, elle, paie la matière, et ses âmes ce qui manque (voir MaterialPool). Pour
+			// plusieurs copies, la Pierre en main fait comme elle : la matière d'abord.
 			Effects.drop(ctx, shown);
 			return Optional.of(Effects.Result.DONE);
 		}
@@ -258,7 +261,22 @@ public final class Recomposition {
 		// La matière prise en trop (une bûche entière pour une dalle) fait d'autres copies.
 		Map<String, Integer> paid = new LinkedHashMap<>();
 		cost.forEach((element, mass) -> paid.put(element, pools.get(element).take(mass)));
-		ItemStack made = shown.copyWithCount(composition.copies(paid, shown.getMaxStackSize()));
+		int stack = shown.getMaxStackSize();
+		int first = composition.copies(paid, stack);
+		// L'ampleur : d'autres copies, tant que la matière posée ou portée les paie (pas les âmes).
+		boolean tireless = fromNothing(caster);
+		int goal = Math.min(stack, Scale.target(wanted, first, Concentration.of(caster), tireless));
+		int copies = first;
+		while (copies < goal && cost.entrySet().stream()
+				.allMatch(e -> pools.get(e.getKey()).matter() >= e.getValue())) {
+			Map<String, Integer> more = new LinkedHashMap<>();
+			cost.forEach((element, mass) -> more.put(element, pools.get(element).take(mass)));
+			copies += composition.copies(more, goal - copies);
+		}
+		if (!tireless && copies > first) {
+			Concentration.set(caster, Concentration.of(caster) - (copies - first) * Scale.CONCENTRATION_PER_COPY);
+		}
+		ItemStack made = shown.copyWithCount(copies);
 		reinforce(ctx, made, principal, cost.get(principal), model.orElse(null));
 		Effects.drop(ctx, made);
 		return Optional.of(Effects.Result.DONE);

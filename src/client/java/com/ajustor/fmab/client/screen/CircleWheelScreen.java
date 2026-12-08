@@ -6,8 +6,10 @@ import com.ajustor.fmab.data.AlchemistData;
 import com.ajustor.fmab.data.NotebookContents;
 import com.ajustor.fmab.data.Notebooks;
 import com.ajustor.fmab.network.SaveNotebookPayload;
+import com.ajustor.fmab.network.ChooseScalePayload;
 import com.ajustor.fmab.network.SelectCirclePayload;
 import com.ajustor.fmab.registry.FmabAttachments;
+import com.ajustor.fmab.transmutation.Scale;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,6 +28,7 @@ import com.mojang.blaze3d.platform.InputConstants;
  * choisissent sans viser. La molette passe d'une roue à l'autre ; après la dernière, une roue vide
  * attend qu'on y range un cercle. Le clic droit tenu emporte un cercle : on le pose sur une autre
  * place (il échange avec celui qui s'y trouvait), sur cette roue ou sur une autre, molette en main.
+ * Qui a vu la Porte règle aussi l'ampleur de ses recompositions, Maj + molette.
  * Le jeu ne s'arrête pas pendant qu'on choisit.
  */
 public class CircleWheelScreen extends Screen {
@@ -55,6 +58,8 @@ public class CircleWheelScreen extends Screen {
 	private boolean dragMoved;
 	private double dragFromX;
 	private double dragFromY;
+	/** L'ampleur des recompositions (Initiés de la Porte). */
+	private int scale;
 
 	private CircleWheelScreen(KeyMapping key, NotebookContents contents, boolean gate) {
 		super(Component.translatable("key.fmab.circle_wheel"));
@@ -62,6 +67,9 @@ public class CircleWheelScreen extends Screen {
 		this.contents = contents;
 		this.gate = gate;
 		this.wheel = contents.slot(contents.selected()) / NotebookContents.WHEEL;
+		Integer chosen = Minecraft.getInstance().player == null ? null
+				: FmabAttachments.SCALE.get(Minecraft.getInstance().player);
+		this.scale = Scale.valid(chosen == null ? 1 : chosen);
 	}
 
 	/** Ouvre la roue, si le carnet a au moins un cercle ; sur celle du cercle sélectionné. */
@@ -181,9 +189,13 @@ public class CircleWheelScreen extends Screen {
 			graphics.centeredText(font, Notebooks.pageName(contents.pages().get(shown)), cx, cy - 10, bright ? TEXT : DIM);
 		}
 		graphics.centeredText(font, Component.translatable("wheel.fmab.page", wheel + 1, wheelCount()), cx, cy + 2, DIM);
+		if (gate) {
+			graphics.centeredText(font, Component.translatable("wheel.fmab.scale", scale), cx, cy + 14,
+					scale > 1 ? SELECTED_EDGE : DIM);
+		}
 		graphics.centeredText(font, Component.translatable(gate ? "wheel.fmab.hint.gate" : "wheel.fmab.hint"),
 				cx, Math.min(height - 24, cy + r + s / 2 + 10), DIM);
-		graphics.centeredText(font, Component.translatable("wheel.fmab.hint.arrange"),
+		graphics.centeredText(font, Component.translatable(gate ? "wheel.fmab.hint.arrange.gate" : "wheel.fmab.hint.arrange"),
 				cx, Math.min(height - 12, cy + r + s / 2 + 22), DIM);
 	}
 
@@ -223,7 +235,14 @@ public class CircleWheelScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		if (scrollY != 0) {
+		if (scrollY != 0 && gate && Minecraft.getInstance().hasShiftDown()) {
+			// Maj + molette : l'ampleur, vers le haut pour plus grand.
+			int next = Scale.step(scale, scrollY > 0 ? 1 : -1);
+			if (next != scale) {
+				scale = next;
+				ClientPlatform.get().send(new ChooseScalePayload(scale));
+			}
+		} else if (scrollY != 0) {
 			wheel = Math.clamp(wheel + (scrollY < 0 ? 1 : -1), 0, wheelCount() - 1);
 		}
 		return true;

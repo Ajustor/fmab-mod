@@ -88,11 +88,14 @@ public final class FmabNetwork {
 		network.serverbound(RequestDesignsPayload.TYPE, RequestDesignsPayload.CODEC);
 		network.serverbound(ChooseDesignPayload.TYPE, ChooseDesignPayload.CODEC);
 		network.clientbound(OpenDesignsPayload.TYPE, OpenDesignsPayload.CODEC, 1 << 20);
+		network.serverbound(ChooseScalePayload.TYPE, ChooseScalePayload.CODEC);
 
 		network.receive(RequestDesignsPayload.TYPE,
 				(payload, player) -> designs(player));
 		network.receive(ChooseDesignPayload.TYPE,
 				(payload, player) -> Recomposition.choose(player, payload.item()));
+		network.receive(ChooseScalePayload.TYPE,
+				(payload, player) -> com.ajustor.fmab.transmutation.Scale.choose(player, payload.scale()));
 		network.receive(SaveNotebookPayload.TYPE,
 				(payload, player) -> {
 					if (Notebooks.drewNew(Notebooks.of(player), payload.contents())) {
