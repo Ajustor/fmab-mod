@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.37.1 — 2026-12-08
+
+### Corrections
+
+- Une Pierre philosophale (tenue ou vivante) paie en âmes toutes les copies d'une recomposition ample, pas seulement la première.
 ## 1.37.0 — 2026-12-08
 
 ### Nouveautés

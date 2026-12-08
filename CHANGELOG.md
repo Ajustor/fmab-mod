@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.37.1 — 2026-12-08
+
+### Fixes
+
+- A Philosopher's Stone (held or living) pays in souls for every copy of a scaled recomposition, not just the first.
 ## 1.37.0 — 2026-12-08
 
 ### New features
