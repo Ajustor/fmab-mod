@@ -27,4 +27,11 @@ class GoldTransmutationTest {
 		assertEquals(-11, GoldTransmutation.karma(9), "un lingot");
 		assertEquals(-19, GoldTransmutation.karma(81), "un bloc");
 	}
+
+	@Test
+	void goldMadeByTheStoneIsCountedInNuggets() {
+		assertEquals(45, GoldTransmutation.nuggets(45, 1), "un casque d'or : cinq lingots");
+		assertEquals(18, GoldTransmutation.nuggets(9, 2), "deux lingots");
+		assertEquals(-15, GoldTransmutation.karma(GoldTransmutation.nuggets(45, 1)), "le casque coûte quinze de karma");
+	}
 }

@@ -249,6 +249,27 @@ public class RecompositionScenes implements FabricClientGameTest {
 					"la Pierre devrait payer les seize dalles en âmes : " + count(context, sp, Items.OAK_SLAB) + " dalles");
 			context.takeScreenshot("recomposition_10d_scale_from_the_stone");
 			clear(context, sp);
+
+			// 9 quinquies. L'or : la Pierre en main passe outre la loi d'État. Elle crée le casque d'or
+			// pensé, sans fer ni matière, et l'armée la recherche.
+			server(context, sp, (level, p) -> {
+				new ItemStack(Items.GOLDEN_HELMET).onCraftedBy(p, 1);
+				FmabAttachments.DESIGN.set(p, "minecraft:golden_helmet");
+				FmabAttachments.WANTED.remove(p);
+				return null;
+			});
+			cast(context, sp, "fmab:or", "fmab:recomposer");
+			check(count(context, sp, Items.GOLDEN_HELMET) == 1,
+					"la Pierre devrait créer le casque d'or pensé : " + count(context, sp, Items.GOLDEN_HELMET));
+			check(server(context, sp, (level, p) -> p.isCreative() || FmabAttachments.WANTED.get(p) != null),
+					"créer de l'or devrait rendre recherché par l'armée");
+			context.takeScreenshot("recomposition_10e_gold_from_the_stone");
+			clear(context, sp);
+			server(context, sp, (level, p) -> {
+				FmabAttachments.DESIGN.remove(p);
+				FmabAttachments.WANTED.remove(p);
+				return null;
+			});
 			server(context, sp, (level, p) -> {
 				p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 				return null;

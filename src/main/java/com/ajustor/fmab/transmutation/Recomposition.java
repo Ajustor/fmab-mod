@@ -214,7 +214,9 @@ public final class Recomposition {
 			return Optional.empty();
 		}
 		Composition composition = found.get();
-		if (composition.masses().containsKey("gold")) {
+		// L'or est interdit par la loi d'État ; une Pierre philosophale passe outre, et l'armée la recherche.
+		boolean gold = composition.masses().containsKey("gold");
+		if (gold && !fromNothing(caster)) {
 			caster.sendSystemMessage(Component.translatable("transmutation.fmab.copy.gold", shown.getHoverName()));
 			return Optional.of(Effects.Result.NO_TARGET);
 		}
@@ -235,6 +237,9 @@ public final class Recomposition {
 			// Pierre vivante, elle, paie la matière, et ses âmes ce qui manque (voir MaterialPool). Pour
 			// plusieurs copies, la Pierre en main fait comme elle : la matière d'abord.
 			Effects.drop(ctx, shown);
+			if (gold) {
+				GoldTransmutation.copied(ctx, composition, shown, 1);
+			}
 			return Optional.of(Effects.Result.DONE);
 		}
 		Map<String, Integer> cost = composition.cost();
@@ -279,6 +284,9 @@ public final class Recomposition {
 		ItemStack made = shown.copyWithCount(copies);
 		reinforce(ctx, made, principal, cost.get(principal), model.orElse(null));
 		Effects.drop(ctx, made);
+		if (gold) {
+			GoldTransmutation.copied(ctx, composition, shown, copies);
+		}
 		return Optional.of(Effects.Result.DONE);
 	}
 
