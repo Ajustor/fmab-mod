@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.41.0 — 2026-12-09
+
+### New features
+
+- Grass blocks, podzol and mycelium break down again on an Earth + Decompose circle, and are learned that way.
+- New /fmab understand command: understand every item at once, those of one mod, or a single one.
 ## 1.40.1 — 2026-12-09
 
 ### Fixes

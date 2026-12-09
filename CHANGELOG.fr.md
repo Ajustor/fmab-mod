@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.41.0 — 2026-12-09
+
+### Nouveautés
+
+- Le bloc d'herbe, le podzol et le mycélium se défont de nouveau sur un cercle Terre + Décomposer, et s'apprennent ainsi.
+- Nouvelle commande /fmab understand : fait comprendre d'un coup tous les objets, ceux d'un mod ou un seul.
 ## 1.40.1 — 2026-12-09
 
 ### Corrections
