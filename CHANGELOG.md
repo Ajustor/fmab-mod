@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.38.0 — 2026-12-09
+
+### New features
+
+- A Philosopher's Stone (held or living) recreates gold items from a model or design with Gold + Recompose; State law punishes it and the army hunts you.
 ## 1.37.2 — 2026-12-08
 
 ### Fixes

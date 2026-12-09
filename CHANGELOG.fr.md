@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.38.0 — 2026-12-09
+
+### Nouveautés
+
+- Une Pierre philosophale (en main ou vivante) recrée les objets d'or d'après modèle ou conception avec Or + Recomposer ; la loi d'État la punit et l'armée la recherche.
 ## 1.37.2 — 2026-12-08
 
 ### Corrections
