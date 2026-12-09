@@ -374,6 +374,12 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.takeScreenshot("recomposition_15b_water_packed_ice");
 			clear(context, sp);
 
+			// 14 ter. La commande fait comprendre tous les objets d'un mod, sans les défaire.
+			sp.getServer().runCommand("fmab understand @a mod minecraft");
+			check(server(context, sp, (level, p) -> FmabAttachments.UNDERSTOOD.getOrCreate(p)
+					.containsAll(List.of("minecraft:golden_apple", "minecraft:podzol"))),
+					"/fmab understand devrait faire comprendre les objets du jeu");
+
 			// 15. Le nouveau cercle de transmutation humaine, vu d'en haut (tracé, pas activé).
 			server(context, sp, (level, p) -> {
 				BlockState state = ((TransmutationCircleBlock) FmabBlocks.TRANSMUTATION_CIRCLE)
