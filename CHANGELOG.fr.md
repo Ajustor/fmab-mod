@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.40.1 — 2026-12-09
+
+### Corrections
+
+- Avec ImmersiveVFX, la lune de l'éclipse cache de nouveau le soleil, couronne comprise.
 ## 1.40.0 — 2026-12-09
 
 ### Nouveautés

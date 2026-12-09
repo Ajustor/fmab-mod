@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.40.1 — 2026-12-09
+
+### Fixes
+
+- With ImmersiveVFX, the eclipse moon covers the sun again, corona included.
 ## 1.40.0 — 2026-12-09
 
 ### New features
