@@ -79,6 +79,16 @@ class ExchangeTablesTest {
 	}
 
 	@Test
+	void grassBlocksAreEarth() throws IOException {
+		// Depuis la 26.2, #minecraft:dirt ne compte plus l'herbe, le podzol ni le mycélium : sans leur
+		// propre tag, ils n'ont plus d'élément et le cercle ne les défait pas.
+		Path tag = TestGlyphs.resources().resolve("data/fmab/tags/item/element/earth.json");
+		String values = JsonParser.parseString(Files.readString(tag)).getAsJsonObject().getAsJsonArray("values").toString();
+		assertTrue(values.contains("\"#minecraft:grass_blocks\""), "l'herbe devrait être de la terre");
+		assertEquals(value("#minecraft:dirt"), value("#minecraft:grass_blocks"), "l'herbe vaut la terre");
+	}
+
+	@Test
 	void goldenFoodsTakeTheirGoldFromTheirRecipes() throws IOException {
 		// Rangées parmi les fruits et légumes, elles vaudraient une plante : un blé ferait une pomme dorée.
 		Path tag = TestGlyphs.resources().resolve("data/fmab/tags/item/composed.json");

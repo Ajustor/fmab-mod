@@ -130,9 +130,15 @@ public class RecompositionScenes implements FabricClientGameTest {
 			drop(context, sp, new ItemStack(Items.STONE_PICKAXE));
 			cast(context, sp, "fmab:fer", "fmab:decomposer");
 			check(count(context, sp, Items.STONE_PICKAXE) == 1, "le fer ne défait pas une pioche de pierre");
+			// Un bloc d'herbe à côté : depuis la 26.2, il n'est plus dans #minecraft:dirt.
+			drop(context, sp, new ItemStack(Items.GRASS_BLOCK));
 			cast(context, sp, "fmab:terre", "fmab:decomposer");
-			check(count(context, sp, Items.STONE_PICKAXE) == 0 && count(context, sp, Items.COBBLESTONE) == 3,
-					"la terre la défait en trois pierres");
+			check(count(context, sp, Items.STONE_PICKAXE) == 0 && count(context, sp, Items.GRASS_BLOCK) == 0
+					&& count(context, sp, Items.COBBLESTONE) == 4,
+					"la terre défait la pioche en trois pierres et l'herbe en une : "
+							+ count(context, sp, Items.COBBLESTONE));
+			check(server(context, sp, (level, p) -> FmabAttachments.UNDERSTOOD.getOrCreate(p)
+					.contains("minecraft:grass_block")), "l'alchimiste devrait avoir compris le bloc d'herbe");
 			// La terre a aussi emporté le sol sous le cercle, son support compris : on rebouche, et ce
 			// que la pioche a rendu, tombé au fond, remonte sur le cercle.
 			sp.getServer().runCommand("fill -5 -63 -3 5 -62 7 dirt");
