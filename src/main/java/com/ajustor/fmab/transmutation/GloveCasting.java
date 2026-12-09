@@ -113,6 +113,14 @@ public final class GloveCasting {
 			player.sendOverlayMessage(Component.translatable("transmutation.fmab.clap_needs_hands"));
 			return;
 		}
+		// Un schéma de Create placé, tenu en main : les mains jointes bâtissent sa structure, sans cercle.
+		if (Schematics.held(player).isPresent()) {
+			player.level().playSound(null, player.blockPosition(), FmabSounds.CLAP, SoundSource.PLAYERS, 1, 1);
+			EntityCompat.swing(player, InteractionHand.OFF_HAND, true);
+			Schematics.clap(player);
+			TransmutationPose.strike(player, TransmutationPose.Kind.CLAP, 14);
+			return;
+		}
 		// Une Pierre philosophale se tient entre les paumes jointes ; rien d'autre.
 		if (!clapsWith(player.getMainHandItem()) || !clapsWith(player.getOffhandItem())) {
 			player.sendOverlayMessage(Component.translatable("transmutation.fmab.hand_not_free"));
