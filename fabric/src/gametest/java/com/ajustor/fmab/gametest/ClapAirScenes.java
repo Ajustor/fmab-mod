@@ -29,8 +29,10 @@ import net.minecraft.world.item.ItemStack;
 import static com.ajustor.fmab.gametest.GametestAsserts.check;
 
 /**
- * Face au ciel : mains jointes, un cercle d'air (une bourrasque) agit dans l'air devant soi, et un
- * cercle de terre, qui puise dans la matière, réclame toujours une surface ; les gants de Mustang
+ * Face au ciel : mains jointes, le cercle du carnet agit au sol, sous les pieds, comme les paumes
+ * d'Edward : une bourrasque, un cercle de terre aussi. En l'air, un cercle de terre, qui puise dans
+ * la matière, n'a plus de sol où agir. Un cercle tracé aux pieds passe avant celui du carnet : les
+ * mains jointes l'activent sans le toucher. Les gants de Mustang
  * claquent et lancent leur cercle d'air dans le vide. Lancer avec
  * {@code ./gradlew :fabric:26.2:runClientGameTest -PfmabGametest=clap_air}.
  */
@@ -55,7 +57,36 @@ public class ClapAirScenes implements FabricClientGameTest {
 
 			String earth = sp.getServer().computeOnServer(server -> clap(server.getPlayerList().getPlayers().getFirst(),
 					"fmab:terre", "fmab:fixer"));
-			check(earth.equals("NONE"), "un cercle de terre devrait réclamer une surface : " + earth);
+			check(earth.equals("CLAP"), "debout, un cercle de terre devrait agir au sol, sous les pieds : " + earth);
+			context.waitTicks(20);
+
+			// En l'air, loin du sol : la terre n'a plus où puiser.
+			String aloft = sp.getServer().computeOnServer(server -> {
+				ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+				p.teleportTo(0.5, -40, 0.5);
+				return clap(p, "fmab:terre", "fmab:fixer");
+			});
+			check(aloft.equals("NONE"), "en l'air, un cercle de terre devrait réclamer un sol : " + aloft);
+			sp.getServer().runCommand("tp @p 0.5 -60 0.5 0 -90");
+			context.waitTicks(20);
+
+			// Un cercle tracé à côté des pieds : les mains jointes l'activent, lui et pas celui du carnet.
+			net.minecraft.core.BlockPos drawn = new net.minecraft.core.BlockPos(1, -60, 0);
+			boolean struck = sp.getServer().computeOnServer(server -> {
+				ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+				net.minecraft.server.level.ServerLevel level = p.level();
+				level.setBlockAndUpdate(drawn, ((com.ajustor.fmab.block.TransmutationCircleBlock) com.ajustor.fmab.registry.FmabBlocks.TRANSMUTATION_CIRCLE)
+						.stateFor(net.minecraft.core.Direction.UP, net.minecraft.core.Direction.SOUTH,
+								com.ajustor.fmab.block.CircleMedium.CHALK));
+				if (level.getBlockEntity(drawn) instanceof com.ajustor.fmab.block.TransmutationCircleBlockEntity be) {
+					be.setDrawing(circle(p, "fmab:air", "fmab:projeter"));
+				}
+				clap(p, "fmab:terre", "fmab:fixer");
+				return !level.getEntitiesOfClass(com.ajustor.fmab.entity.DischargeEntity.class,
+						new net.minecraft.world.phys.AABB(drawn).inflate(0.1)).isEmpty();
+			});
+			check(struck, "les mains jointes devraient activer le cercle tracé aux pieds");
+			sp.getServer().runCommand("setblock 1 -60 0 air");
 
 			// Les gants de Mustang, face au ciel : le claquement enflamme l'air même, et un cercle de vent
 			// brodé part dans le vide.

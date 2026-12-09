@@ -1,6 +1,10 @@
 package com.ajustor.fmab.transmutation;
 
 import com.ajustor.fmab.alchemy.drawing.Drawing;
+import com.ajustor.fmab.block.TransmutationCircleBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.Comparator;
+import java.util.Optional;
 import com.ajustor.fmab.alchemy.glyph.Rank;
 import com.ajustor.fmab.data.Gloves;
 import com.ajustor.fmab.data.Notebooks;
@@ -57,8 +61,6 @@ public final class GloveCasting {
 	private static final Throttle CASTS = new Throttle(10);
 	/** Les éléments qu'on tire de l'air, sans surface où puiser. */
 	private static final Set<String> FROM_THE_AIR = Set.of("air", "fire", "water");
-	/** Mains jointes dans le vide : le cercle agit à cette distance devant les yeux. */
-	private static final double AIR_REACH = 2;
 
 	private GloveCasting() {
 	}
@@ -104,13 +106,22 @@ public final class GloveCasting {
 	}
 
 	/**
-	 * Qui a vu la Porte joint les mains et transmute sans cercle : le cercle sélectionné dans le
-	 * carnet (ou sur la roue des cercles) agit sur la surface visée, ou dans l'air devant lui s'il
-	 * n'appelle que l'air, le feu ou l'eau. Il faut deux mains, libres ou tenant une Pierre philosophale.
+	 * Qui a vu la Porte joint les mains et transmute sans toucher de cercle, comme Edward : un cercle
+	 * tracé à ses pieds s'active ; sinon le cercle sélectionné dans le carnet (ou sur la roue des
+	 * cercles) agit au sol, sous ses pieds, comme si les paumes s'y posaient. Il faut deux mains,
+	 * libres ou tenant une Pierre philosophale (ou un schéma à bâtir).
 	 */
 	private static void clap(ServerPlayer player) {
 		if (Tolls.disabled(player, BodyPart.LEFT_ARM) || Tolls.disabled(player, BodyPart.RIGHT_ARM)) {
 			player.sendOverlayMessage(Component.translatable("transmutation.fmab.clap_needs_hands"));
+			return;
+		}
+		// Un schéma de Create placé, tenu en main : les mains jointes bâtissent sa structure, sans cercle.
+		if (Schematics.held(player).isPresent()) {
+			player.level().playSound(null, player.blockPosition(), FmabSounds.CLAP, SoundSource.PLAYERS, 1, 1);
+			EntityCompat.swing(player, InteractionHand.OFF_HAND, true);
+			Schematics.clap(player);
+			TransmutationPose.strike(player, TransmutationPose.Kind.CLAP, 14);
 			return;
 		}
 		// Une Pierre philosophale se tient entre les paumes jointes ; rien d'autre.
@@ -118,23 +129,30 @@ public final class GloveCasting {
 			player.sendOverlayMessage(Component.translatable("transmutation.fmab.hand_not_free"));
 			return;
 		}
+		ServerLevel level = player.level();
+		// Un cercle tracé à ses pieds : les mains jointes l'activent, sans qu'il faille le toucher.
+		Optional<BlockPos> drawn = circleAtFeet(level, player.blockPosition());
+		if (drawn.isPresent() && level.getBlockEntity(drawn.get()) instanceof TransmutationCircleBlockEntity inscribed) {
+			BlockPos pos = drawn.get();
+			BlockState state = level.getBlockState(pos);
+			level.playSound(null, player.blockPosition(), FmabSounds.CLAP, SoundSource.PLAYERS, 1, 1);
+			EntityCompat.swing(player, InteractionHand.OFF_HAND, true);
+			if (!Transmutation.channel(level, pos, state, inscribed.drawing(), player, inscribed.size())) {
+				Transmutation.activate(level, pos, state, inscribed.drawing(), player, inscribed.size());
+			}
+			TransmutationPose.strike(player, TransmutationPose.Kind.CLAP, 14);
+			return;
+		}
 		Drawing drawing = Notebooks.selected(player);
 		if (drawing.isEmpty()) {
 			player.sendOverlayMessage(Component.translatable("transmutation.fmab.clap_no_circle"));
 			return;
 		}
-		BlockPos circle;
-		CircleFrame frame;
-		HitResult hit = player.pick(player.blockInteractionRange(), 1, false);
-		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
-			circle = block.getBlockPos().relative(block.getDirection());
-			frame = CircleFrame.forFace(block.getDirection(), player.getDirection());
-		} else if (!needsSurface(elements(player, drawing)) || bladeFromArm(player, drawing)) {
-			// L'air, le feu et l'eau se tirent de l'air même, et la lame-bras du métal de l'automail : le
-			// cercle agit devant les mains, comme tracé au sol à cet endroit.
-			circle = BlockPos.containing(player.getEyePosition().add(player.getLookAngle().scale(AIR_REACH)));
-			frame = CircleFrame.forFace(Direction.UP, player.getDirection());
-		} else {
+		// Les paumes se posent au sol, sous ses pieds : le cercle du carnet y agit, tourné comme lui.
+		BlockPos circle = player.blockPosition();
+		CircleFrame frame = CircleFrame.forFace(Direction.UP, player.getDirection());
+		if (!grounded(level, circle) && needsSurface(elements(player, drawing)) && !bladeFromArm(player, drawing)) {
+			// En l'air, il n'y a de matière que l'air, le feu et l'eau (et le métal d'un bras d'automail).
 			player.sendOverlayMessage(Component.translatable("transmutation.fmab.no_surface"));
 			return;
 		}
@@ -142,6 +160,19 @@ public final class GloveCasting {
 		EntityCompat.swing(player, InteractionHand.OFF_HAND, true);
 		Transmutation.activate(player.level(), circle, frame, drawing, player, false, Integer.MAX_VALUE);
 		TransmutationPose.strike(player, TransmutationPose.Kind.CLAP, 14);
+	}
+
+	/** Le cercle tracé le plus près de ces pieds : sur le bloc même, dessous, ou juste à côté. */
+	static Optional<BlockPos> circleAtFeet(ServerLevel level, BlockPos feet) {
+		return BlockPos.betweenClosedStream(feet.offset(-1, -1, -1), feet.offset(1, 0, 1))
+				.filter(p -> level.getBlockEntity(p) instanceof TransmutationCircleBlockEntity c && !c.drawing().isEmpty())
+				.map(BlockPos::immutable)
+				.min(Comparator.comparingDouble(p -> p.distSqr(feet)));
+	}
+
+	/** Y a-t-il un sol sous ces pieds, où poser les paumes ? */
+	private static boolean grounded(ServerLevel level, BlockPos feet) {
+		return !level.getBlockState(feet.below()).isAir() || !level.getBlockState(feet).isAir();
 	}
 
 	/**

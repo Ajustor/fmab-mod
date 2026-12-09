@@ -49,6 +49,13 @@ import org.slf4j.Logger;
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import com.ajustor.fmab.alchemy.circle.LinkKind;
+import com.ajustor.fmab.compat.MineCitiesCompat;
+import java.util.UUID;
+import com.ajustor.fmab.alchemy.drawing.Vec2;
+import com.ajustor.fmab.alchemy.rules.Analysis;
+import net.minecraft.core.Direction;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -73,6 +80,11 @@ import java.util.Set;
  *
  * <p>Tout du long, des éclairs alchimiques courent sur les blocs qui se recomposent et le cercle
  * crépite : bleus, ou rouges quand une Pierre nourrit le chantier.
+ *
+ * <p>Avec MineCities, le même procédé bâtit les chantiers de la ville : la proposition du joueur (le
+ * fantôme posé avec le plan), alors commandée, sinon le chantier pas fini où il se tient. La ville
+ * dit ce qui reste à poser, l'alchimie le paie et le pose, et le chantier fini déclare la maison
+ * (voir {@link MineCitiesCompat}).
  *
  * <p>On ne lit Create que par ses données (les composants {@code create:schematic_*} de l'objet et
  * le fichier {@code schematics/uploaded/<joueur>/<fichier>.nbt}, au format des structures) : le mod
@@ -118,6 +130,9 @@ public final class Schematics {
 		ServerPlayer caster = ctx.caster();
 		Optional<ItemStack> found = schematic(ctx);
 		if (found.isEmpty()) {
+			if (MineCitiesCompat.present()) {
+				return town(ctx);
+			}
 			caster.sendSystemMessage(Component.translatable("transmutation.fmab.schematic.none"));
 			return Effects.Result.NO_TARGET;
 		}
@@ -150,10 +165,130 @@ public final class Schematics {
 		return Effects.Result.DONE;
 	}
 
+	/**
+	 * Un chantier de MineCities : la proposition du joueur, sinon celui de sa ville. Ce qu'elle dit
+	 * rester à poser se bâtit comme un schéma ; tout posé, la ville le termine.
+	 */
+	private static Effects.Result town(EffectContext ctx) {
+		ServerPlayer caster = ctx.caster();
+		if (JOBS.stream().anyMatch(j -> j.caster == caster)) {
+			caster.sendSystemMessage(Component.translatable("transmutation.fmab.schematic.busy"));
+			return Effects.Result.NO_TARGET;
+		}
+		Optional<UUID> id = MineCitiesCompat.site(caster);
+		if (id.isEmpty()) {
+			caster.sendSystemMessage(Component.translatable("transmutation.fmab.schematic.none_town"));
+			return Effects.Result.NO_TARGET;
+		}
+		List<Piece> pieces = MineCitiesCompat.remaining(ctx.level(), id.get()).stream()
+				.map(info -> new Piece(info.pos(), info.state())).toList();
+		if (pieces.size() > MAX_BLOCKS) {
+			caster.sendSystemMessage(Component.translatable("transmutation.fmab.schematic.too_big", MAX_BLOCKS));
+			return Effects.Result.NO_TARGET;
+		}
+		Site site = new TownSite(id.get(), caster);
+		if (pieces.isEmpty()) {
+			site.finished(ctx.level(), true);
+			return Effects.Result.DONE;
+		}
+		start(ctx, pieces, site);
+		return Effects.Result.DONE;
+	}
+
+	/** Où se pose un chantier : dans le monde (un schéma de Create), ou dans une ville de MineCities. */
+	public interface Site {
+		/** Ce bloc est-il à bâtir ? */
+		boolean accepts(ServerLevel level, Piece piece);
+
+		/** Le pose ; faux s'il n'a pas pu l'être. */
+		boolean place(ServerLevel level, Piece piece);
+
+		/** Le chantier s'arrête : fini ({@code complete}), ou abandonné en route. */
+		void finished(ServerLevel level, boolean complete);
+	}
+
+	/** Un schéma de Create : seuls l'air et les liquides cèdent la place. */
+	static final Site WORLD = new Site() {
+		@Override
+		public boolean accepts(ServerLevel level, Piece piece) {
+			return free(level.getBlockState(piece.pos()));
+		}
+
+		@Override
+		public boolean place(ServerLevel level, Piece piece) {
+			level.setBlock(piece.pos(), piece.state(), Block.UPDATE_CLIENTS);
+			return true;
+		}
+
+		@Override
+		public void finished(ServerLevel level, boolean complete) {
+		}
+	};
+
+	/** Un chantier de MineCities : la ville pose chaque bloc comme un bâtisseur, et termine le chantier. */
+	record TownSite(UUID id, ServerPlayer by) implements Site {
+		@Override
+		public boolean accepts(ServerLevel level, Piece piece) {
+			return true;
+		}
+
+		@Override
+		public boolean place(ServerLevel level, Piece piece) {
+			return MineCitiesCompat.place(level, id, piece.pos(), by);
+		}
+
+		@Override
+		public void finished(ServerLevel level, boolean complete) {
+			if (complete) {
+				MineCitiesCompat.finish(level, id, by);
+			}
+		}
+	}
+
 	/** Lance un chantier : les blocs se poseront au fil des ticks. */
 	public static void start(EffectContext ctx, List<Piece> pieces) {
-		JOBS.add(new Job(ctx, pieces));
+		start(ctx, pieces, WORLD);
+	}
+
+	public static void start(EffectContext ctx, List<Piece> pieces, Site site) {
+		JOBS.add(new Job(ctx, pieces, site));
 		ctx.caster().sendSystemMessage(Component.translatable("transmutation.fmab.schematic.start", pieces.size()));
+	}
+
+	/** Le schéma (de Create) ou le plan (de MineCities) tenu dans l'une ou l'autre main. */
+	public static Optional<ItemStack> held(ServerPlayer player) {
+		for (InteractionHand hand : InteractionHand.values()) {
+			ItemStack stack = player.getItemInHand(hand);
+			if (value(stack, "schematic_file", String.class).isPresent()
+					|| MineCitiesCompat.present() && MineCitiesCompat.isPlan(stack)) {
+				return Optional.of(stack);
+			}
+		}
+		return Optional.empty();
+	}
+
+	/** L'étage d'un chantier lancé sans cercle : Recomposer, visant le schéma. */
+	public static Analysis.StageEffect clapStage() {
+		return new Analysis.StageEffect(0, -1, null, 1, 0, Vec2.ZERO, Double.NaN, Set.of(), LinkKind.NONE, "line",
+				0, 0, Set.of(AIM));
+	}
+
+	/**
+	 * Qui a vu la Porte joint les mains, un schéma placé en main : pas besoin de cercle, l'alchimiste
+	 * en est un. Le chantier part de lui, et ses éclairs aussi.
+	 *
+	 * @return le résultat du chantier ({@link Effects.Result#DONE} s'il commence)
+	 */
+	public static Effects.Result clap(ServerPlayer player) {
+		ServerLevel level = player.level();
+		EffectContext ctx = new EffectContext(level, player.blockPosition(),
+				CircleFrame.forFace(Direction.UP, player.getDirection()), player, clapStage(), new ArrayList<>(), null,
+				0, 1, 0);
+		Effects.Result result = build(ctx);
+		if (result == Effects.Result.DONE) {
+			TransmutationLightning.discharge(level, player.blockPosition(), 2, 1, Recomposition.fromNothing(player));
+		}
+		return result;
 	}
 
 	/** Un chantier est en cours pour ce joueur. */
@@ -310,6 +445,7 @@ public final class Schematics {
 		final Map<String, Integer> bank = new HashMap<>();
 		final Map<Item, Optional<Composition>> compositions = new HashMap<>();
 		final boolean red;
+		final Site site;
 		int next;
 		int built;
 		int waited;
@@ -317,8 +453,9 @@ public final class Schematics {
 		/** L'or fait d'âmes, en pépites : la loi punit la Pierre à la fin du chantier. */
 		int gold;
 
-		Job(EffectContext ctx, List<Piece> pieces) {
+		Job(EffectContext ctx, List<Piece> pieces, Site site) {
 			this.ctx = ctx;
+			this.site = site;
 			this.caster = ctx.caster();
 			this.pieces = pieces;
 			this.red = Recomposition.fromNothing(caster);
@@ -351,7 +488,13 @@ public final class Schematics {
 					return false;
 				}
 				waited = 0;
-				if (!free(level.getBlockState(piece.pos()))) {
+				if (!site.accepts(level, piece)) {
+					next++;
+					continue;
+				}
+				if (piece.state().isAir()) {
+					// De l'air à faire : ce qui est là se défait, sans rien coûter.
+					site.place(level, piece);
 					next++;
 					continue;
 				}
@@ -365,7 +508,10 @@ public final class Schematics {
 							Recomposition.element(verdict), built, pieces.size()));
 					return true;
 				}
-				level.setBlock(piece.pos(), piece.state(), Block.UPDATE_CLIENTS);
+				if (!site.place(level, piece)) {
+					next++;
+					continue;
+				}
 				Vec3 at = Vec3.atCenterOf(piece.pos());
 				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 4, 0.3, 0.3, 0.3, 0.05);
 				if (built % ARC_EVERY == 0) {
@@ -381,6 +527,7 @@ public final class Schematics {
 			}
 			if (next >= pieces.size()) {
 				stop(Component.translatable("transmutation.fmab.schematic.done", built));
+				site.finished(level, true);
 				return true;
 			}
 			return false;

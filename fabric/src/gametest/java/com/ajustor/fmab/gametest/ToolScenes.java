@@ -553,10 +553,9 @@ public class ToolScenes implements FabricClientGameTest {
 			p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
 					new ItemStack(com.ajustor.fmab.registry.FmabItems.PHILOSOPHER_STONE));
 			com.ajustor.fmab.registry.FmabAttachments.WANTED.remove(p);
-			Analysis.StageEffect stage = new Analysis.StageEffect(0, -1, null, 1, 0, Vec2.ZERO, Double.NaN, Set.of(),
-					LinkKind.NONE, "line", 0, 0, Set.of(Schematics.AIM));
+			// L'étage d'un claquement de mains, schéma en main : le même chantier, sans cercle.
 			Schematics.start(new EffectContext(level, CIRCLE, CircleFrame.forFace(Direction.UP, Direction.NORTH), p,
-					stage, new ArrayList<>(), null, 0, 1, 0), gold);
+					Schematics.clapStage(), new ArrayList<>(), null, 0, 1, 0), gold);
 		});
 		context.waitTicks(2);
 		boolean lightning = sp.getServer().computeOnServer(server -> !server.overworld().getEntitiesOfClass(
@@ -579,6 +578,53 @@ public class ToolScenes implements FabricClientGameTest {
 			p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
 			com.ajustor.fmab.registry.FmabAttachments.WANTED.remove(p);
 		});
+
+		// Un chantier tenu par une ville (comme MineCities) : la ville pose chaque bloc, même là où
+		// quelque chose se tient ; de l'air à faire défait le bloc sans rien coûter ; tout posé, la
+		// ville termine le chantier.
+		BlockPos rock = new BlockPos(2, -60, 10);
+		BlockPos wall = new BlockPos(3, -60, 10);
+		List<Schematics.Piece> town = List.of(
+				new Schematics.Piece(rock, Blocks.AIR.defaultBlockState()),
+				new Schematics.Piece(wall, Blocks.COBBLESTONE.defaultBlockState()));
+		java.util.concurrent.atomic.AtomicBoolean finished = new java.util.concurrent.atomic.AtomicBoolean();
+		sp.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+			level.setBlockAndUpdate(rock, Blocks.STONE.defaultBlockState());
+			level.setBlockAndUpdate(wall, Blocks.DIRT.defaultBlockState());
+			p.getInventory().clearContent();
+			p.getInventory().add(new ItemStack(Items.COBBLESTONE, 1));
+			Schematics.Site site = new Schematics.Site() {
+				@Override
+				public boolean accepts(ServerLevel l, Schematics.Piece piece) {
+					return true;
+				}
+
+				@Override
+				public boolean place(ServerLevel l, Schematics.Piece piece) {
+					l.setBlockAndUpdate(piece.pos(), piece.state());
+					return true;
+				}
+
+				@Override
+				public void finished(ServerLevel l, boolean complete) {
+					finished.set(complete);
+				}
+			};
+			Schematics.start(new EffectContext(level, CIRCLE, CircleFrame.forFace(Direction.UP, Direction.NORTH), p,
+					Schematics.clapStage(), new ArrayList<>(), null, 0, 1, 0), town, site);
+		});
+		context.waitTicks(5);
+		String placed = sp.getServer().computeOnServer(server -> {
+			ServerLevel level = server.overworld();
+			return (level.getBlockState(rock).isAir() ? "." : "R") + (level.getBlockState(wall).is(Blocks.COBBLESTONE) ? "C" : "?");
+		});
+		check(placed.equals(".C"), "la ville dégage le rocher et pose le pavé à la place de la terre : " + placed);
+		check(finished.get(), "tout posé, la ville devrait terminer le chantier");
+		int cobble = sp.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst()
+				.getInventory().countItem(Items.COBBLESTONE));
+		check(cobble == 0, "le pavé posé se paie, l'air dégagé non : " + cobble);
 	}
 
 	/** Pose des objets au centre du cercle, immobiles et hors de portée du joueur. */
