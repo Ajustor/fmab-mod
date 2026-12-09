@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.40.0 — 2026-12-09
+
+### Nouveautés
+
+- Qui a vu la Porte bâtit un schéma de Create en joignant les mains, le schéma en main, sans cercle.
+- Avec MineCities, le cercle Schéma (ou les mains jointes, le plan en main) bâtit d'un coup le bâtiment proposé ou le chantier de la ville, qui se déclare une fois fini.
+- Mains jointes, l'alchimiste qui a vu la Porte active le cercle tracé à ses pieds ; sinon le cercle du carnet agit au sol, sous ses pieds, comme dans l'œuvre.
 ## 1.39.0 — 2026-12-09
 
 ### Nouveautés

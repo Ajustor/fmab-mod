@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.40.0 — 2026-12-09
+
+### New features
+
+- Whoever has seen the Gate builds a Create schematic by clapping, schematic in hand, without a circle.
+- With MineCities, the Schematic circle (or a clap, plan in hand) builds the proposed building or the town construction at once, declared when finished.
+- Clapping, an alchemist who has seen the Gate activates the circle drawn at their feet; otherwise the notebook circle acts on the ground beneath their feet, as in the series.
 ## 1.39.0 — 2026-12-09
 
 ### New features
