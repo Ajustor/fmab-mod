@@ -1389,6 +1389,8 @@ Avec MineCities, le même cercle bâtit les chantiers de la ville : proposez un 
   "stone.fmab.drained_dry": "Une autre Pierre vous a vidé de vos âmes.",
   "command.fmab.karma": "Karma : %s",
   "command.fmab.souls": "%s : %s âme(s) de Pierre vivante.",
+  "command.fmab.understand": "%s comprend %s objet(s) de plus (sur %s demandé(s)).",
+  "command.fmab.understand.none": "Aucun objet de ce choix n'a de matière qu'un cercle sache défaire.",
   "command.fmab.offer": "Réponse à l'offre de Père oubliée ; les homonculus viennent (selon le karma).",
   "command.fmab.ambition": "%s : %s Porte(s) ouverte(s), ambition de base %s (au plus %s ; +1 par corps posé en trop, +2 par humain dans le cercle). Prochain péage : %s.",
   "command.fmab.ambition.part": "%s %s %%",

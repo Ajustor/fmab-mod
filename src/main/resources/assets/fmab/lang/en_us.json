@@ -1388,6 +1388,8 @@ With MineCities, the same circle builds town constructions: propose a building w
   "stone.fmab.being_drained": "Your souls are being torn out! %s remain.",
   "stone.fmab.drained_dry": "Another Stone drained you of your souls.",
   "command.fmab.souls": "%s: %s living Stone soul(s).",
+  "command.fmab.understand": "%s understands %s more item(s) (out of %s requested).",
+  "command.fmab.understand.none": "None of these items has matter a circle can break down.",
   "command.fmab.karma": "Karma: %s",
   "command.fmab.offer": "Answer to Father's offer forgotten; the homunculi are coming (depending on karma).",
   "command.fmab.ambition": "%s: %s Gate opening(s), base ambition %s (at most %s; +1 per extra body laid out, +2 per human in the circle). Next toll: %s.",

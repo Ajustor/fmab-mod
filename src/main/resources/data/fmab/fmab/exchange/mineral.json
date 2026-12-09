@@ -2,6 +2,7 @@
   "family": "mineral",
   "values": {
     "#minecraft:dirt": 1,
+    "#minecraft:grass_blocks": 1,
     "#minecraft:sand": 1,
     "#minecraft:stone_crafting_materials": 1,
     "minecraft:stone": 1,

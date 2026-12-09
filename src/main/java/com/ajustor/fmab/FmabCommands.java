@@ -13,6 +13,14 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.item.ItemArgument;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import com.ajustor.fmab.transmutation.Recomposition;
+import java.util.HashSet;
+import java.util.List;
+import java.util.function.Predicate;
 import com.ajustor.fmab.data.GateState;
 import com.ajustor.fmab.gate.BodyPart;
 import com.ajustor.fmab.gate.HumanTransmutation;
@@ -120,6 +128,31 @@ public final class FmabCommands {
 																SET, IntegerArgumentType.getInteger(c, "amount")))))))
 						// Oublie la réponse à l'offre de Père et fait venir les homonculus tout de suite.
 						// L'ambition qu'on porte devant la Porte : la voir, ou fixer le nombre de Portes ouvertes.
+						// Fait comprendre des objets, comme si on les avait défaits : tous ceux qui ont une
+						// matière, ceux d'un mod, ou un seul.
+						.then(Commands.literal("understand")
+								.then(Commands.argument("targets", EntityArgument.players())
+										.then(Commands.literal(ALL)
+												.executes(c -> understand(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+														item -> true)))
+										.then(Commands.literal("mod")
+												.then(Commands.argument("namespace", StringArgumentType.word())
+														.suggests((c, b) -> {
+															BuiltInRegistries.ITEM.keySet().stream().map(id -> id.getNamespace())
+																	.distinct().sorted().forEach(b::suggest);
+															return b.buildFuture();
+														})
+														.executes(c -> {
+															String namespace = StringArgumentType.getString(c, "namespace");
+															return understand(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+																	item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(namespace));
+														})))
+										.then(Commands.argument("item", ItemArgument.item(registryAccess))
+												.executes(c -> {
+													Item one = ItemArgument.getItem(c, "item").item().value();
+													return understand(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+															item -> item == one);
+												}))))
 						.then(Commands.literal("ambition")
 								.then(Commands.argument("targets", EntityArgument.players())
 										.executes(c -> ambition(c.getSource(), EntityArgument.getPlayers(c, "targets")))
@@ -173,6 +206,39 @@ public final class FmabCommands {
 	/** Les âmes qu'aura une Pierre vivante : jamais moins de zéro. */
 	static int souls(int current, String mode, int amount) {
 		return Math.max(0, mode.equals(SET) ? amount : current + amount);
+	}
+
+	/** Ce que l'alchimiste comprend, ces objets en plus. */
+	static Set<String> understood(Set<String> known, Collection<String> more) {
+		Set<String> all = new HashSet<>(known);
+		all.addAll(more);
+		return Set.copyOf(all);
+	}
+
+	/**
+	 * Fait comprendre aux joueurs les objets choisis qu'un cercle sait défaire ou recomposer (ceux qui ont
+	 * une matière, hors objets du mod), sans un message par objet.
+	 *
+	 * @return le nombre de joueurs touchés
+	 */
+	private static int understand(CommandSourceStack source, Collection<ServerPlayer> targets, Predicate<Item> which) {
+		ServerLevel level = source.getLevel();
+		List<String> ids = BuiltInRegistries.ITEM.stream().filter(which)
+				.filter(item -> Recomposition.composition(level, item).isPresent())
+				.map(item -> BuiltInRegistries.ITEM.getKey(item).toString()).toList();
+		if (ids.isEmpty()) {
+			source.sendFailure(Component.translatable("command.fmab.understand.none"));
+			return 0;
+		}
+		for (ServerPlayer target : targets) {
+			Set<String> known = FmabAttachments.UNDERSTOOD.getOrCreate(target);
+			Set<String> now = understood(known, ids);
+			FmabAttachments.UNDERSTOOD.set(target, now);
+			int added = now.size() - known.size();
+			source.sendSuccess(() -> Component.translatable("command.fmab.understand", target.getDisplayName(),
+					added, ids.size()), true);
+		}
+		return targets.size();
 	}
 
 	/**
