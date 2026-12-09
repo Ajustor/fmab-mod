@@ -106,6 +106,18 @@ public final class FmabCommands {
 											c.getSource().sendSuccess(() -> Component.translatable("command.fmab.karma", karma), false);
 											return 1;
 										})))
+						// Les âmes d'une Pierre vivante : les voir, en ajouter ou en ôter, ou les fixer (0 : plus une Pierre).
+						.then(Commands.literal("souls")
+								.then(Commands.argument("targets", EntityArgument.players())
+										.executes(c -> souls(c.getSource(), EntityArgument.getPlayers(c, "targets"), ADD, 0))
+										.then(Commands.literal(ADD)
+												.then(Commands.argument("amount", IntegerArgumentType.integer())
+														.executes(c -> souls(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+																ADD, IntegerArgumentType.getInteger(c, "amount")))))
+										.then(Commands.literal(SET)
+												.then(Commands.argument("amount", IntegerArgumentType.integer(0))
+														.executes(c -> souls(c.getSource(), EntityArgument.getPlayers(c, "targets"),
+																SET, IntegerArgumentType.getInteger(c, "amount")))))))
 						// Oublie la réponse à l'offre de Père et fait venir les homonculus tout de suite.
 						// L'ambition qu'on porte devant la Porte : la voir, ou fixer le nombre de Portes ouvertes.
 						.then(Commands.literal("ambition")
@@ -155,6 +167,33 @@ public final class FmabCommands {
 
 	/** Tout ce que la Porte a pris. */
 	static final String ALL = "all";
+	static final String ADD = "add";
+	static final String SET = "set";
+
+	/** Les âmes qu'aura une Pierre vivante : jamais moins de zéro. */
+	static int souls(int current, String mode, int amount) {
+		return Math.max(0, mode.equals(SET) ? amount : current + amount);
+	}
+
+	/**
+	 * Donne ou fixe les âmes de Pierres vivantes (sans rien d'autre : ni corps rendu, ni rituel). À zéro,
+	 * le joueur n'est plus une Pierre.
+	 *
+	 * @return le nombre de joueurs touchés
+	 */
+	private static int souls(CommandSourceStack source, Collection<ServerPlayer> targets, String mode, int amount) {
+		for (ServerPlayer target : targets) {
+			int souls = souls(LivingStone.souls(target), mode, amount);
+			if (souls == 0) {
+				FmabAttachments.LIVING_STONE.remove(target);
+			} else {
+				FmabAttachments.LIVING_STONE.set(target, souls);
+			}
+			source.sendSuccess(() -> Component.translatable("command.fmab.souls", target.getDisplayName(), souls),
+					amount != 0);
+		}
+		return targets.size();
+	}
 
 	/**
 	 * Rend une partie du corps, ou tout ({@link #ALL}), comme la Pierre le ferait, sans rien payer :
