@@ -540,6 +540,45 @@ public class ToolScenes implements FabricClientGameTest {
 				!Schematics.building(server.getPlayerList().getPlayers().getFirst()));
 		check(stopped, "faute de terre, le chantier s'arrête");
 		context.takeScreenshot("tools_schematic");
+
+		// L'or : sans or dans le sac, une Pierre en main bâtit deux blocs d'or de ses âmes, sous les
+		// éclairs rouges ; la loi d'État la punit à la fin du chantier.
+		List<Schematics.Piece> gold = List.of(
+				new Schematics.Piece(new BlockPos(2, -60, 8), Blocks.GOLD_BLOCK.defaultBlockState()),
+				new Schematics.Piece(new BlockPos(3, -60, 8), Blocks.GOLD_BLOCK.defaultBlockState()));
+		sp.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+			p.getInventory().clearContent();
+			p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+					new ItemStack(com.ajustor.fmab.registry.FmabItems.PHILOSOPHER_STONE));
+			com.ajustor.fmab.registry.FmabAttachments.WANTED.remove(p);
+			Analysis.StageEffect stage = new Analysis.StageEffect(0, -1, null, 1, 0, Vec2.ZERO, Double.NaN, Set.of(),
+					LinkKind.NONE, "line", 0, 0, Set.of(Schematics.AIM));
+			Schematics.start(new EffectContext(level, CIRCLE, CircleFrame.forFace(Direction.UP, Direction.NORTH), p,
+					stage, new ArrayList<>(), null, 0, 1, 0), gold);
+		});
+		context.waitTicks(2);
+		boolean lightning = sp.getServer().computeOnServer(server -> !server.overworld().getEntitiesOfClass(
+				com.ajustor.fmab.entity.DischargeEntity.class, new net.minecraft.world.phys.AABB(new BlockPos(2, -60, 8))
+						.inflate(16)).isEmpty());
+		check(lightning, "des éclairs alchimiques devraient courir sur le chantier");
+		context.takeScreenshot("tools_schematic_gold_lightning");
+		context.waitTicks(5);
+		String golden = sp.getServer().computeOnServer(server -> gold.stream()
+				.map(piece -> server.overworld().getBlockState(piece.pos()).is(Blocks.GOLD_BLOCK) ? "G" : ".")
+				.reduce("", String::concat));
+		check(golden.equals("GG"), "la Pierre devrait bâtir l'or de ses âmes : " + golden);
+		boolean wanted = sp.getServer().computeOnServer(server -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+			return p.isCreative() || com.ajustor.fmab.registry.FmabAttachments.WANTED.get(p) != null;
+		});
+		check(wanted, "l'or fait d'âmes devrait rendre recherché par l'armée");
+		sp.getServer().runOnServer(server -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+			p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+			com.ajustor.fmab.registry.FmabAttachments.WANTED.remove(p);
+		});
 	}
 
 	/** Pose des objets au centre du cercle, immobiles et hors de portée du joueur. */

@@ -9,6 +9,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleTypes;
+import com.ajustor.fmab.entity.DischargeEntity;
+import com.ajustor.fmab.registry.FmabSounds;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -64,8 +68,11 @@ import java.util.Set;
  * ne remplit que l'air et les liquides : ce qui est déjà bâti reste. Chaque bloc se paie comme une
  * Recomposition, par la matière de ses éléments : celle de l'étage précédent, du cercle, du sac,
  * puis les âmes de la Pierre qu'on tient ou qu'on est, pour ce qui manque. Un bloc sans
- * matière connue, ou d'or (la loi l'interdit), n'est pas bâti ; le chantier s'arrête quand une
- * matière manque.
+ * matière connue n'est pas bâti ; le chantier s'arrête quand une matière manque. L'or se bâtit de
+ * l'or qu'on a ; une Pierre peut en faire de ses âmes, et la loi d'État la punit à la fin.
+ *
+ * <p>Tout du long, des éclairs alchimiques courent sur les blocs qui se recomposent et le cercle
+ * crépite : bleus, ou rouges quand une Pierre nourrit le chantier.
  *
  * <p>On ne lit Create que par ses données (les composants {@code create:schematic_*} de l'objet et
  * le fichier {@code schematics/uploaded/<joueur>/<fichier>.nbt}, au format des structures) : le mod
@@ -76,6 +83,10 @@ public final class Schematics {
 	/** Le rôle du glyphe Schéma, sans son préfixe {@code aim_}. */
 	public static final String AIM = "schema";
 	static final int PER_TICK = 32;
+	/** Un éclair claque sur un bloc bâti sur tant. */
+	static final int ARC_EVERY = 4;
+	/** Tous les tant de ticks, le cercle et le front du chantier crépitent, avec le son de la transmutation. */
+	static final int CRACKLE_EVERY = 10;
 	/** Au-delà, le schéma est trop grand pour un cercle. */
 	static final int MAX_BLOCKS = 32_768;
 	/** Le plus gros fichier qu'on accepte de lire, décompressé. */
@@ -298,14 +309,19 @@ public final class Schematics {
 		/** La masse déjà prise en trop, par élément : un bloc de pierre paie plusieurs dalles. */
 		final Map<String, Integer> bank = new HashMap<>();
 		final Map<Item, Optional<Composition>> compositions = new HashMap<>();
+		final boolean red;
 		int next;
 		int built;
 		int waited;
+		int ticks;
+		/** L'or fait d'âmes, en pépites : la loi punit la Pierre à la fin du chantier. */
+		int gold;
 
 		Job(EffectContext ctx, List<Piece> pieces) {
 			this.ctx = ctx;
 			this.caster = ctx.caster();
 			this.pieces = pieces;
+			this.red = Recomposition.fromNothing(caster);
 		}
 
 		/** @return vrai quand le chantier est fini ou abandonné */
@@ -320,6 +336,7 @@ public final class Schematics {
 			}
 			Map<String, MaterialPool> pools = new HashMap<>();
 			int budget = PER_TICK;
+			BlockPos front = null;
 			while (budget > 0 && next < pieces.size()) {
 				Piece piece = pieces.get(next);
 				if (level.isOutsideBuildHeight(piece.pos())) {
@@ -349,17 +366,32 @@ public final class Schematics {
 					return true;
 				}
 				level.setBlock(piece.pos(), piece.state(), Block.UPDATE_CLIENTS);
-				level.sendParticles(ParticleTypes.CLOUD, piece.pos().getX() + 0.5, piece.pos().getY() + 0.5,
-						piece.pos().getZ() + 0.5, 1, 0.2, 0.2, 0.2, 0);
+				Vec3 at = Vec3.atCenterOf(piece.pos());
+				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 4, 0.3, 0.3, 0.3, 0.05);
+				if (built % ARC_EVERY == 0) {
+					TransmutationLightning.arc(level, at, red);
+				}
+				front = piece.pos();
 				built++;
 				next++;
 				budget--;
+			}
+			if (front != null && ticks++ % CRACKLE_EVERY == 0) {
+				crackle(level, front);
 			}
 			if (next >= pieces.size()) {
 				stop(Component.translatable("transmutation.fmab.schematic.done", built));
 				return true;
 			}
 			return false;
+		}
+
+		/** Le cercle et le front du chantier crépitent ensemble : l'alchimie à l'œuvre, de l'un à l'autre. */
+		private void crackle(ServerLevel level, BlockPos front) {
+			TransmutationLightning.discharge(level, ctx.circle(), 1.5, 0.6, red);
+			DischargeEntity.spawn(level, Vec3.atCenterOf(front), 2, 3, 8, red);
+			level.playSound(null, front, FmabSounds.TRANSMUTE, SoundSource.BLOCKS, 0.5f,
+					0.9f + level.getRandom().nextFloat() * 0.2f);
 		}
 
 		private static final String PAID = "";
@@ -376,7 +408,7 @@ public final class Schematics {
 			Item item = state.getBlock().asItem();
 			Optional<Composition> composition = compositions.computeIfAbsent(item,
 					i -> Recomposition.composition(ctx.level(), i));
-			if (composition.isEmpty() || composition.get().masses().containsKey("gold")) {
+			if (composition.isEmpty()) {
 				return SKIP;
 			}
 			int units = units(state);
@@ -400,6 +432,10 @@ public final class Schematics {
 					bank.put(element, -shortfall);
 					continue;
 				}
+				if (element.equals("gold")) {
+					// L'or qui manque, payé d'âmes : de l'or fait, que la loi punit.
+					gold += Math.max(0, shortfall - pools.get(element).matter());
+				}
 				int taken = pools.get(element).take(shortfall);
 				if (taken < 0) {
 					return element;
@@ -411,6 +447,11 @@ public final class Schematics {
 
 		private void stop(Component message) {
 			caster.sendSystemMessage(message);
+			ctx.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, ctx.circle().getX() + 0.5,
+					ctx.circle().getY() + 0.3, ctx.circle().getZ() + 0.5, 40, 1, 0.3, 1, 0.1);
+			// L'or bâti de l'or qu'on avait n'est pas de l'or fait ; celui payé d'âmes l'est.
+			GoldTransmutation.made(ctx, gold,
+					Component.translatable("transmutation.fmab.schematic.gold_wanted", Math.max(1, gold / 9)));
 		}
 	}
 }

@@ -100,14 +100,19 @@ public final class GoldTransmutation {
 	 * la punit comme le fer changé en or, un point de karma de plus par lingot d'or qu'ils contiennent.
 	 */
 	static void copied(EffectContext ctx, Composition composition, ItemStack shown, int copies) {
+		made(ctx, nuggets(composition.masses().get("gold"), copies),
+				Component.translatable("transmutation.fmab.copy.gold_wanted", shown.getHoverName()));
+	}
+
+	/** Une Pierre a fait de l'or (tant de pépites) : la loi d'État la punit, avec ce message. */
+	static void made(EffectContext ctx, int nuggets, Component message) {
 		ServerPlayer caster = ctx.caster();
-		if (caster == null) {
+		if (caster == null || nuggets <= 0) {
 			return;
 		}
 		Milestones.reach(caster, "gold");
 		if (!caster.isCreative()) {
-			punish(ctx.level(), caster, karma(nuggets(composition.masses().get("gold"), copies)),
-					Component.translatable("transmutation.fmab.copy.gold_wanted", shown.getHoverName()));
+			punish(ctx.level(), caster, karma(nuggets), message);
 		}
 	}
 
