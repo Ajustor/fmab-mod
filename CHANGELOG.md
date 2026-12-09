@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.39.0 — 2026-12-09
+
+### New features
+
+- New /fmab souls command to view, give or set a living Stone's souls.
+- Schematic constructions build gold (a Stone can make it from its souls, State law punishes it) and crackle with alchemical lightning all along.
 ## 1.38.0 — 2026-12-09
 
 ### New features

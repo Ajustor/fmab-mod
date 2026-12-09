@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 1.39.0 — 2026-12-09
+
+### Nouveautés
+
+- Nouvelle commande /fmab souls pour voir, donner ou fixer les âmes d'une Pierre vivante.
+- Les chantiers de schéma bâtissent l'or (une Pierre peut le faire de ses âmes, la loi d'État la punit) et s'accompagnent d'éclairs alchimiques tout du long.
 ## 1.38.0 — 2026-12-09
 
 ### Nouveautés
