@@ -12,6 +12,7 @@
 		"EntityRenderDispatcherMixin",
 		"HudMixin",
 		"HumanoidModelMixin",
+		"ImmersiveVfxSkyMixin",
 		"IllagerModelMixin",
 		"InventoryScreenMixin",
 		"LivingEntityRenderStateMixin",
