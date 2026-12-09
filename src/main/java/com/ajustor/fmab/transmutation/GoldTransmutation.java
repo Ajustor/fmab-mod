@@ -1,5 +1,6 @@
 package com.ajustor.fmab.transmutation;
 
+import com.ajustor.fmab.alchemy.exchange.Composition;
 import com.ajustor.fmab.progress.Milestones;
 import com.ajustor.fmab.entity.AmestrianSoldierEntity;
 import com.ajustor.fmab.registry.FmabAttachments;
@@ -73,6 +74,10 @@ public final class GoldTransmutation {
 			}
 		}
 		if (gold.isEmpty()) {
+			// Pas de fer : une Pierre philosophale crée l'objet d'or posé en modèle ou conçu.
+			if (ctx.caster() != null && Recomposition.fromNothing(ctx.caster())) {
+				return Recomposition.copy(ctx).orElse(Effects.Result.NO_TARGET);
+			}
 			return Effects.Result.NO_TARGET;
 		}
 		ctx.flow().removeIf(ItemStack::isEmpty);
@@ -84,9 +89,31 @@ public final class GoldTransmutation {
 			Milestones.reach(caster, "gold");
 		}
 		if (caster != null && !caster.isCreative()) {
-			punish(level, caster, karma(MAX_NUGGETS - budget));
+			punish(level, caster, karma(MAX_NUGGETS - budget),
+					Component.translatable("transmutation.fmab.gold_forbidden"));
 		}
 		return Effects.Result.DONE;
+	}
+
+	/**
+	 * Une Pierre philosophale a créé des objets d'or (voir {@link Recomposition#copy}) : la loi d'État
+	 * la punit comme le fer changé en or, un point de karma de plus par lingot d'or qu'ils contiennent.
+	 */
+	static void copied(EffectContext ctx, Composition composition, ItemStack shown, int copies) {
+		ServerPlayer caster = ctx.caster();
+		if (caster == null) {
+			return;
+		}
+		Milestones.reach(caster, "gold");
+		if (!caster.isCreative()) {
+			punish(ctx.level(), caster, karma(nuggets(composition.masses().get("gold"), copies)),
+					Component.translatable("transmutation.fmab.copy.gold_wanted", shown.getHoverName()));
+		}
+	}
+
+	/** L'or de tant de copies, en pépites (la masse d'un lingot vaut neuf pépites). */
+	static int nuggets(double mass, int copies) {
+		return (int) Math.round(mass * copies);
 	}
 
 	/** Combien d'objets de ce tas (chacun valant {@code unit} pépites) tiennent dans ce qui reste. */
@@ -100,10 +127,10 @@ public final class GoldTransmutation {
 	}
 
 	/** La loi d'État ne pardonne pas : karma, avis de recherche, et la garde qui accourt. */
-	private static void punish(ServerLevel level, ServerPlayer caster, int karma) {
+	private static void punish(ServerLevel level, ServerPlayer caster, int karma, Component message) {
 		Karma.add(caster, karma);
 		FmabAttachments.WANTED.set(caster, level.getGameTime() + WANTED);
-		caster.sendSystemMessage(Component.translatable("transmutation.fmab.gold_forbidden").withStyle(ChatFormatting.RED));
+		caster.sendSystemMessage(message.copy().withStyle(ChatFormatting.RED));
 		for (AmestrianSoldierEntity soldier : level.getEntitiesOfClass(AmestrianSoldierEntity.class,
 				caster.getBoundingBox().inflate(ALERT))) {
 			soldier.setTarget(caster);
