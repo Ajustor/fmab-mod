@@ -7,8 +7,8 @@ package com.ajustor.fmab.transmutation;
 public final class CircleGlow {
 	/** Durée de la lueur, en ticks (un peu plus d'une seconde et demie). */
 	public static final int DURATION = 32;
-	/** Le temps où le tracé reste à pleine lueur, avant de s'éteindre. */
-	static final int HOLD = TransmutationLightning.DURATION / 2;
+	/** Le tracé reste à pleine lueur tant que ses éclairs crépitent. */
+	static final int HOLD = TransmutationLightning.DURATION;
 	private static final int MAX_LIGHT = 15;
 
 	private CircleGlow() {
@@ -22,8 +22,9 @@ public final class CircleGlow {
 		if (ticks <= HOLD) {
 			return 1;
 		}
-		float t = 1 - (ticks - HOLD) / (DURATION - HOLD);
-		return t * t;
+		// Lente au début, plus rapide à la fin : le cercle reste bien lumineux après ses éclairs.
+		float t = (ticks - HOLD) / (DURATION - HOLD);
+		return 1 - t * t;
 	}
 
 	/**

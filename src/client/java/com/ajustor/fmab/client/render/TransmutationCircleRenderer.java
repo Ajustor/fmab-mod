@@ -148,7 +148,7 @@ public class TransmutationCircleRenderer
 			float[] color = state.red ? GLOW_RED : GLOW_BLUE;
 			float glow = state.glow;
 			collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) ->
-					GlowLines.pool(buffer, pose, new Vec3(0, LIFT, 0), half * 1.2f, 32, color, 0.45f * glow));
+					GlowLines.pool(buffer, pose, new Vec3(0, LIFT, 0), half * 1.3f, 32, color, 0.85f * glow));
 		}
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, buffer) -> {
 			// Vu de face, −Z est le haut de la page et +X sa droite.

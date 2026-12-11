@@ -76,7 +76,7 @@ public class LightningScenes implements FabricClientGameTest {
 			// La lueur survit aux éclairs, puis s'éteint.
 			context.waitTicks(16);
 			float after = context.computeOnClient(client -> TransmutationCircleRenderer.glow(client.level, BLUE, 0).intensity());
-			check(after > 0, "le cercle devrait luire encore un peu après ses éclairs : " + after);
+			check(after > 0.5f, "le cercle devrait luire encore bien après ses éclairs : " + after);
 			context.takeScreenshot("lightning_afterglow");
 			context.waitTicks(CircleGlow.DURATION);
 			float out = context.computeOnClient(client -> TransmutationCircleRenderer.glow(client.level, BLUE, 0).intensity());
