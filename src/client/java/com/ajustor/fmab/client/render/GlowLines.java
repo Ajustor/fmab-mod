@@ -84,6 +84,26 @@ final class GlowLines {
 		quad(buffer, pose, d, c, b, a, color, alpha);
 	}
 
+	/**
+	 * Une flaque de lumière au sol : pleine au centre, nulle au bord, visible des deux côtés. Elle
+	 * n'a pas de contour à faire coïncider avec un tracé.
+	 */
+	static void pool(VertexConsumer buffer, PoseStack.Pose pose, Vec3 center, float radius, int segments,
+			float[] color, float alpha) {
+		for (int i = 0; i < segments; i++) {
+			double a = 2 * Math.PI * i / segments, b = 2 * Math.PI * (i + 1) / segments;
+			Vec3 p = center.add(Math.cos(a) * radius, 0, Math.sin(a) * radius);
+			Vec3 q = center.add(Math.cos(b) * radius, 0, Math.sin(b) * radius);
+			Vec3[][] faces = {{center, p, q, center}, {center, q, p, center}};
+			for (Vec3[] face : faces) {
+				for (Vec3 v : face) {
+					float fade = v == center ? alpha : 0;
+					buffer.addVertex(pose, (float) v.x, (float) v.y, (float) v.z).setColor(color[0], color[1], color[2], fade);
+				}
+			}
+		}
+	}
+
 	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, Vec3 b, Vec3 c, Vec3 d,
 			float[] color, float alpha) {
 		for (Vec3 v : new Vec3[]{a, b, c, d}) {
