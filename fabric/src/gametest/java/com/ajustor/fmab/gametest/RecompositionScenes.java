@@ -383,6 +383,33 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.takeScreenshot("recomposition_12_carbon_diamond");
 			clear(context, sp);
 
+			// 11 bis. Le modèle donne son contenu : un livre de Raccommodage se recopie en livre de
+			// Raccommodage, et l'enchantement se paie en cristal (9 pour le livre, 48 pour le trésor).
+			ItemStack book = server(context, sp, (level, p) -> {
+				var understood = new java.util.HashSet<>(FmabAttachments.UNDERSTOOD.getOrCreate(p));
+				understood.add("minecraft:enchanted_book");
+				FmabAttachments.UNDERSTOOD.set(p, java.util.Set.copyOf(understood));
+				var mending = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+						.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING);
+				return net.minecraft.world.item.enchantment.EnchantmentHelper.createBook(
+						new net.minecraft.world.item.enchantment.EnchantmentInstance(mending, 1));
+			});
+			drop(context, sp, book);
+			drop(context, sp, new ItemStack(Items.AMETHYST_SHARD, 64));
+			drop(context, sp, new ItemStack(Items.STRING, 4));
+			drop(context, sp, new ItemStack(Items.WHEAT, 3));
+			cast(context, sp, "fmab:cristal", "fmab:recomposer");
+			String mended = server(context, sp, (level, p) -> {
+				long books = level.getEntitiesOfClass(ItemEntity.class, around(), e -> e.getItem().is(Items.ENCHANTED_BOOK)
+						&& e.getItem().getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
+								net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY).keySet().stream()
+						.anyMatch(h -> h.is(net.minecraft.world.item.enchantment.Enchantments.MENDING))).size();
+				return books + " " + count(level, Items.AMETHYST_SHARD);
+			});
+			check(mended.equals("2 7"), "le livre de Raccommodage devrait se recopier pour 57 cristaux (livres, éclats restants) : " + mended);
+			context.takeScreenshot("recomposition_12b_enchanted_book_copied");
+			clear(context, sp);
+
 			// 12. Le fer brut est du fer sous une autre forme : le cercle de Fer en fait des lingots.
 			drop(context, sp, new ItemStack(Items.RAW_IRON, 3));
 			cast(context, sp, "fmab:fer", "fmab:decomposer");
@@ -524,6 +551,11 @@ public class RecompositionScenes implements FabricClientGameTest {
 	private static int count(ClientGameTestContext context, TestSingleplayerContext sp, Item item) {
 		return server(context, sp, (level, p) -> level.getEntitiesOfClass(ItemEntity.class, around(),
 				e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum());
+	}
+
+	private static int count(ServerLevel level, Item item) {
+		return level.getEntitiesOfClass(ItemEntity.class, around(), e -> e.getItem().is(item)).stream()
+				.mapToInt(e -> e.getItem().getCount()).sum();
 	}
 
 	private static void clear(ClientGameTestContext context, TestSingleplayerContext sp) {
