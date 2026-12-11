@@ -77,13 +77,13 @@ public class BargainScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		graphics.fill(left - 2, top - 2, left + WIDTH + 2, top + height2 + 2, EDGE);
 		graphics.fill(left, top, left + WIDTH, top + height2, PAPER);
-		graphics.centeredText(font, title, left + WIDTH / 2, top + 8, INK);
+		Ink.centered(graphics, font, title, left + WIDTH / 2, top + 8, INK);
 		int y = top + 24;
 		for (FormattedCharSequence line : font.split(Component.translatable("truth.fmab.bargain.text"), WIDTH - 24)) {
 			graphics.text(font, line, left + 12, y, FADED, false);
 			y += 10;
 		}
-		graphics.centeredText(font, Component.translatable("truth.fmab.bargain.souls", state.souls()),
+		Ink.centered(graphics, font, Component.translatable("truth.fmab.bargain.souls", state.souls()),
 				left + WIDTH / 2, top + 50, RED);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}

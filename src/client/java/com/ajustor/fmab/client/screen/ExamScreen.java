@@ -57,7 +57,7 @@ public class ExamScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		graphics.fill(left - 3, top - 3, left + WIDTH + 3, top + HEIGHT + 3, EDGE);
 		graphics.fill(left, top, left + WIDTH, top + HEIGHT, PAPER);
-		graphics.centeredText(font, title, left + WIDTH / 2, top + 6, INK);
+		Ink.centered(graphics, font, title, left + WIDTH / 2, top + 6, INK);
 		String intro = !state.eligible() ? "exam.fmab.not_eligible"
 				: state.passed() ? "exam.fmab.already_passed"
 				: state.itemsGiven() ? "exam.fmab.ready_to_fight"

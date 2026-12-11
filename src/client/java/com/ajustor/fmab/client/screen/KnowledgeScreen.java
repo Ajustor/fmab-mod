@@ -77,7 +77,7 @@ public class KnowledgeScreen extends Screen {
 		graphics.fill(left - 3, top - 3, left + bookWidth + 3, bottom + 3, EDGE);
 		graphics.fill(left, top, left + bookWidth, bottom, PAPER);
 
-		graphics.centeredText(font, title, width / 2, top + 6, INK);
+		Ink.centered(graphics, font, title, width / 2, top + 6, INK);
 		Component rank = Component.translatable(me.rank().translationKey());
 		if (me.commissioned()) {
 			rank = Component.translatable("knowledge.fmab.titled", rank, Component.translatable(AlchemistData.STATE_TITLE));
@@ -89,7 +89,7 @@ public class KnowledgeScreen extends Screen {
 				? Component.translatable("knowledge.fmab.toward_master", rank, knowledge.totalMastery(),
 						Knowledge.MASTER_MASTERY)
 				: Component.translatable("knowledge.fmab.rank", rank, knowledge.totalMastery());
-		graphics.centeredText(font, status, width / 2, top + 18, FADED);
+		Ink.centered(graphics, font, status, width / 2, top + 18, FADED);
 		graphics.text(font, karmaLine(), left + 8, top + 6, FADED, false);
 
 		// Ce qui ne tient pas en hauteur défile, coupé aux bords de la page.

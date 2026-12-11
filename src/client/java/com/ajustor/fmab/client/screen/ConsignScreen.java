@@ -104,7 +104,7 @@ public class ConsignScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		graphics.fill(left - 2, top - 2, left + WIDTH + 2, top + HEIGHT + 2, EDGE);
 		graphics.fill(left, top, left + WIDTH, top + HEIGHT, PAPER);
-		graphics.centeredText(font, title, left + WIDTH / 2, top + 8, INK);
+		Ink.centered(graphics, font, title, left + WIDTH / 2, top + 8, INK);
 		int y = top + 22;
 		Component hint = known.isEmpty() ? Component.translatable("tome.fmab.consign.empty")
 				: Component.translatable("tome.fmab.consign.hint", Notes.MAX_GLYPHS);
