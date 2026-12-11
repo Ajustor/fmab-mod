@@ -245,7 +245,10 @@ public final class FmabClient {
 			}
 		});
 		// Une nouvelle connexion (ou un autre monde) repart sans cinématique en cours.
-		ClientEvents.DISCONNECT.register(client -> Cinematics.stop());
+		ClientEvents.DISCONNECT.register(client -> {
+			Cinematics.stop();
+			com.ajustor.fmab.client.screen.DesignScreen.forget();
+		});
 		ClientPlatform.get().receive(OpenTruthPayload.TYPE,
 				(payload, client) -> client.gui.setScreen(new TruthScreen(payload)));
 		ClientPlatform.get().receive(SoulGiftPayload.TYPE,

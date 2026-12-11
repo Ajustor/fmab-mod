@@ -29,6 +29,11 @@ public interface Platform {
 
 	boolean isModLoaded(String modId);
 
+	/** Le nom affiché d'un mod (« Fullmetal Alchemy »), ou son identifiant s'il n'en a pas. */
+	default String modName(String modId) {
+		return modId;
+	}
+
 	DataSlots dataSlots();
 
 	Network network();
