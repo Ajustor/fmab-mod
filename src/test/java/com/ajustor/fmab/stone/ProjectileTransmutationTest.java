@@ -1,5 +1,6 @@
 package com.ajustor.fmab.stone;
 
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,23 @@ class ProjectileTransmutationTest {
 	/** Un joueur debout à l'origine, élargi d'une marge d'un demi-bloc. */
 	private static final AABB BODY = new AABB(-0.3, 0, -0.3, 0.3, 1.8, 0.3).inflate(0.5);
 	private static final double TICKS = 3;
+
+	@Test
+	void whatAMobThrowsGivesNothingBack() {
+		// Un Noyé lance ses tridents sans fin : sinon, une Pierre vivante en ferait une mine de cristal.
+		assertFalse(ProjectileTransmutation.paid(AbstractArrow.Pickup.DISALLOWED, ProjectileTransmutation.Thrower.MOB));
+		assertFalse(ProjectileTransmutation.paid(null, ProjectileTransmutation.Thrower.MOB), "boule de feu d'un ghast");
+	}
+
+	@Test
+	void whatAPlayerPaidForComesBack() {
+		assertTrue(ProjectileTransmutation.paid(AbstractArrow.Pickup.ALLOWED, ProjectileTransmutation.Thrower.PLAYER));
+		assertTrue(ProjectileTransmutation.paid(null, ProjectileTransmutation.Thrower.PLAYER), "boule de neige");
+		assertTrue(ProjectileTransmutation.paid(null, ProjectileTransmutation.Thrower.NOBODY), "distributeur");
+		assertFalse(ProjectileTransmutation.paid(AbstractArrow.Pickup.CREATIVE_ONLY, ProjectileTransmutation.Thrower.PLAYER),
+				"flèche d'Infinité");
+		assertFalse(ProjectileTransmutation.paid(null, ProjectileTransmutation.Thrower.CREATIVE), "rien payé en créatif");
+	}
 
 	@Test
 	void anArrowFlyingStraightAtThePlayerIsOnCourse() {

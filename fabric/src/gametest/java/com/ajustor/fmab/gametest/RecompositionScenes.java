@@ -158,6 +158,26 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.takeScreenshot("recomposition_05_stone_pickaxe");
 			clear(context, sp);
 
+			// 5 bis. La sculk est de la chaux ; le ghast séché, organique, de la chair (pas le cristal
+			// de ses larmes) ; le trident, du cristal.
+			drop(context, sp, new ItemStack(Items.SCULK));
+			drop(context, sp, new ItemStack(Items.DRIED_GHAST));
+			drop(context, sp, new ItemStack(Items.TRIDENT));
+			cast(context, sp, "fmab:cristal", "fmab:decomposer");
+			check(count(context, sp, Items.DRIED_GHAST) == 1, "le cristal ne défait pas un ghast séché");
+			check(count(context, sp, Items.TRIDENT) == 0, "le cristal défait le trident");
+			cast(context, sp, "fmab:chair", "fmab:decomposer");
+			check(count(context, sp, Items.DRIED_GHAST) == 0 && count(context, sp, Items.ROTTEN_FLESH) > 0,
+					"la chair défait le ghast séché en chair : " + count(context, sp, Items.ROTTEN_FLESH));
+			check(count(context, sp, Items.SCULK) == 1, "la chair ne touche pas la sculk");
+			cast(context, sp, "fmab:chaux", "fmab:decomposer");
+			check(count(context, sp, Items.SCULK) == 0, "la chaux défait la sculk");
+			check(server(context, sp, (level, p) -> FmabAttachments.UNDERSTOOD.getOrCreate(p)
+					.containsAll(List.of("minecraft:sculk", "minecraft:dried_ghast", "minecraft:trident"))),
+					"l'alchimiste devrait avoir compris la sculk, le ghast séché et le trident");
+			context.takeScreenshot("recomposition_05b_sculk_dried_ghast");
+			clear(context, sp);
+
 			// 6. La page de conception : on pense à la pioche de fer.
 			context.runOnClient(mc -> ClientPlatform.get().send(RequestDesignsPayload.INSTANCE));
 			context.waitForScreen(DesignScreen.class);

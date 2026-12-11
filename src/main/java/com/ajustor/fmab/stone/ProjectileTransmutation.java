@@ -26,6 +26,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -39,10 +41,11 @@ import com.ajustor.fmab.transmutation.TransmutationLightning;
  * Ce qu'on lance sur une Pierre vivante se défait avant de la toucher : flèches, tridents, boules de
  * feu, potions, balles de fusil. Pas de blessure, pas d'explosion ; la matière du projectile passe
  * dans ses poches, à l'échange équivalent et au prorata (quatre flèches rendent un silex, un bâton
- * et une plume). Un objet sans composition (un trident, une potion, un objet du mod) lui revient tel
- * quel ; une flèche d'Infinité, qui n'a rien coûté, ne rend rien, pas plus qu'un projectile sans
- * objet (crachat de lama, balle de shulker, crâne de Wither). Ses propres projectiles, eux, ne se
- * défont jamais.
+ * et une plume). Un objet sans composition (une potion, un objet du mod) lui revient tel quel ; une
+ * flèche d'Infinité, qui n'a rien coûté, ne rend rien, pas plus qu'un projectile sans objet (crachat
+ * de lama, balle de shulker, crâne de Wither). Ce que lance un monstre ne rend rien non plus : un Noyé
+ * ne manque jamais de tridents, ni un squelette de flèches, et personne n'aurait pu les ramasser.
+ * Ses propres projectiles, eux, ne se défont jamais.
  *
  * <p>À chaque tick, on guette ce qui file vers elle ; ce qui la touche avant d'avoir été vu (un tir à
  * bout portant) se défait au moment du choc, que le jeu prend pour une déviation
@@ -162,12 +165,42 @@ public final class ProjectileTransmutation {
 
 	/** Le projectile disparaît dans un éclair ; sa matière passe à la Pierre. */
 	private static void transmute(ServerPlayer stone, Projectile projectile) {
-		ItemStack item = itemOf(projectile);
+		ItemStack item = paid(projectile) ? itemOf(projectile) : ItemStack.EMPTY;
 		spark(stone.level(), projectile.getBoundingBox().getCenter());
 		projectile.discard();
 		if (!item.isEmpty()) {
 			refund(stone, item, composition(stone.level(), item));
 		}
+	}
+
+	/** Qui a lancé un projectile. */
+	enum Thrower {
+		/** Un distributeur, ou personne. */
+		NOBODY,
+		PLAYER,
+		CREATIVE,
+		MOB
+	}
+
+	/** Le lanceur a-t-il payé ce projectile, qu'un joueur aurait pu ramasser ? */
+	private static boolean paid(Projectile projectile) {
+		AbstractArrow.Pickup pickup = projectile instanceof AbstractArrow arrow ? arrow.pickup : null;
+		Entity owner = projectile.getOwner();
+		Thrower thrower = owner == null ? Thrower.NOBODY
+				: owner instanceof Player player ? (player.isCreative() ? Thrower.CREATIVE : Thrower.PLAYER)
+				: Thrower.MOB;
+		return paid(pickup, thrower);
+	}
+
+	/**
+	 * Une flèche ou un trident rend sa matière s'il se ramasse ; le reste, s'il vient de la poche d'un
+	 * joueur (ou d'un distributeur). Un monstre ne paie rien de ce qu'il lance.
+	 */
+	static boolean paid(AbstractArrow.@Nullable Pickup pickup, Thrower thrower) {
+		if (pickup != null) {
+			return pickup == AbstractArrow.Pickup.ALLOWED;
+		}
+		return thrower == Thrower.NOBODY || thrower == Thrower.PLAYER;
 	}
 
 	/** L'objet dont le projectile est fait : rien pour une flèche d'Infinité, qui n'a rien coûté. */
