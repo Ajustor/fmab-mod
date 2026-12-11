@@ -2,6 +2,8 @@ package com.ajustor.fmab.client.render;
 
 import com.ajustor.fmab.alchemy.drawing.Drawing;
 import com.ajustor.fmab.client.GreatCirclePlanner;
+import com.ajustor.fmab.entity.DischargeEntity;
+import com.ajustor.fmab.transmutation.CircleGlow;
 import com.ajustor.fmab.transmutation.GreatCircle;
 import net.minecraft.core.BlockPos;
 import com.ajustor.fmab.block.CircleMedium;
@@ -20,11 +22,16 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
 import com.ajustor.fmab.client.compat.RenderCompat;
 
 /**
@@ -35,6 +42,10 @@ import com.ajustor.fmab.client.compat.RenderCompat;
  * <p>Quand le joueur trace un cercle géant autour de ce cercle (voir {@link GreatCirclePlanner}), il
  * en dessine aussi le plan : le tour prévu en pointillés, les relais déjà tracés, et les emplacements
  * qui restent, chacun sous une colonne de lumière qu'on voit de loin.
+ *
+ * <p>Quand on l'active, le cercle s'illumine avec ses éclairs (voir {@link CircleGlow}) : le tracé
+ * brille même dans le noir, sur une flaque de lumière bleue (rouge si une Pierre nourrit la
+ * réaction), puis s'éteint doucement.
  */
 public class TransmutationCircleRenderer
 		implements BlockEntityRenderer<TransmutationCircleBlockEntity, TransmutationCircleRenderer.State> {
@@ -55,7 +66,24 @@ public class TransmutationCircleRenderer
 		float half = 1.5f;
 		GreatCircle.@Nullable Plan plan;
 		float age;
+		/** De 1 (le cercle s'allume) à 0 (éteint). */
+		float glow;
+		boolean red;
 	}
+
+	/** La lueur d'un cercle : quand sa décharge a commencé, et sa couleur. */
+	public record Glow(float intensity, boolean red) {
+		static final Glow NONE = new Glow(0, false);
+	}
+
+	private record Lit(long start, boolean red) {
+	}
+
+	/** Les cercles allumés, par position : la lueur survit à la décharge qui l'a allumée. */
+	private static final Map<Long, Lit> LIT = new HashMap<>();
+	/** Couleurs de la lueur, celles des éclairs. */
+	private static final float[] GLOW_BLUE = {0.25f, 0.6f, 1.0f};
+	private static final float[] GLOW_RED = {0.95f, 0.1f, 0.15f};
 
 	/** Le plan d'un cercle géant : le tour, en pâle ; les relais tracés, en bleu ; ceux à tracer, en or. */
 	private static final float[] PLAN_RING = {0.55f, 0.75f, 1.0f};
@@ -84,6 +112,9 @@ public class TransmutationCircleRenderer
 		state.half = blockEntity.size().blocks() / 2f;
 		state.plan = GreatCirclePlanner.centeredOn(blockEntity.getBlockPos());
 		state.age = blockEntity.getLevel() == null ? 0 : blockEntity.getLevel().getGameTime() + partialTicks;
+		Glow glow = blockEntity.getLevel() == null ? Glow.NONE : glow(blockEntity.getLevel(), blockEntity.getBlockPos(), partialTicks);
+		state.glow = glow.intensity();
+		state.red = glow.red();
 	}
 
 	@Override
@@ -111,8 +142,14 @@ public class TransmutationCircleRenderer
 				RenderCompat.rotate(poseStack, TO_WALL);
 			}
 		}
-		int light = state.lightCoords;
+		int light = CircleGlow.light(state.lightCoords, state.glow);
 		float half = state.half;
+		if (state.glow > 0) {
+			float[] color = state.red ? GLOW_RED : GLOW_BLUE;
+			float glow = state.glow;
+			collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) ->
+					GlowLines.pool(buffer, pose, new Vec3(0, LIFT, 0), half * 1.2f, 32, color, 0.45f * glow));
+		}
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture), (pose, buffer) -> {
 			// Vu de face, −Z est le haut de la page et +X sa droite.
 			vertex(buffer, pose, -half, -half, 0, 0, light);
@@ -121,6 +158,29 @@ public class TransmutationCircleRenderer
 			vertex(buffer, pose, half, -half, 1, 0, light);
 		});
 		poseStack.popPose();
+	}
+
+	/**
+	 * La lueur du cercle en {@code pos} : allumé par une décharge qui crépite sur lui, il le reste
+	 * {@link CircleGlow#DURATION} ticks après qu'elle a éclaté, même quand elle s'est éteinte.
+	 */
+	public static Glow glow(Level level, BlockPos pos, float partialTicks) {
+		long now = level.getGameTime();
+		long key = pos.asLong();
+		for (DischargeEntity discharge : level.getEntitiesOfClass(DischargeEntity.class, new AABB(pos))) {
+			Lit lit = new Lit(now - discharge.tickCount, discharge.red());
+			LIT.merge(key, lit, (old, fresh) -> fresh.start() >= old.start() ? fresh : old);
+		}
+		Lit lit = LIT.get(key);
+		if (lit == null) {
+			return Glow.NONE;
+		}
+		float intensity = CircleGlow.intensity(now - lit.start() + partialTicks);
+		if (intensity <= 0) {
+			LIT.remove(key);
+			return Glow.NONE;
+		}
+		return new Glow(intensity, lit.red());
 	}
 
 	/** Le plan du cercle géant, à plat au niveau du cercle central. */
