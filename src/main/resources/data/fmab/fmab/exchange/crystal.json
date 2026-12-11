@@ -30,6 +30,7 @@
     "#c:storage_blocks/lapis": 9,
     "#c:ores/lapis": 4,
     "#c:gems/prismarine": 1,
-    "minecraft:nether_quartz_ore": 1
+    "minecraft:nether_quartz_ore": 1,
+    "minecraft:trident": 64
   }
 }

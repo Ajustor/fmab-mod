@@ -108,6 +108,14 @@ class ExchangeTablesTest {
 				"huit larmes et un sable des âmes");
 	}
 
+	@Test
+	void aTridentIsARareCrystal() throws IOException {
+		// Sans recette, le trident n'avait aucune composition : le cercle l'ignorait. Arme des Noyés,
+		// on ne l'a qu'en les battant : il vaut cher, pour qu'on ne le recopie pas pour rien.
+		assertTrue(tagged("item", "crystal", "minecraft:trident"));
+		assertEquals(64, value("minecraft:trident"));
+	}
+
 	private static boolean tagged(String registry, String element, String id) throws IOException {
 		Path tag = TestGlyphs.resources().resolve("data/fmab/tags/" + registry + "/element/" + element + ".json");
 		return JsonParser.parseString(Files.readString(tag)).getAsJsonObject().getAsJsonArray("values")
