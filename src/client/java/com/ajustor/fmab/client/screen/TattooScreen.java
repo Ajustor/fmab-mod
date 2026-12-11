@@ -69,7 +69,7 @@ public class TattooScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		graphics.fill(left - 3, top - 3, left + WIDTH + 3, top + panelHeight + 3, EDGE);
 		graphics.fill(left, top, left + WIDTH, top + panelHeight, PAPER);
-		graphics.centeredText(font, title, left + WIDTH / 2, top + 6, INK);
+		Ink.centered(graphics, font, title, left + WIDTH / 2, top + 6, INK);
 		int y = top + 20;
 		Component intro = Component.translatable(state.engrave() ? "tattoo.fmab.engrave_intro" : "tattoo.fmab.intro");
 		for (FormattedCharSequence line : font.split(intro, WIDTH - 20)) {

@@ -1544,7 +1544,7 @@
   "key.fmab.design": "Design (object to recompose)",
   "design.fmab.title": "Design",
   "design.fmab.intro": "Think of the object to create: without a model on the circle, a Recompose circle makes this one.",
-  "design.fmab.search": "Search…",
+  "design.fmab.search": "Search… (@mod, $tag)",
   "design.fmab.forget": "Think of nothing",
   "design.fmab.empty": "You understand no object yet: break one down on a circle (its element + Decompose).",
   "design.fmab.current": "You are thinking of:",

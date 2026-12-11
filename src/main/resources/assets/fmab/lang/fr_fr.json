@@ -1544,7 +1544,7 @@
   "key.fmab.design": "Conception (objet à recomposer)",
   "design.fmab.title": "Conception",
   "design.fmab.intro": "Pensez à l'objet à créer : sans modèle sur le cercle, un cercle Recomposer fabrique celui-ci.",
-  "design.fmab.search": "Chercher…",
+  "design.fmab.search": "Chercher… (@mod, $tag)",
   "design.fmab.forget": "Ne penser à rien",
   "design.fmab.empty": "Vous ne comprenez encore aucun objet : décomposez-en un sur un cercle (son élément + Décomposer).",
   "design.fmab.current": "Vous pensez à :",

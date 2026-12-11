@@ -207,9 +207,34 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.runOnClient(mc -> ClientPlatform.get().send(RequestDesignsPayload.INSTANCE));
 			context.waitForScreen(DesignScreen.class);
 			context.takeScreenshot("recomposition_06_design_page");
+			// La recherche suit les règles de JEI : $tag, @mod, -exclure.
+			String found = context.computeOnClient(mc -> {
+				DesignScreen page = (DesignScreen) mc.gui.screen();
+				page.search("$pickaxes");
+				List<String> tagged = page.shownIds();
+				page.search("@minecraft -$pickaxes");
+				List<String> others = page.shownIds();
+				page.search("@fmab");
+				List<String> mod = page.shownIds();
+				page.search("$pickaxes");
+				return tagged.contains("minecraft:iron_pickaxe") + " " + tagged.contains("minecraft:trident") + " "
+						+ others.contains("minecraft:trident") + " " + others.contains("minecraft:iron_pickaxe") + " "
+						+ mod.stream().allMatch(id -> id.startsWith("fmab:"));
+			});
+			check(found.equals("true false true false true"),
+					"$pickaxes trouve la pioche, -$pickaxes le trident, @fmab rien de vanilla : " + found);
+			// Refermée puis rouverte, la page garde la recherche (le serveur n'ouvre la page qu'une fois par seconde).
+			context.setScreen(() -> null);
+			context.waitTicks(25);
+			context.runOnClient(mc -> ClientPlatform.get().send(RequestDesignsPayload.INSTANCE));
+			context.waitForScreen(DesignScreen.class);
+			List<String> kept = context.computeOnClient(mc -> ((DesignScreen) mc.gui.screen()).shownIds());
+			check(kept.contains("minecraft:iron_pickaxe") && !kept.contains("minecraft:trident"),
+					"la recherche $pickaxes devrait rester à la réouverture : " + kept);
+			context.runOnClient(mc -> ((DesignScreen) mc.gui.screen()).search(""));
 			context.runOnClient(mc -> ClientPlatform.get().send(new ChooseDesignPayload("minecraft:iron_pickaxe")));
 			sp.getConnection().waitForServerboundPackets();
-			context.waitTicks(2);
+			context.waitTicks(25);
 			context.runOnClient(mc -> ClientPlatform.get().send(RequestDesignsPayload.INSTANCE));
 			context.waitTicks(5);
 			context.takeScreenshot("recomposition_07_design_chosen");

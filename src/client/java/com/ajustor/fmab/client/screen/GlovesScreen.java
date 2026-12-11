@@ -55,7 +55,7 @@ public class GlovesScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		graphics.fill(left - 3, top - 3, left + PANEL_WIDTH + 3, top + PANEL_HEIGHT + 3, EDGE);
 		graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, PAPER);
-		graphics.centeredText(font, title, left + PANEL_WIDTH / 2, top + 6, INK);
+		Ink.centered(graphics, font, title, left + PANEL_WIDTH / 2, top + 6, INK);
 		Gloves gloves = minecraft == null || minecraft.player == null ? null
 				: FmabAttachments.GLOVES.get(minecraft.player);
 		if (gloves == null) {
@@ -87,7 +87,7 @@ public class GlovesScreen extends Screen {
 						CircleTextures.SIZE);
 			}
 		}
-		graphics.centeredText(font, Component.translatable("gloves.fmab.hint"), left + PANEL_WIDTH / 2,
+		Ink.centered(graphics, font, Component.translatable("gloves.fmab.hint"), left + PANEL_WIDTH / 2,
 				top + PANEL_HEIGHT - 40, FADED);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}

@@ -16,9 +16,10 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import com.ajustor.fmab.platform.Platform;
 import com.ajustor.fmab.platform.client.ClientPlatform;
+import com.ajustor.fmab.util.ItemSearch;
 
 /**
  * La page de conception : l'alchimiste choisit l'objet auquel il pense en recomposant, parmi ceux
@@ -38,8 +39,11 @@ public class DesignScreen extends Screen {
 	private static final int SLOT_BG = 0x30000000;
 	private static final int CHOSEN = 0xFF3D7AB8;
 
-	private record Design(ItemStack stack, String id, Map<String, Integer> cost) {
+	private record Design(ItemStack stack, String id, Map<String, Integer> cost, ItemSearch.Entry search) {
 	}
+
+	/** La dernière recherche : elle reste d'une ouverture à l'autre, jusqu'à ce qu'on quitte le monde. */
+	private static String remembered = "";
 
 	private final List<Design> all = new ArrayList<>();
 	private final List<Design> shown = new ArrayList<>();
@@ -55,10 +59,17 @@ public class DesignScreen extends Screen {
 		super(Component.translatable("design.fmab.title"));
 		for (OpenDesignsPayload.Entry entry : payload.entries()) {
 			BuiltInRegistries.ITEM.getOptional(Identifier.tryParse(entry.item())).ifPresent(item ->
-					all.add(new Design(new ItemStack(item), entry.item(), entry.cost())));
+					all.add(design(new ItemStack(item), entry.item(), entry.cost())));
 		}
 		all.sort((a, b) -> a.stack.getHoverName().getString().compareToIgnoreCase(b.stack.getHoverName().getString()));
 		current = payload.current();
+	}
+
+	private static Design design(ItemStack stack, String id, Map<String, Integer> cost) {
+		String mod = Identifier.parse(id).getNamespace();
+		List<String> tags = stack.getItem().builtInRegistryHolder().tags().map(t -> t.location().toString()).toList();
+		return new Design(stack, id, cost, new ItemSearch.Entry(stack.getHoverName().getString(), id, mod,
+				Platform.get().modName(mod), tags));
 	}
 
 	@Override
@@ -69,21 +80,41 @@ public class DesignScreen extends Screen {
 		search = addRenderableWidget(new EditBox(font, left + 10, searchY, COLUMNS * SLOT, 14,
 				Component.translatable("design.fmab.search")));
 		search.setHint(Component.translatable("design.fmab.search"));
-		search.setResponder(text -> filter());
+		search.setValue(remembered);
+		search.setResponder(text -> {
+			remembered = text;
+			filter();
+		});
 		addRenderableWidget(Button.builder(Component.translatable("design.fmab.forget"), b -> choose(""))
 				.bounds(left + WIDTH - 110, top + HEIGHT - 26, 100, 18).build());
 		filter();
 	}
 
 	private void filter() {
-		String text = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT);
+		// Les règles de JEI : @mod, $tag, -exclure, a | b.
+		var query = ItemSearch.parse(search == null ? "" : search.getValue());
 		shown.clear();
 		for (Design d : all) {
-			if (text.isEmpty() || d.stack.getHoverName().getString().toLowerCase(Locale.ROOT).contains(text)) {
+			if (query.test(d.search)) {
 				shown.add(d);
 			}
 		}
 		scroll = 0;
+	}
+
+	/** On quitte le monde : la prochaine partie commence sans recherche. */
+	public static void forget() {
+		remembered = "";
+	}
+
+	/** Tape une recherche, comme le joueur (pour les scènes de test). */
+	public void search(String text) {
+		search.setValue(text);
+	}
+
+	/** Les objets que la recherche laisse voir, dans l'ordre de la grille. */
+	public List<String> shownIds() {
+		return shown.stream().map(Design::id).toList();
 	}
 
 	private void choose(String id) {
@@ -114,7 +145,7 @@ public class DesignScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		graphics.fill(left - 3, top - 3, left + WIDTH + 3, top + HEIGHT + 3, EDGE);
 		graphics.fill(left, top, left + WIDTH, top + HEIGHT, PAPER);
-		graphics.centeredText(font, title, left + WIDTH / 2, top + 6, INK);
+		Ink.centered(graphics, font, title, left + WIDTH / 2, top + 6, INK);
 		int y = top + 18;
 		for (FormattedCharSequence line : font.split(Component.translatable("design.fmab.intro"), WIDTH - 20)) {
 			graphics.text(font, line, left + 10, y, FADED, false);

@@ -415,12 +415,12 @@ public class TreatiseScreen extends Screen {
 		graphics.fill(left, top, left + BOOK_WIDTH, top + BOOK_HEIGHT, PAPER);
 		Entry e = current();
 		if (e == null) {
-			graphics.centeredText(font, title, left + BOOK_WIDTH / 2, top + 12, INK);
+			Ink.centered(graphics, font, title, left + BOOK_WIDTH / 2, top + 12, INK);
 			for (Link link : links) {
 				boolean hovered = link.open() && link.contains(mouseX, mouseY);
 				if (!link.open() && link.contains(mouseX, mouseY)) {
 					// Ce qui manque pour lire un chapitre scellé, au pied du sommaire.
-					graphics.centeredText(font, sealedHint(treatise.chapters().get(link.chapter())), left + BOOK_WIDTH / 2,
+					Ink.centered(graphics, font, sealedHint(treatise.chapters().get(link.chapter())), left + BOOK_WIDTH / 2,
 							top + BOOK_HEIGHT - 36, FADED);
 				}
 				if (hovered) {
@@ -435,7 +435,7 @@ public class TreatiseScreen extends Screen {
 		} else {
 			Component chapter = numbered(e.chapter(),
 					Component.translatable(treatise.chapters().get(e.chapter()).titleKey()));
-			graphics.centeredText(font, chapter, left + BOOK_WIDTH / 2, top + 10, FADED);
+			Ink.centered(graphics, font, chapter, left + BOOK_WIDTH / 2, top + 10, FADED);
 			graphics.text(font, Component.literal((index + 1) + " / " + entries.size()),
 					left + BOOK_WIDTH / 2 - 10, top + BOOK_HEIGHT - 36, FADED, false);
 			if (e.glyph() != null) {

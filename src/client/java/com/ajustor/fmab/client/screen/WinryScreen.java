@@ -104,7 +104,7 @@ public class WinryScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		graphics.fill(left - 3, top - 3, left + WIDTH + 3, top + panelHeight + 3, EDGE);
 		graphics.fill(left, top, left + WIDTH, top + panelHeight, PAPER);
-		graphics.centeredText(font, title, left + WIDTH / 2, top + 6, INK);
+		Ink.centered(graphics, font, title, left + WIDTH / 2, top + 6, INK);
 		int y = top + 20;
 		for (FormattedCharSequence line : font.split(Component.translatable("entity.fmab.winry.greeting"), WIDTH - 20)) {
 			graphics.text(font, line, left + 10, y, FADED, false);

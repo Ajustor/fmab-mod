@@ -77,7 +77,7 @@ public class TruthScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		graphics.fill(left - 2, top - 2, left + WIDTH + 2, top + HEIGHT + 2, EDGE);
 		graphics.fill(left, top, left + WIDTH, top + HEIGHT, PAPER);
-		graphics.centeredText(font, title, left + WIDTH / 2, top + 8, INK);
+		Ink.centered(graphics, font, title, left + WIDTH / 2, top + 8, INK);
 		Component text = switch (state.mode()) {
 			case OpenTruthPayload.RETURNING -> Component.translatable("truth.fmab.reopen.offer");
 			case OpenTruthPayload.STAYING -> Component.translatable("truth.fmab.stay.offer");

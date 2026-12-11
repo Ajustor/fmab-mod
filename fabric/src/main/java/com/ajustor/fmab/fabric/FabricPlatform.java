@@ -35,6 +35,11 @@ public final class FabricPlatform implements Platform {
 	}
 
 	@Override
+	public String modName(String modId) {
+		return FabricLoader.getInstance().getModContainer(modId).map(m -> m.getMetadata().getName()).orElse(modId);
+	}
+
+	@Override
 	public DataSlots dataSlots() {
 		return dataSlots;
 	}
