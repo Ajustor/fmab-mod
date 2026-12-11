@@ -223,8 +223,9 @@ public class RecompositionScenes implements FabricClientGameTest {
 			});
 			check(found.equals("true false true false true"),
 					"$pickaxes trouve la pioche, -$pickaxes le trident, @fmab rien de vanilla : " + found);
-			// Refermée puis rouverte, la page garde la recherche.
+			// Refermée puis rouverte, la page garde la recherche (le serveur n'ouvre la page qu'une fois par seconde).
 			context.setScreen(() -> null);
+			context.waitTicks(25);
 			context.runOnClient(mc -> ClientPlatform.get().send(RequestDesignsPayload.INSTANCE));
 			context.waitForScreen(DesignScreen.class);
 			List<String> kept = context.computeOnClient(mc -> ((DesignScreen) mc.gui.screen()).shownIds());
@@ -233,7 +234,7 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.runOnClient(mc -> ((DesignScreen) mc.gui.screen()).search(""));
 			context.runOnClient(mc -> ClientPlatform.get().send(new ChooseDesignPayload("minecraft:iron_pickaxe")));
 			sp.getConnection().waitForServerboundPackets();
-			context.waitTicks(2);
+			context.waitTicks(25);
 			context.runOnClient(mc -> ClientPlatform.get().send(RequestDesignsPayload.INSTANCE));
 			context.waitTicks(5);
 			context.takeScreenshot("recomposition_07_design_chosen");
