@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "crystal": 96,
+    "flesh": 32
+  },
+  "values": {
+    "minecraft:totem_of_undying": 128
+  }
+}

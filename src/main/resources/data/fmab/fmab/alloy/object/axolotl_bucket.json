@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "iron": 27,
+    "water": 1,
+    "flesh": 8
+  },
+  "values": {
+    "minecraft:axolotl_bucket": 36
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "flesh": 20,
+    "calcium": 8,
+    "sulfur": 4
+  },
+  "values": {
+    "minecraft:creeper_head": 32
+  }
+}

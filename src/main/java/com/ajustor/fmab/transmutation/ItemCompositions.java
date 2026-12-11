@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -21,6 +22,9 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ConcretePowderBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -44,6 +48,8 @@ public final class ItemCompositions {
 			"wood", "fiber", "plant", "flesh");
 	/** Profondeur des recettes : un objet fait d'objets faits d'objets… */
 	private static final int PASSES = 12;
+	/** Tours de transformations du monde : un cuivre oxydé, puis ce qu'on taille dans ce cuivre… */
+	private static final int WORLD_PASSES = 4;
 	/**
 	 * Ce que rend une décomposition, élément par élément : les matières de base, de la plus lourde à
 	 * la plus légère (on rend un lingot plutôt que neuf pépites). Un élément absent d'ici (le zinc
@@ -168,10 +174,58 @@ public final class ItemCompositions {
 			units = units(base);
 			Map<Item, Composition> known = new HashMap<>(alloys(level));
 			known.putAll(base);
-			cache = Composition.compute(known, recipes(recipes), PASSES);
+			List<Composition.Recipe<Item>> recipeList = recipes(recipes);
+			cache = Composition.compute(known, recipeList, PASSES);
+			// Ce que le monde fait sans recette vaut ce dont il vient ; ce qu'on en fabrique suit.
+			for (int pass = 0; pass < WORLD_PASSES; pass++) {
+				Map<Item, Composition> transformed = transformed(cache);
+				if (transformed.isEmpty()) {
+					break;
+				}
+				known.putAll(transformed);
+				cache = Composition.compute(known, recipeList, PASSES);
+			}
 			cachedFor = recipes;
 		}
 		return cache;
+	}
+
+	/**
+	 * Les objets que le monde transforme sans recette, et qui n'ont pas encore de composition : ils
+	 * valent ce dont ils viennent. Le cuivre oxydé vaut le cuivre neuf ; le béton, sa poudre prise
+	 * dans l'eau.
+	 */
+	private static Map<Item, Composition> transformed(Map<Item, Composition> known) {
+		Map<Item, Composition> out = new HashMap<>();
+		for (Item item : BuiltInRegistries.ITEM) {
+			if (known.containsKey(item)) {
+				continue;
+			}
+			origin(item).map(known::get).ifPresent(composition -> out.put(item, composition));
+		}
+		return out;
+	}
+
+	/** Ce dont le monde a fait cet objet, sans recette. */
+	private static Optional<Item> origin(Item item) {
+		if (!(item instanceof BlockItem blockItem)) {
+			return Optional.empty();
+		}
+		Block block = blockItem.getBlock();
+		Block fresh = WeatheringCopper.getFirst(block);
+		if (fresh != block) {
+			return Optional.of(fresh.asItem());
+		}
+		Identifier id = BuiltInRegistries.ITEM.getKey(item);
+		return powder(id.getPath())
+				.flatMap(path -> BuiltInRegistries.BLOCK.getOptional(id.withPath(path)))
+				.filter(ConcretePowderBlock.class::isInstance)
+				.map(Block::asItem);
+	}
+
+	/** La poudre dont un béton est fait, d'après son nom : {@code white_concrete} → {@code white_concrete_powder}. */
+	static Optional<String> powder(String path) {
+		return path.endsWith("_concrete") ? Optional.of(path + "_powder") : Optional.empty();
 	}
 
 	/** Les matières de base : un élément (tag {@code fmab:element/…}) et une valeur d'échange. */
@@ -271,18 +325,36 @@ public final class ItemCompositions {
 				continue;
 			}
 			List<List<Item>> ingredients = new ArrayList<>();
+			List<Item> returned = new ArrayList<>();
 			for (Ingredient ingredient : recipe.placementInfo().ingredients()) {
 				List<Item> options = ingredient.items().map(Holder::value).toList();
 				if (!options.isEmpty() && options.stream().allMatch(i -> i.builtInRegistryHolder().is(CATALYSTS))) {
 					continue;
 				}
 				ingredients.add(options);
+				remainder(options).ifPresent(returned::add);
 			}
-			out.add(new Composition.Recipe<>(ingredients, result.get().getItem(), result.get().getCount()));
+			out.add(new Composition.Recipe<>(ingredients, result.get().getItem(), result.get().getCount(), returned));
 		}
 		// Un ordre stable : la même partie donne les mêmes valeurs d'un lancement à l'autre.
 		out.sort(Comparator.comparing(r -> BuiltInRegistries.ITEM.getKey(r.result()).toString()));
 		return out;
+	}
+
+	/**
+	 * Ce que l'établi rend d'un ingrédient (le seau d'un seau de lait), quand toutes ses formes rendent
+	 * la même chose : le gâteau ne contient pas les seaux, que l'artisan garde.
+	 */
+	private static Optional<Item> remainder(List<Item> options) {
+		if (options.isEmpty()) {
+			return Optional.empty();
+		}
+		Optional<Item> first = remainderOf(options.getFirst());
+		return first.isPresent() && options.stream().allMatch(i -> remainderOf(i).equals(first)) ? first : Optional.empty();
+	}
+
+	private static Optional<Item> remainderOf(Item item) {
+		return Optional.ofNullable(item.getCraftingRemainder()).map(t -> t.item().value());
 	}
 
 	private static Optional<ItemStack> stackOf(SlotDisplay display) {

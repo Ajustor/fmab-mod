@@ -21,6 +21,8 @@
     "#c:cobblestones": 1,
     "#c:sands": 1,
     "#c:gravels": 1,
-    "#c:obsidians": 8
+    "#c:obsidians": 8,
+    "minecraft:crimson_nylium": 1,
+    "minecraft:warped_nylium": 1
   }
 }

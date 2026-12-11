@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "earth": 4,
+    "gold": 2
+  },
+  "values": {
+    "minecraft:gilded_blackstone": 6
+  }
+}

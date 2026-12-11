@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "iron": 36,
+    "plant": 8,
+    "mercury": 1
+  },
+  "values": {
+    "minecraft:taiga_village_map": 45
+  }
+}

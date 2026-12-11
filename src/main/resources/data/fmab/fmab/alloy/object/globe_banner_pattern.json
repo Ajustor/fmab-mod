@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "crystal": 15,
+    "plant": 1
+  },
+  "values": {
+    "minecraft:globe_banner_pattern": 16
+  }
+}

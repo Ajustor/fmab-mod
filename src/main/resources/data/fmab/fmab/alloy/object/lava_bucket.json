@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "iron": 27,
+    "earth": 2,
+    "sulfur": 1
+  },
+  "values": {
+    "minecraft:lava_bucket": 30
+  }
+}

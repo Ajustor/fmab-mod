@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "flesh": 24,
+    "calcium": 8
+  },
+  "values": {
+    "minecraft:zombie_head": 32
+  }
+}

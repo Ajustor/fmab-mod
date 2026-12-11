@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "flesh": 4,
+    "calcium": 2
+  },
+  "values": {
+    "minecraft:turtle_egg": 6
+  }
+}

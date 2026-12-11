@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "flesh": 32,
+    "calcium": 8,
+    "plant": 8
+  },
+  "values": {
+    "minecraft:sniffer_egg": 48
+  }
+}

@@ -22,6 +22,9 @@
     "minecraft:honey_bottle",
     "minecraft:fermented_spider_eye",
     "minecraft:magma_cream",
-    "minecraft:dried_ghast"
+    "minecraft:dried_ghast",
+    "minecraft:ochre_froglight",
+    "minecraft:verdant_froglight",
+    "minecraft:pearlescent_froglight"
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "flesh": 16,
+    "crystal": 15,
+    "earth": 1
+  },
+  "values": {
+    "minecraft:ominous_bottle": 32
+  }
+}

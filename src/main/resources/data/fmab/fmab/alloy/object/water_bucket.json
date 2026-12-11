@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "iron": 27,
+    "water": 1
+  },
+  "values": {
+    "minecraft:water_bucket": 28
+  }
+}

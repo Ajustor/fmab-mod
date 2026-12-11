@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "flesh": 192,
+    "fiber": 64
+  },
+  "values": {
+    "minecraft:elytra": 256
+  }
+}

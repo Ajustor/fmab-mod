@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "carbon": 48,
+    "crystal": 16
+  },
+  "values": {
+    "minecraft:music_disc_pigstep": 64
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "calcium": 24,
+    "flesh": 8
+  },
+  "values": {
+    "minecraft:skeleton_skull": 32
+  }
+}

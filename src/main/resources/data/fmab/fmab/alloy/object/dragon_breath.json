@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "flesh": 15,
+    "earth": 1
+  },
+  "values": {
+    "minecraft:dragon_breath": 16
+  }
+}

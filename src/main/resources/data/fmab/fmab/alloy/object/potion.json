@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "water": 2,
+    "earth": 1,
+    "plant": 1
+  },
+  "values": {
+    "minecraft:potion": 4
+  }
+}

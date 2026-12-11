@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "crystal": 256,
+    "flesh": 192
+  },
+  "values": {
+    "minecraft:nether_star": 448
+  }
+}

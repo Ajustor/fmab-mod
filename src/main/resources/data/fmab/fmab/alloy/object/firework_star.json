@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "sulfur": 2,
+    "plant": 1
+  },
+  "values": {
+    "minecraft:firework_star": 3
+  }
+}

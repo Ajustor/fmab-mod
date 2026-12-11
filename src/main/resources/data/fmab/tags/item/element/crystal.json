@@ -84,6 +84,10 @@
       "id": "#c:silicon",
       "required": false
     },
-    "minecraft:trident"
+    "minecraft:trident",
+    "minecraft:small_amethyst_bud",
+    "minecraft:medium_amethyst_bud",
+    "minecraft:large_amethyst_bud",
+    "minecraft:amethyst_cluster"
   ]
 }

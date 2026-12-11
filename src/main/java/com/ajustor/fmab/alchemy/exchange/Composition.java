@@ -84,6 +84,13 @@ public record Composition(Map<String, Double> masses) {
 		return new Composition(sum);
 	}
 
+	/** Ce qui reste quand on retire {@code other} : jamais moins que rien, élément par élément. */
+	private Composition minus(Composition other) {
+		Map<String, Double> rest = new HashMap<>(masses);
+		other.masses.forEach((element, mass) -> rest.computeIfPresent(element, (e, m) -> m - mass > 1e-9 ? m - mass : null));
+		return new Composition(rest);
+	}
+
 	private Composition divided(int count) {
 		Map<String, Double> out = new HashMap<>();
 		masses.forEach((element, mass) -> out.put(element, mass / count));
@@ -92,9 +99,13 @@ public record Composition(Map<String, Double> masses) {
 
 	/**
 	 * Une recette : des ingrédients (chacun accepte plusieurs objets, comme « n'importe quelle
-	 * planche »), un résultat et sa quantité.
+	 * planche »), un résultat et sa quantité, et ce qu'elle rend à l'artisan (le seau vide d'un seau
+	 * de lait) : cela n'entre pas dans l'objet.
 	 */
-	public record Recipe<K>(List<List<K>> ingredients, K result, int count) {
+	public record Recipe<K>(List<List<K>> ingredients, K result, int count, List<K> returned) {
+		public Recipe(List<List<K>> ingredients, K result, int count) {
+			this(ingredients, result, count, List.of());
+		}
 	}
 
 	/**
@@ -142,6 +153,12 @@ public record Composition(Map<String, Double> masses) {
 				return Optional.empty();
 			}
 			total = total.plus(cheapest.get());
+		}
+		for (K back : recipe.returned()) {
+			Composition given = values.get(back);
+			if (given != null) {
+				total = total.minus(given);
+			}
 		}
 		return total.masses.isEmpty() ? Optional.empty() : Optional.of(total);
 	}

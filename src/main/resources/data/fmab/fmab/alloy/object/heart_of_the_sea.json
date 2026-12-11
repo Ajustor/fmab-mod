@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "crystal": 192,
+    "calcium": 64
+  },
+  "values": {
+    "minecraft:heart_of_the_sea": 256
+  }
+}

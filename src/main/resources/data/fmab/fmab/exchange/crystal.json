@@ -31,6 +31,10 @@
     "#c:ores/lapis": 4,
     "#c:gems/prismarine": 1,
     "minecraft:nether_quartz_ore": 1,
-    "minecraft:trident": 64
+    "minecraft:trident": 64,
+    "minecraft:small_amethyst_bud": 1,
+    "minecraft:medium_amethyst_bud": 2,
+    "minecraft:large_amethyst_bud": 3,
+    "minecraft:amethyst_cluster": 4
   }
 }

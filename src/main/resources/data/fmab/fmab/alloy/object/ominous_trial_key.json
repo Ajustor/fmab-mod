@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "crystal": 24,
+    "copper": 9,
+    "iron": 3
+  },
+  "values": {
+    "minecraft:ominous_trial_key": 36
+  }
+}
