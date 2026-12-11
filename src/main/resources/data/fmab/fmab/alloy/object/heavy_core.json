@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "iron": 288,
+    "netherite": 36
+  },
+  "values": {
+    "minecraft:heavy_core": 324
+  }
+}

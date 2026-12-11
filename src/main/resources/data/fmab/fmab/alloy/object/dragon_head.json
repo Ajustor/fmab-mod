@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "flesh": 128,
+    "calcium": 96
+  },
+  "values": {
+    "minecraft:dragon_head": 224
+  }
+}

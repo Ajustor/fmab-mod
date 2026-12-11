@@ -83,6 +83,17 @@
     "minecraft:bush",
     "minecraft:firefly_bush",
     "minecraft:short_dry_grass",
-    "minecraft:tall_dry_grass"
+    "minecraft:tall_dry_grass",
+    "minecraft:brown_mushroom_block",
+    "minecraft:red_mushroom_block",
+    "minecraft:mushroom_stem",
+    "minecraft:carved_pumpkin",
+    "minecraft:nether_sprouts",
+    "minecraft:pale_moss_block",
+    "minecraft:pale_hanging_moss",
+    "minecraft:warped_wart_block",
+    "minecraft:shroomlight",
+    "minecraft:poisonous_potato",
+    "minecraft:stripped_bamboo_block"
   ]
 }

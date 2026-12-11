@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "iron": 27,
+    "water": 1,
+    "flesh": 1
+  },
+  "values": {
+    "minecraft:tadpole_bucket": 29
+  }
+}

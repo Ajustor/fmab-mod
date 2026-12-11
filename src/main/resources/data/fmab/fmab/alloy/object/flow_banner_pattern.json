@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "crystal": 31,
+    "plant": 1
+  },
+  "values": {
+    "minecraft:flow_banner_pattern": 32
+  }
+}

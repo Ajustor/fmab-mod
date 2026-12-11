@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "copper": 81,
+    "plant": 4
+  },
+  "values": {
+    "minecraft:copper_golem_statue": 85
+  }
+}

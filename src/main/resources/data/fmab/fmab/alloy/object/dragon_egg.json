@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "flesh": 1536,
+    "calcium": 512
+  },
+  "values": {
+    "minecraft:dragon_egg": 2048
+  }
+}

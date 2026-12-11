@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "iron": 36,
+    "plant": 8,
+    "mercury": 1
+  },
+  "values": {
+    "minecraft:buried_ancient_city_map": 45
+  }
+}

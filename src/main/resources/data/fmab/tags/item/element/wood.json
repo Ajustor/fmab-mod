@@ -1,6 +1,7 @@
 {
   "values": [
     "#minecraft:planks",
-    "#minecraft:logs"
+    "#minecraft:logs",
+    "minecraft:mangrove_roots"
   ]
 }

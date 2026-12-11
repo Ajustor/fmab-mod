@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "crystal": 9,
+    "fiber": 4,
+    "plant": 3
+  },
+  "values": {
+    "minecraft:enchanted_book": 16
+  }
+}

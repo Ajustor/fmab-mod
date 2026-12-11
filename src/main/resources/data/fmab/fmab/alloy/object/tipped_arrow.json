@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "flesh": 2,
+    "earth": 1,
+    "wood": 1
+  },
+  "values": {
+    "minecraft:tipped_arrow": 4
+  }
+}

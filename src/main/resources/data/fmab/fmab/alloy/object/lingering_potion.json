@@ -1,0 +1,12 @@
+{
+  "parts": {
+    "flesh": 15,
+    "water": 2,
+    "earth": 2,
+    "plant": 1,
+    "sulfur": 1
+  },
+  "values": {
+    "minecraft:lingering_potion": 21
+  }
+}

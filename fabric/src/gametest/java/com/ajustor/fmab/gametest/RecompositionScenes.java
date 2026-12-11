@@ -49,6 +49,10 @@ import com.ajustor.fmab.platform.client.ClientPlatform;
  * vérifiée et capturée.
  */
 public class RecompositionScenes implements FabricClientGameTest {
+	/** Les objets d'administration, introuvables en survie : rien à comprendre ni à recopier. */
+	private static final net.minecraft.tags.TagKey<Item> NO_COMPOSITION = net.minecraft.tags.TagKey.create(
+			net.minecraft.core.registries.Registries.ITEM, com.ajustor.fmab.Fmab.id("no_composition"));
+
 	private static final BlockPos CIRCLE = new BlockPos(0, -60, 2);
 
 	@Override
@@ -72,6 +76,27 @@ public class RecompositionScenes implements FabricClientGameTest {
 				p.getInventory().clearContent();
 				return null;
 			});
+
+			// 0. Tout objet qu'on peut avoir en survie a une composition : on peut le comprendre et le
+			// recopier. Seuls les objets d'administration (tag fmab:no_composition) et les œufs n'en ont pas.
+			List<String> uncomposed = server(context, sp, (level, p) -> net.minecraft.core.registries.BuiltInRegistries.ITEM
+					.stream()
+					.filter(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).getNamespace().equals("minecraft"))
+					.filter(i -> i != Items.AIR && !(i instanceof net.minecraft.world.item.SpawnEggItem)
+							&& !new ItemStack(i).is(NO_COMPOSITION))
+					.filter(i -> com.ajustor.fmab.transmutation.ItemCompositions.of(level, i).isEmpty())
+					.map(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i).toString())
+					.toList());
+			check(uncomposed.isEmpty(), "ces objets n'ont aucune composition : " + uncomposed);
+			// Le gâteau rend ses seaux : il ne contient que le lait. Le cuivre oxydé vaut le cuivre neuf.
+			String worlds = server(context, sp, (level, p) -> {
+				var cake = com.ajustor.fmab.transmutation.ItemCompositions.of(level, Items.CAKE).orElseThrow();
+				var exposed = com.ajustor.fmab.transmutation.ItemCompositions.of(level, item("minecraft:weathered_copper")).orElseThrow();
+				var fresh = com.ajustor.fmab.transmutation.ItemCompositions.of(level, item("minecraft:copper_block")).orElseThrow();
+				return cake.masses().containsKey("iron") + " " + exposed.equals(fresh);
+			});
+			check(worlds.equals("false true"),
+					"le gâteau sans le fer des seaux, le cuivre oxydé au prix du neuf (fer dans le gâteau, même cuivre) : " + worlds);
 			context.runOnClient(mc -> {
 				RenderShowcase.hideGui(mc, false);
 				mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -422,6 +447,10 @@ public class RecompositionScenes implements FabricClientGameTest {
 	@FunctionalInterface
 	private interface OnServer<T> {
 		T run(ServerLevel level, ServerPlayer player);
+	}
+
+	private static Item item(String id) {
+		return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(id));
 	}
 
 	private static <T> T server(ClientGameTestContext context, TestSingleplayerContext sp, OnServer<T> action) {

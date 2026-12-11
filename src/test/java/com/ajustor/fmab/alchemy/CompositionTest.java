@@ -45,6 +45,19 @@ class CompositionTest {
 	}
 
 	@Test
+	void whatTheRecipeGivesBackIsNotInTheObject() {
+		// Le gâteau rend ses seaux : il ne contient que le lait. Sinon, le défaire rendrait du fer gratuit.
+		Map<String, Composition> base = Map.of(
+				"bucket", Composition.of("iron", 27),
+				"milk_bucket", new Composition(Map.of("iron", 27.0, "flesh", 1.0)),
+				"wheat", Composition.of("plant", 1));
+		var values = Composition.compute(base, List.of(new Composition.Recipe<>(
+				List.of(List.of("milk_bucket"), List.of("milk_bucket"), List.of("wheat")), "cake", 1,
+				List.of("bucket", "bucket"))), 8);
+		assertEquals(Map.of("flesh", 2, "plant", 1), values.get("cake").cost());
+	}
+
+	@Test
 	void anIngredientWithoutValueLeavesTheObjectWithoutOne() {
 		var values = Composition.compute(BASE, List.of(
 				recipe("bow", 1, List.of("stick"), List.of("string")),

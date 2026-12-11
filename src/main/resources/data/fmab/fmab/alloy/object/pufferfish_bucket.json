@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "iron": 27,
+    "water": 1,
+    "flesh": 2
+  },
+  "values": {
+    "minecraft:pufferfish_bucket": 30
+  }
+}

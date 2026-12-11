@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "calcium": 48,
+    "carbon": 16
+  },
+  "values": {
+    "minecraft:wither_skeleton_skull": 64
+  }
+}

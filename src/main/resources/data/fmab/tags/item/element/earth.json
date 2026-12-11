@@ -43,6 +43,8 @@
     {
       "id": "#c:obsidians",
       "required": false
-    }
+    },
+    "minecraft:crimson_nylium",
+    "minecraft:warped_nylium"
   ]
 }

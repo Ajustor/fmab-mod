@@ -12,6 +12,8 @@
     "#minecraft:wool": 4,
     "minecraft:leather": 4,
     "minecraft:feather": 1,
-    "minecraft:rabbit_hide": 1
+    "minecraft:rabbit_hide": 1,
+    "minecraft:mangrove_roots": 4,
+    "minecraft:cobweb": 2
   }
 }

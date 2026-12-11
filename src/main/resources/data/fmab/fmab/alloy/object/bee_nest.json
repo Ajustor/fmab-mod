@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "wood": 6,
+    "plant": 3
+  },
+  "values": {
+    "minecraft:bee_nest": 9
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "iron": 27,
+    "water": 1,
+    "sulfur": 4
+  },
+  "values": {
+    "minecraft:sulfur_cube_bucket": 32
+  }
+}

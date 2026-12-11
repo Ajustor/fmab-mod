@@ -17,6 +17,9 @@
     "minecraft:honey_bottle": 3,
     "minecraft:fermented_spider_eye": 2,
     "minecraft:magma_cream": 2,
-    "minecraft:dried_ghast": 65
+    "minecraft:dried_ghast": 65,
+    "minecraft:ochre_froglight": 3,
+    "minecraft:verdant_froglight": 3,
+    "minecraft:pearlescent_froglight": 3
   }
 }

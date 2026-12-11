@@ -1,0 +1,11 @@
+{
+  "parts": {
+    "water": 2,
+    "earth": 1,
+    "plant": 1,
+    "sulfur": 1
+  },
+  "values": {
+    "minecraft:splash_potion": 5
+  }
+}

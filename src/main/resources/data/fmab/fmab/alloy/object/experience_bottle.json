@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "crystal": 7,
+    "earth": 1
+  },
+  "values": {
+    "minecraft:experience_bottle": 8
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "fiber": 5,
+    "plant": 3,
+    "flesh": 1
+  },
+  "values": {
+    "minecraft:written_book": 9
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "iron": 27,
+    "flesh": 1
+  },
+  "values": {
+    "minecraft:milk_bucket": 28
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parts": {
+    "flesh": 16,
+    "water": 1
+  },
+  "values": {
+    "minecraft:wet_sponge": 17
+  }
+}
