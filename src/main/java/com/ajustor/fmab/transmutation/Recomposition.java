@@ -1,6 +1,7 @@
 package com.ajustor.fmab.transmutation;
 
 import com.ajustor.fmab.alchemy.exchange.Composition;
+import com.ajustor.fmab.alchemy.exchange.ContentCost;
 import com.ajustor.fmab.network.OpenDesignsPayload;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.stone.LivingStone;
@@ -208,7 +209,8 @@ public final class Recomposition {
 			return Optional.empty();
 		}
 		Item item = target.get();
-		ItemStack shown = new ItemStack(item);
+		// Le modèle donne aussi son contenu : les enchantements du livre, la mélodie de la corne, la potion.
+		ItemStack shown = withContents(new ItemStack(item), model.map(ItemEntity::getItem).orElse(null));
 		Optional<Composition> found = composition(level, item);
 		if (found.isEmpty()) {
 			return Optional.empty();
@@ -242,7 +244,11 @@ public final class Recomposition {
 			}
 			return Optional.of(Effects.Result.DONE);
 		}
-		Map<String, Integer> cost = composition.cost();
+		Map<String, Integer> cost = new LinkedHashMap<>(composition.cost());
+		int contents = contentCost(shown);
+		if (contents > 0) {
+			cost.merge(CONTENT_ELEMENT, contents, Integer::sum);
+		}
 		Map<String, MaterialPool> pools = new LinkedHashMap<>();
 		MutableComponent missing = Component.empty();
 		boolean enough = true;
@@ -288,6 +294,57 @@ public final class Recomposition {
 			GoldTransmutation.copied(ctx, composition, shown, copies);
 		}
 		return Optional.of(Effects.Result.DONE);
+	}
+
+	/** La matière de ce qu'on recopie dans un objet (enchantements, effets) : le cristal. */
+	private static final String CONTENT_ELEMENT = "crystal";
+
+	/**
+	 * Ce que la copie reprend du modèle : enchantements, enchantements d'un livre, mélodie d'une corne,
+	 * potion, feu d'artifice. Jamais une carte ni un livre écrit (on ne copie pas ce qu'un autre a
+	 * tracé), ni un nom, ni l'usure.
+	 */
+	static ItemStack withContents(ItemStack made, @Nullable ItemStack model) {
+		if (model == null || model.getItem() != made.getItem()) {
+			return made;
+		}
+		keep(made, model, DataComponents.ENCHANTMENTS);
+		keep(made, model, DataComponents.STORED_ENCHANTMENTS);
+		keep(made, model, DataComponents.INSTRUMENT);
+		keep(made, model, DataComponents.POTION_CONTENTS);
+		keep(made, model, DataComponents.FIREWORKS);
+		keep(made, model, DataComponents.FIREWORK_EXPLOSION);
+		return made;
+	}
+
+	private static <T> void keep(ItemStack made, ItemStack model, net.minecraft.core.component.DataComponentType<T> type) {
+		T value = model.get(type);
+		if (value != null) {
+			made.set(type, value);
+		}
+	}
+
+	/** Le cristal que coûte, en plus de l'objet, ce qu'on y recopie (voir {@link ContentCost}). */
+	static int contentCost(ItemStack made) {
+		int cost = 0;
+		for (var type : List.of(DataComponents.ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS)) {
+			var enchantments = made.get(type);
+			if (enchantments == null) {
+				continue;
+			}
+			for (var entry : enchantments.entrySet()) {
+				var holder = entry.getKey();
+				cost += ContentCost.enchantment(entry.getIntValue(), holder.value().getAnvilCost(),
+						holder.is(net.minecraft.tags.EnchantmentTags.TREASURE));
+			}
+		}
+		var potion = made.get(DataComponents.POTION_CONTENTS);
+		if (potion != null) {
+			for (var effect : potion.getAllEffects()) {
+				cost += ContentCost.effect(effect.getAmplifier(), effect.getDuration(), effect.isInfiniteDuration());
+			}
+		}
+		return cost;
 	}
 
 	/** On porte ou l'on est une Pierre philosophale : la matière se crée de toutes pièces. */
