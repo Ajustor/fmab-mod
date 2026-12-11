@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.43.0 — 2026-12-11
+
+### New features
+
+- The design page search works like JEI: @mod, $tag, -exclude, a | b; the search is kept until you leave the world.
+- The titles of the design page, the treatise, the knowledge page and the other paper screens are now crisp instead of blurry.
+- Recomposing from a model also copies its contents (a book's enchantments, a potion, a horn's melody), paid in crystal by level and rarity.
 ## 1.42.0 — 2026-12-11
 
 ### New features

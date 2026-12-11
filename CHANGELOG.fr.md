@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.43.0 — 2026-12-11
+
+### Nouveautés
+
+- La page de conception se cherche comme dans JEI : @mod, $tag, -exclure, a | b ; la recherche reste jusqu'à ce qu'on quitte le monde.
+- Les titres de la page de conception, du traité, des connaissances et des autres pages de papier s'affichent nets au lieu d'être flous.
+- Recomposer d'après un modèle recopie aussi son contenu (enchantements d'un livre, potion, mélodie d'une corne), qui se paie en cristal selon le niveau et la rareté.
 ## 1.42.0 — 2026-12-11
 
 ### Nouveautés
