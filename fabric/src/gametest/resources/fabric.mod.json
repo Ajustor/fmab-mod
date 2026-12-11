@@ -68,6 +68,7 @@
 			"com.ajustor.fmab.gametest.WornScenes",
 			"com.ajustor.fmab.gametest.GateReturnScenes",
 			"com.ajustor.fmab.gametest.LightningScenes",
+			"com.ajustor.fmab.gametest.StoneProjectileScenes",
 			"com.ajustor.fmab.gametest.GreatCircleScenes"
 		]
 	},

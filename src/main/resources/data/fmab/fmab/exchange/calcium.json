@@ -10,6 +10,11 @@
     "minecraft:turtle_scute": 4,
     "minecraft:armadillo_scute": 4,
     "#c:bones": 3,
-    "#c:dusts/salt": 1
+    "#c:dusts/salt": 1,
+    "minecraft:sculk": 1,
+    "minecraft:sculk_vein": 1,
+    "minecraft:sculk_sensor": 4,
+    "minecraft:sculk_shrieker": 4,
+    "minecraft:sculk_catalyst": 9
   }
 }

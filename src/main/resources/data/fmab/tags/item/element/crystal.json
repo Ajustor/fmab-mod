@@ -83,6 +83,7 @@
     {
       "id": "#c:silicon",
       "required": false
-    }
+    },
+    "minecraft:trident"
   ]
 }

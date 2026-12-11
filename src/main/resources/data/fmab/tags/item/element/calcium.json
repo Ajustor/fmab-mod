@@ -15,6 +15,11 @@
     {
       "id": "#c:dusts/salt",
       "required": false
-    }
+    },
+    "minecraft:sculk",
+    "minecraft:sculk_vein",
+    "minecraft:sculk_sensor",
+    "minecraft:sculk_shrieker",
+    "minecraft:sculk_catalyst"
   ]
 }

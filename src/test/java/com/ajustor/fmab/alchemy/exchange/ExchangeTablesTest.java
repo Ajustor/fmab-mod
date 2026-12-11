@@ -89,6 +89,40 @@ class ExchangeTablesTest {
 	}
 
 	@Test
+	void sculkIsCalcium() throws IOException {
+		// Sans recette ni table, la sculk n'avait aucun élément : le cercle l'ignorait.
+		for (String id : List.of("minecraft:sculk", "minecraft:sculk_vein", "minecraft:sculk_sensor",
+				"minecraft:sculk_shrieker", "minecraft:sculk_catalyst")) {
+			assertTrue(tagged("item", "calcium", id), id + " devrait être de la chaux");
+			assertTrue(tagged("block", "calcium", id), id + " posé devrait être de la chaux");
+			assertTrue(value(id) > 0);
+		}
+	}
+
+	@Test
+	void aDriedGhastIsFleshWorthItsRecipe() throws IOException {
+		// Organique : de la chair, pas le cristal de ses larmes. Il vaut tout de même ce qu'il coûte.
+		assertTrue(tagged("item", "flesh", "minecraft:dried_ghast"));
+		assertTrue(tagged("block", "flesh", "minecraft:dried_ghast"), "posé, il se défait aussi");
+		assertEquals(8 * value("minecraft:ghast_tear") + value("minecraft:soul_sand"), value("minecraft:dried_ghast"),
+				"huit larmes et un sable des âmes");
+	}
+
+	@Test
+	void aTridentIsARareCrystal() throws IOException {
+		// Sans recette, le trident n'avait aucune composition : le cercle l'ignorait. Arme des Noyés,
+		// on ne l'a qu'en les battant : il vaut cher, pour qu'on ne le recopie pas pour rien.
+		assertTrue(tagged("item", "crystal", "minecraft:trident"));
+		assertEquals(64, value("minecraft:trident"));
+	}
+
+	private static boolean tagged(String registry, String element, String id) throws IOException {
+		Path tag = TestGlyphs.resources().resolve("data/fmab/tags/" + registry + "/element/" + element + ".json");
+		return JsonParser.parseString(Files.readString(tag)).getAsJsonObject().getAsJsonArray("values")
+				.toString().contains("\"" + id + "\"");
+	}
+
+	@Test
 	void goldenFoodsTakeTheirGoldFromTheirRecipes() throws IOException {
 		// Rangées parmi les fruits et légumes, elles vaudraient une plante : un blé ferait une pomme dorée.
 		Path tag = TestGlyphs.resources().resolve("data/fmab/tags/item/composed.json");
