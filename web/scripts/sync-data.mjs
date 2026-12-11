@@ -78,6 +78,9 @@ writeFileSync(join(web, "public", "data", "forbidden.json"), JSON.stringify(forb
 writeFileSync(join(web, "public", "pact-ritual.js"), readFileSync(join(repo, "site", "pact-ritual.js"), "utf-8"));
 for (const lang of ["fr_fr", "en_us"]) {
   const source = join(resources, "assets", "fmab", "lang", `${lang}.json`);
+  // Minecraft (Gson) tolère un retour à la ligne brut dans une chaîne, le navigateur non : l'éditeur
+  // ne démarrait plus. On vérifie ici, la CI échoue au lieu du site.
+  readJson(source);
   writeFileSync(join(web, "public", "lang", `${lang}.json`), readFileSync(source, "utf-8"));
 }
 console.log(
