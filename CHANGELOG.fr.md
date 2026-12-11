@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## 1.42.0 — 2026-12-11
+
+### Nouveautés
+
+- Un cercle qu'on active s'illumine avec ses éclairs, même dans le noir, puis s'éteint doucement.
+- La sculk (veine, capteur, hurleur, catalyseur) se défait sur un cercle Chaux + Décomposer, et le ghast séché sur un cercle Chair + Décomposer.
+- Le trident se défait sur un cercle Cristal + Décomposer, et peut ensuite se recopier (64 de cristal).
+- Les tridents des Noyés, les flèches des squelettes et ce que lancent les monstres se défont sur une Pierre vivante sans rien lui rendre.
+- Tous les objets qu'on peut avoir en survie se défont, se comprennent et se recopient sur un cercle ; les trésors (étoile du Nether, élytres, totem…) coûtent très cher.
+- Une Pierre vivante transmute les mains dans les poches, comme Hohenheim : sans claquer des mains, même les mains prises ou sans bras.
+
+### Corrections
+
+- L'éditeur de cercles du site démarre de nouveau.
 ## 1.41.0 — 2026-12-09
 
 ### Nouveautés

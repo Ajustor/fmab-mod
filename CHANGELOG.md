@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.42.0 — 2026-12-11
+
+### New features
+
+- An activated circle lights up with its lightning, even in the dark, then slowly fades out.
+- Sculk (vein, sensor, shrieker, catalyst) breaks down on a Calcium + Decompose circle, and the dried ghast on a Flesh + Decompose circle.
+- The trident breaks down on a Crystal + Decompose circle, and can then be copied (64 crystal).
+- Drowned tridents, skeleton arrows and whatever monsters throw come apart on a Living Stone without giving it anything.
+- Every item you can get in survival can be broken down, understood and copied on a circle; treasures (Nether star, elytra, totem…) cost a lot.
+- A Living Stone transmutes with its hands in its pockets, like Hohenheim: no clap, even with full hands or no arms.
+
+### Fixes
+
+- The website's circle editor starts again.
 ## 1.41.0 — 2026-12-09
 
 ### New features
