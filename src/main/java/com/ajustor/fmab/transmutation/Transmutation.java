@@ -82,6 +82,8 @@ public final class Transmutation {
 	private static final Map<GlobalPos, Touch> TOUCHES = new HashMap<>();
 	/** Un cercle qui part tout seul (déclencheur) : l'auteur, loin de là, ne fait aucun geste. */
 	private static boolean remote;
+	/** Une Pierre vivante transmute les mains dans les poches : ni paume plaquée, ni mains tenues. */
+	private static boolean gestureless;
 
 	/** Un autre alchimiste vient-il de poser ses paumes sur ce cercle (sans encore le noter) ? */
 	private static Optional<UUID> fusionPartner(ServerLevel level, BlockPos circle, ServerPlayer caster) {
@@ -124,6 +126,17 @@ public final class Transmutation {
 			return activate(level, circle, state, drawing, author, size);
 		} finally {
 			remote = before;
+		}
+	}
+
+	/** Transmute sans le moindre geste, comme une Pierre vivante. */
+	public static void withoutGesture(Runnable action) {
+		boolean before = gestureless;
+		gestureless = true;
+		try {
+			action.run();
+		} finally {
+			gestureless = before;
 		}
 	}
 
@@ -292,7 +305,7 @@ public final class Transmutation {
 		}
 		dropAll(level, circle, flow);
 		// Le geste : la paume plaquée sur le cercle (les mains jointes, l'appelant les remplace).
-		if (!remote) {
+		if (!remote && !gestureless) {
 			EntityCompat.swing(caster, InteractionHand.MAIN_HAND, true);
 			TransmutationPose.strike(caster, TransmutationPose.Kind.PALM, 14);
 		}
@@ -442,8 +455,10 @@ public final class Transmutation {
 			Effects.Result result = Effects.run(effect.combination(), ctx);
 			anything |= result == Effects.Result.DONE;
 		}
-		EntityCompat.swing(caster, InteractionHand.MAIN_HAND, true);
-		TransmutationPose.strike(caster, TransmutationPose.Kind.HOLD, CHANNEL_GAP + 2);
+		if (!gestureless) {
+			EntityCompat.swing(caster, InteractionHand.MAIN_HAND, true);
+			TransmutationPose.strike(caster, TransmutationPose.Kind.HOLD, CHANNEL_GAP + 2);
+		}
 		if (!anything) {
 			// Plus de matière, ou rien qui puisse grandir : l'énergie s'arrête.
 			CHANNELS.remove(caster.getUUID());

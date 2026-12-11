@@ -73,14 +73,19 @@ public final class GloveCasting {
 				|| !CASTS.pass(player.getUUID(), player.level().getGameTime())) {
 			return;
 		}
+		// Une Pierre vivante n'a pas besoin de ses mains : comme Hohenheim, elle transmute les mains
+		// dans les poches, même quand elles sont prises.
+		if (combine && com.ajustor.fmab.stone.LivingStone.is(player)) {
+			Transmutation.withoutGesture(() -> clap(player, false));
+			return;
+		}
 		if (Wheelchairs.handsBusy(player)) {
 			// Les mains font tourner des roues, ou tiennent des poignées.
 			player.sendOverlayMessage(Component.translatable("wheelchair.fmab.hands_busy"));
 			return;
 		}
-		if (combine && (FmabAttachments.ALCHEMIST.getOrCreate(player).rank().atLeast(Rank.GATE)
-				|| com.ajustor.fmab.stone.LivingStone.is(player))) {
-			clap(player);
+		if (combine && FmabAttachments.ALCHEMIST.getOrCreate(player).rank().atLeast(Rank.GATE)) {
+			clap(player, true);
 			return;
 		}
 		if (!player.getMainHandItem().isEmpty()) {
@@ -110,22 +115,23 @@ public final class GloveCasting {
 	 * tracé à ses pieds s'active ; sinon le cercle sélectionné dans le carnet (ou sur la roue des
 	 * cercles) agit au sol, sous ses pieds, comme si les paumes s'y posaient. Il faut deux mains,
 	 * libres ou tenant une Pierre philosophale (ou un schéma à bâtir).
+	 *
+	 * <p>Une Pierre vivante fait de même sans geste ({@code hands} faux) : ni claquement, ni mains
+	 * libres, ni bras en état.
 	 */
-	private static void clap(ServerPlayer player) {
-		if (Tolls.disabled(player, BodyPart.LEFT_ARM) || Tolls.disabled(player, BodyPart.RIGHT_ARM)) {
+	private static void clap(ServerPlayer player, boolean hands) {
+		if (hands && (Tolls.disabled(player, BodyPart.LEFT_ARM) || Tolls.disabled(player, BodyPart.RIGHT_ARM))) {
 			player.sendOverlayMessage(Component.translatable("transmutation.fmab.clap_needs_hands"));
 			return;
 		}
 		// Un schéma de Create placé, tenu en main : les mains jointes bâtissent sa structure, sans cercle.
 		if (Schematics.held(player).isPresent()) {
-			player.level().playSound(null, player.blockPosition(), FmabSounds.CLAP, SoundSource.PLAYERS, 1, 1);
-			EntityCompat.swing(player, InteractionHand.OFF_HAND, true);
 			Schematics.clap(player);
-			TransmutationPose.strike(player, TransmutationPose.Kind.CLAP, 14);
+			gesture(player, hands);
 			return;
 		}
 		// Une Pierre philosophale se tient entre les paumes jointes ; rien d'autre.
-		if (!clapsWith(player.getMainHandItem()) || !clapsWith(player.getOffhandItem())) {
+		if (hands && (!clapsWith(player.getMainHandItem()) || !clapsWith(player.getOffhandItem()))) {
 			player.sendOverlayMessage(Component.translatable("transmutation.fmab.hand_not_free"));
 			return;
 		}
@@ -135,12 +141,10 @@ public final class GloveCasting {
 		if (drawn.isPresent() && level.getBlockEntity(drawn.get()) instanceof TransmutationCircleBlockEntity inscribed) {
 			BlockPos pos = drawn.get();
 			BlockState state = level.getBlockState(pos);
-			level.playSound(null, player.blockPosition(), FmabSounds.CLAP, SoundSource.PLAYERS, 1, 1);
-			EntityCompat.swing(player, InteractionHand.OFF_HAND, true);
 			if (!Transmutation.channel(level, pos, state, inscribed.drawing(), player, inscribed.size())) {
 				Transmutation.activate(level, pos, state, inscribed.drawing(), player, inscribed.size());
 			}
-			TransmutationPose.strike(player, TransmutationPose.Kind.CLAP, 14);
+			gesture(player, hands);
 			return;
 		}
 		Drawing drawing = Notebooks.selected(player);
@@ -156,9 +160,20 @@ public final class GloveCasting {
 			player.sendOverlayMessage(Component.translatable("transmutation.fmab.no_surface"));
 			return;
 		}
+		Transmutation.activate(player.level(), circle, frame, drawing, player, false, Integer.MAX_VALUE);
+		gesture(player, hands);
+	}
+
+	/**
+	 * Le claquement de mains, qu'on entend et qu'on voit. Il vient après la transmutation, dont il
+	 * remplace le geste de la paume ; une Pierre vivante n'en fait aucun.
+	 */
+	private static void gesture(ServerPlayer player, boolean hands) {
+		if (!hands) {
+			return;
+		}
 		player.level().playSound(null, player.blockPosition(), FmabSounds.CLAP, SoundSource.PLAYERS, 1, 1);
 		EntityCompat.swing(player, InteractionHand.OFF_HAND, true);
-		Transmutation.activate(player.level(), circle, frame, drawing, player, false, Integer.MAX_VALUE);
 		TransmutationPose.strike(player, TransmutationPose.Kind.CLAP, 14);
 	}
 

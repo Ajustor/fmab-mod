@@ -12,6 +12,7 @@ import com.ajustor.fmab.gate.BodyPart;
 import com.ajustor.fmab.data.Gloves;
 import com.ajustor.fmab.data.Notebooks;
 import com.ajustor.fmab.data.TransmutationPose;
+import com.ajustor.fmab.entity.DischargeEntity;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabComponents;
 import com.ajustor.fmab.registry.FmabItems;
@@ -25,11 +26,16 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 
 import static com.ajustor.fmab.gametest.GametestAsserts.check;
 
 /**
- * Face au ciel : mains jointes, le cercle du carnet agit au sol, sous les pieds, comme les paumes
+ * Une Pierre vivante transmute sans geste, les mains dans les poches comme Hohenheim : ni claquement,
+ * ni mains libres, ni bras en état.
+ *
+ * <p>Face au ciel : mains jointes, le cercle du carnet agit au sol, sous les pieds, comme les paumes
  * d'Edward : une bourrasque, un cercle de terre aussi. En l'air, un cercle de terre, qui puise dans
  * la matière, n'a plus de sol où agir. Un cercle tracé aux pieds passe avant celui du carnet : les
  * mains jointes l'activent sans le toucher. Les gants de Mustang
@@ -52,12 +58,23 @@ public class ClapAirScenes implements FabricClientGameTest {
 
 			String air = sp.getServer().computeOnServer(server -> clap(server.getPlayerList().getPlayers().getFirst(),
 					"fmab:air", "fmab:projeter"));
-			check(air.equals("CLAP"), "un cercle d'air devrait agir mains jointes, face au ciel : " + air);
+			check(air.equals("STILL"), "un cercle d'air devrait agir sans geste, face au ciel : " + air);
 			context.waitTicks(20);
 
 			String earth = sp.getServer().computeOnServer(server -> clap(server.getPlayerList().getPlayers().getFirst(),
 					"fmab:terre", "fmab:fixer"));
-			check(earth.equals("CLAP"), "debout, un cercle de terre devrait agir au sol, sous les pieds : " + earth);
+			check(earth.equals("STILL"), "debout, un cercle de terre devrait agir au sol, sous les pieds : " + earth);
+			context.waitTicks(20);
+
+			// Les mains prises et les deux bras perdus : une Pierre vivante n'en a pas besoin.
+			String pockets = sp.getServer().computeOnServer(server -> {
+				ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+				FmabAttachments.GATE.set(p, GateState.NONE.pay(BodyPart.LEFT_ARM).pay(BodyPart.RIGHT_ARM));
+				String done = clap(p, "fmab:terre", "fmab:fixer", new ItemStack(Items.DIRT), new ItemStack(Items.TORCH));
+				FmabAttachments.GATE.set(p, GateState.NONE);
+				return done;
+			});
+			check(pockets.equals("STILL"), "les mains prises et sans bras, la Pierre vivante devrait transmuter : " + pockets);
 			context.waitTicks(20);
 
 			// En l'air, loin du sol : la terre n'a plus où puiser.
@@ -150,10 +167,17 @@ public class ClapAirScenes implements FabricClientGameTest {
 		return SimpleCircles.of(e, a, SimpleCircles.sidesFor(e, a));
 	}
 
-	/** Joint les mains sur ce cercle et rend le geste joué (CLAP s'il a eu lieu, NONE sinon). */
+	/**
+	 * Une Pierre vivante transmute ce cercle sans le toucher. Rend NONE si rien n'a agi ; sinon le geste
+	 * joué, ou STILL si elle n'a pas bougé.
+	 */
 	private static String clap(ServerPlayer p, String element, String action) {
-		p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-		p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		return clap(p, element, action, ItemStack.EMPTY, ItemStack.EMPTY);
+	}
+
+	private static String clap(ServerPlayer p, String element, String action, ItemStack main, ItemStack off) {
+		p.setItemInHand(InteractionHand.MAIN_HAND, main);
+		p.setItemInHand(InteractionHand.OFF_HAND, off);
 		// Une Pierre vivante joint les mains sans avoir vu la Porte : le rang d'Initié déclencherait des
 		// progrès qui mettent la partie en pause.
 		FmabAttachments.ALCHEMIST.set(p, AlchemistData.NEW.withRank(Rank.ALCHEMIST));
@@ -164,7 +188,13 @@ public class ClapAirScenes implements FabricClientGameTest {
 		Notebooks.add(p, element, drawing);
 		check(Notebooks.selected(p).equals(drawing), "le cercle devrait être sélectionné dans le carnet");
 		GloveCasting.cast(p, true);
+		// Une décharge toute neuve à ses pieds : le cercle a agi.
+		boolean acted = !p.level().getEntitiesOfClass(DischargeEntity.class, new AABB(p.blockPosition()).inflate(2),
+				d -> d.tickCount == 0).isEmpty();
+		if (!acted) {
+			return "NONE";
+		}
 		TransmutationPose pose = FmabAttachments.POSE.get(p);
-		return pose == null || !pose.active(p.level().getGameTime()) ? "NONE" : pose.kind().name();
+		return pose == null || !pose.active(p.level().getGameTime()) ? "STILL" : pose.kind().name();
 	}
 }
