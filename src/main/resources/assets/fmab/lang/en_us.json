@@ -1389,6 +1389,7 @@
   "command.fmab.understand": "%s understands %s more item(s) (out of %s requested).",
   "command.fmab.understand.none": "None of these items has matter a circle can break down.",
   "command.fmab.karma": "Karma: %s",
+  "command.fmab.cinematic": "The nationwide circle awakens, for every player.",
   "command.fmab.offer": "Answer to Father's offer forgotten; the homunculi are coming (depending on karma).",
   "command.fmab.ambition": "%s: %s Gate opening(s), base ambition %s (at most %s; +1 per extra body laid out, +2 per human in the circle). Next toll: %s.",
   "command.fmab.ambition.part": "%s %s%%",

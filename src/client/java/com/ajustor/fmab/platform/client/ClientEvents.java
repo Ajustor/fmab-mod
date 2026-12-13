@@ -1,7 +1,9 @@
 package com.ajustor.fmab.platform.client;
 
 import com.ajustor.fmab.platform.event.Event;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +24,19 @@ public final class ClientEvents {
 	public static final Event<Tooltip> ITEM_TOOLTIP = Event.create(listeners -> (stack, context, flag, lines) ->
 			listeners.forEach(l -> l.append(stack, context, flag, lines)));
 
+	/**
+	 * Le monde se dessine : on peut y ajouter des modèles. La pose est celle du monde, centrée sur la
+	 * caméra.
+	 */
+	public static final Event<LevelSubmits> LEVEL_SUBMITS = Event.create(listeners -> (pose, collector) ->
+			listeners.forEach(l -> l.submit(pose, collector)));
+
 	private ClientEvents() {
+	}
+
+	@FunctionalInterface
+	public interface LevelSubmits {
+		void submit(PoseStack pose, SubmitNodeCollector collector);
 	}
 
 	@FunctionalInterface

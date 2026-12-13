@@ -24,6 +24,9 @@ import com.ajustor.fmab.compat.EntityCompat;
 public class GateHandEntity extends Entity {
 	private static final EntityDataAccessor<Integer> TARGET =
 			SynchedEntityData.defineId(GateHandEntity.class, EntityDataSerializers.INT);
+	/** La hauteur d'un bras sans proie, en blocs. */
+	private static final EntityDataAccessor<Float> HEIGHT =
+			SynchedEntityData.defineId(GateHandEntity.class, EntityDataSerializers.FLOAT);
 	/** Le temps qu'il met à atteindre sa proie, en ticks. */
 	public static final int REACH = 18;
 	/** L'encre qui s'échappe du bras : une poussière noire, à peine violacée. */
@@ -43,9 +46,16 @@ public class GateHandEntity extends Entity {
 	 * @param pull     force avec laquelle il tire sa proie vers son origine, par tick
 	 */
 	public static GateHandEntity reach(ServerLevel level, Vec3 from, Entity target, int lifetime, double pull) {
+		return reach(level, from, target, lifetime, pull, RISE);
+	}
+
+	/** Un bras, et la hauteur à laquelle il se dresse s'il n'a pas de proie. */
+	public static GateHandEntity reach(ServerLevel level, Vec3 from, Entity target, int lifetime, double pull,
+			float height) {
 		GateHandEntity hand = new GateHandEntity(FmabEntities.GATE_HAND, level);
 		hand.setPos(from);
 		hand.entityData.set(TARGET, target == null ? -1 : target.getId());
+		hand.entityData.set(HEIGHT, height);
 		hand.lifetime = lifetime;
 		hand.pull = pull;
 		level.addFreshEntity(hand);
@@ -55,6 +65,7 @@ public class GateHandEntity extends Entity {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		builder.define(TARGET, -1);
+		builder.define(HEIGHT, RISE);
 	}
 
 	/** La proie, si elle est encore là. */
@@ -69,13 +80,18 @@ public class GateHandEntity extends Entity {
 		return 1 - (1 - t) * (1 - t);
 	}
 
-	/** Longueur d'un bras sans proie, en blocs : il se dresse vers le ciel. */
+	/** Longueur d'un bras sans proie, en blocs, sauf autre hauteur : il se dresse vers le ciel. */
 	public static final float RISE = 4;
+
+	/** La hauteur à laquelle il se dresse, sans proie. */
+	public float height() {
+		return entityData.get(HEIGHT);
+	}
 
 	/** Vers où le bras s'étire, depuis sa base : la poitrine de sa proie, ou le ciel. */
 	public Vec3 toward(float partialTicks) {
 		Entity target = target();
-		return target == null ? new Vec3(0, RISE, 0)
+		return target == null ? new Vec3(0, height(), 0)
 				: target.getPosition(partialTicks).add(0, target.getBbHeight() * 0.6, 0).subtract(getPosition(partialTicks));
 	}
 

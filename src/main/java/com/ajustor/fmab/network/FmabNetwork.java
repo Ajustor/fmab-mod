@@ -74,6 +74,7 @@ public final class FmabNetwork {
 		network.clientbound(BargainPayload.TYPE, BargainPayload.CODEC);
 		network.serverbound(BargainAnswerPayload.TYPE, BargainAnswerPayload.CODEC);
 		network.clientbound(CinematicPayload.TYPE, CinematicPayload.CODEC);
+		network.clientbound(PromisedSkyPayload.TYPE, PromisedSkyPayload.CODEC);
 		network.clientbound(OpenWinryPayload.TYPE, OpenWinryPayload.CODEC);
 		network.clientbound(OpenIzumiPayload.TYPE, OpenIzumiPayload.CODEC);
 		network.serverbound(ExamActionPayload.TYPE, ExamActionPayload.CODEC);

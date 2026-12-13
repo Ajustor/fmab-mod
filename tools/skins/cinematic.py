@@ -1,5 +1,6 @@
 """Les images des cinématiques de la Porte : l'œil qui s'ouvre derrière la Porte, et le bras d'ombre
-qui rampe depuis les bords de l'écran quand le cercle happe l'alchimiste. Et l'œil qui s'ouvre dans le
+qui rampe depuis les bords de l'écran quand le cercle happe l'alchimiste. L'œil du Jour promis, autour de
+l'éclipse. Et l'œil qui s'ouvre dans le
 sol sous une âme qu'on prend (textures/entity/soul_eye.png).
 `python tools/skins/cinematic.py` les régénère dans textures/gui/cinematic.
 """
@@ -14,6 +15,9 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
 from skinlib import mix, rgb, shade  # noqa: E402
+
+# Le rayon de la pupille de l'œil du Jour promis, en pixels : le jeu le recopie (Cinematics.PROMISED_PUPIL).
+PROMISED_PUPIL = 13
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "src", "main", "resources", "assets", "fmab", "textures",
                    "gui", "cinematic")
@@ -143,13 +147,96 @@ def soul_eye():
     return img
 
 
+def promised_eye():
+    """L'œil du Jour promis, 256x128 : il s'ouvre autour de l'éclipse et la lune noire en est la
+    pupille, la couronne du soleil son iris. Une amande d'un blanc sale injectée de sang, cernée d'une
+    lueur rouge sombre qui se fond dans le ciel, des veines épaisses qui courent vers l'iris. La pupille
+    (rayon {PUPIL}) est au centre exact de l'image : le jeu la pose sur la lune.""".replace("{PUPIL}", str(PROMISED_PUPIL))
+    w, h = 256, 128
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    rng = random.Random("promised_eye")
+    cx, cy = w / 2 - 0.5, h / 2 - 0.5
+    rx, ry = 118, 50
+    pupil_r, iris_r = PROMISED_PUPIL, 34
+    for y in range(h):
+        for x in range(w):
+            nx = (x - cx) / rx
+            if abs(nx) >= 1.06:
+                continue
+            half = ry * max(0.0, 1 - nx * nx) ** 0.75
+            dy = y - cy
+            edge = half - abs(dy)
+            if edge < 0:
+                # La lueur autour de l'amande : du rouge sombre qui s'efface en quelques pixels.
+                glow = 1 + edge / 7
+                if glow > 0 and abs(nx) < 1.04:
+                    img.putpixel((x, y), (120, 8, 16, int(150 * glow ** 2)))
+                continue
+            d = math.hypot(x - cx, y - cy)
+            ang = math.atan2(y - cy, x - cx)
+            if d <= pupil_r - 1:
+                c = rgb("#020103")
+            elif d <= pupil_r + 0.6:
+                # Le bord de la lune, à peine violacé.
+                c = rgb("#2a1830")
+            elif d <= iris_r:
+                # La couronne : blanche et brûlante contre la lune, puis or, puis rouge, en rayons.
+                t = (d - pupil_r) / (iris_r - pupil_r)
+                rays = 0.78 + 0.22 * math.sin(ang * 31) * math.sin(ang * 7 + 1.3)
+                if t < 0.35:
+                    c = mix("#fffbe8", "#ffd27a", t / 0.35)
+                elif t < 0.75:
+                    c = mix("#ffd27a", "#e0581c", (t - 0.35) / 0.4)
+                else:
+                    c = mix("#e0581c", "#5a0a12", (t - 0.75) / 0.25)
+                c = shade(c, rays if t > 0.2 else 1)
+                if d > iris_r - 1.2:
+                    c = rgb("#2a0408")
+            else:
+                # Le blanc, sali et rougi, assombri sous la paupière et vers les coins.
+                k = 1 - 0.4 * max(0, 1 - (dy + half) / (half * 0.8)) - 0.3 * abs(nx) ** 3
+                c = shade(mix("#e8dccb", "#d9a89a", 0.25 + 0.4 * abs(nx)), max(0.4, k))
+            if edge < 2.2 and d > iris_r:
+                c = rgb("#140608")
+            img.putpixel((x, y), c)
+    # Les veines : depuis les coins et le haut, épaisses puis fines, qui se ramifient vers l'iris.
+    def vein(x, y, dx, dy, length, width):
+        for step in range(length):
+            x += dx + rng.uniform(-0.5, 0.5)
+            y += dy + rng.uniform(-0.5, 0.5)
+            r = width * (1 - step / length)
+            for yy in range(int(y - r - 1), int(y + r + 2)):
+                for xx in range(int(x - r - 1), int(x + r + 2)):
+                    if not (0 <= xx < w and 0 <= yy < h):
+                        continue
+                    px = img.getpixel((xx, yy))
+                    if px[3] < 255 or math.hypot(xx - cx, yy - cy) <= iris_r + 1.5:
+                        continue
+                    if math.hypot(xx - x, yy - y) <= r + 0.5:
+                        img.putpixel((xx, yy), mix(px, (130, 6, 18, 255), 0.75))
+            if length - step > 8 and rng.random() < 0.08:
+                vein(x, y, dx + rng.uniform(-0.6, 0.6), dy + rng.uniform(-0.6, 0.6), (length - step) // 2,
+                     r * 0.6)
+    for side in (-1, 1):
+        for _ in range(6):
+            sx, sy = cx + side * (rx - 8), cy + rng.uniform(-14, 14)
+            to = math.atan2(cy - sy, cx - sx) + rng.uniform(-0.35, 0.35)
+            vein(sx, sy, math.cos(to) * 1.1, math.sin(to) * 1.1, rng.randint(45, 75), rng.uniform(1.0, 1.8))
+    for _ in range(5):
+        sx, sy = cx + rng.uniform(-70, 70), cy - rng.uniform(30, 40)
+        to = math.atan2(cy - sy, cx - sx) + rng.uniform(-0.4, 0.4)
+        vein(sx, sy, math.cos(to), math.sin(to), rng.randint(15, 25), rng.uniform(0.7, 1.2))
+    return img
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     eye().save(os.path.join(OUT, "eye.png"))
     arm().save(os.path.join(OUT, "arm.png"))
+    promised_eye().save(os.path.join(OUT, "promised_eye.png"))
     entity = os.path.join(OUT, "..", "..", "entity")
     soul_eye().save(os.path.join(entity, "soul_eye.png"))
-    print("cinématique : eye, arm, soul_eye")
+    print("cinématique : eye, arm, promised_eye, soul_eye")
 
 
 if __name__ == "__main__":

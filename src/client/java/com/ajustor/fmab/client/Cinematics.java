@@ -7,13 +7,16 @@ import com.ajustor.fmab.alchemy.drawing.Vec2;
 import com.ajustor.fmab.alchemy.glyph.Glyph;
 import com.ajustor.fmab.client.render.CircleTextures;
 import com.ajustor.fmab.network.CinematicPayload;
+import com.ajustor.fmab.promised.PromisedAwakening;
 import com.ajustor.fmab.stone.StoneRite;
 import com.ajustor.fmab.transmutation.AlchemyRules;
+import com.ajustor.fmab.util.ScreenProjection;
 import net.minecraft.client.DeltaTracker;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
@@ -39,6 +42,12 @@ public final class Cinematics {
 	/** L'œil de la Porte (128x64, la pupille au centre) et un bras d'ombre (32x128, la main en haut). */
 	private static final Identifier EYE = Fmab.id("textures/gui/cinematic/eye.png");
 	private static final Identifier ARM = Fmab.id("textures/gui/cinematic/arm.png");
+	/**
+	 * L'œil du Jour promis (256x128) : la pupille, noire comme la lune, au centre exact, d'un rayon de
+	 * {@link #PROMISED_PUPIL} pixels (celui de tools/skins/cinematic.py).
+	 */
+	private static final Identifier PROMISED_EYE = Fmab.id("textures/gui/cinematic/promised_eye.png");
+	static final int PROMISED_PUPIL = 13;
 	private static final int CIRCLE_SIZE = CircleTextures.SIZE;
 	/** Les glyphes qu'on voit défiler derrière la Porte : tous ceux du monde, tracés comme dans le Traité. */
 	private static List<Identifier> glyphs = List.of();
@@ -112,6 +121,16 @@ public final class Cinematics {
 		subtitleLength = 50 + message.getString().length();
 	}
 
+	/** Le temps écoulé dans la cinématique du premier éveil du cercle national, ou -1 hors d'elle. */
+	public static float awakening(float partialTicks) {
+		return CinematicPayload.PROMISED_AWAKENING.equals(kind) ? age + partialTicks : -1;
+	}
+
+	/** Le plan en cours (voir {@link CinematicPayload}), ou null. */
+	public static String kind() {
+		return kind;
+	}
+
 	public static boolean active() {
 		return kind != null || backgroundAge < backgroundLength;
 	}
@@ -126,6 +145,9 @@ public final class Cinematics {
 		}
 		if (subtitle != null && ++subtitleAge > subtitleLength) {
 			subtitle = null;
+		}
+		if (CinematicPayload.PROMISED_AWAKENING.equals(kind)) {
+			steer(age);
 		}
 		if (kind != null && ++age > length) {
 			kind = null;
@@ -172,16 +194,17 @@ public final class Cinematics {
 				case CinematicPayload.GATE_KNOWLEDGE -> knowledge(graphics, w, h, t);
 				case CinematicPayload.PROMISED_DAY -> {
 					fade(graphics, w, h, 0xFF600008, 0.35f * pulse(t));
-					title(graphics, w, h, t, Component.translatable("cinematic.fmab.promised_day"),
+					title(graphics, w, h, t, length, Component.translatable("cinematic.fmab.promised_day"),
 							Component.translatable("cinematic.fmab.promised_day.sub"), 0xFFE02030);
 				}
+				case CinematicPayload.PROMISED_AWAKENING -> awakening(graphics, w, h, t);
 				case CinematicPayload.STONE_RITE -> rite(graphics, w, h, t, false);
 				case CinematicPayload.STONE_VESSEL -> rite(graphics, w, h, t, true);
 				case CinematicPayload.EPILOGUE -> pages(graphics, w, h, t, "epilogue", CinematicPayload.EPILOGUE_PAGES);
 				case CinematicPayload.NINA -> pages(graphics, w, h, t, "nina", CinematicPayload.NINA_PAGES);
 				case CinematicPayload.FATHER_FALL -> {
 					fade(graphics, w, h, 0xFFFFFFFF, Mth.clamp(1 - Math.abs(t - 20) / 20, 0, 1));
-					title(graphics, w, h, t, Component.translatable("cinematic.fmab.father_fall"),
+					title(graphics, w, h, t, length, Component.translatable("cinematic.fmab.father_fall"),
 							Component.translatable("cinematic.fmab.father_fall.sub"), 0xFFF0E0B0);
 				}
 				default -> {
@@ -289,7 +312,23 @@ public final class Cinematics {
 		float beat = t % period;
 		float thump = (float) (Math.exp(-beat * 0.6) + 0.6 * Math.exp(-(beat - 4) * (beat - 4) * 0.4));
 		vignette(graphics, w, h, Mth.clamp(p * 0.9f + thump * 0.08f, 0, 1));
-		// Les bras : du bas et des côtés, chacun avec son retard et son ondulation.
+		shadowArms(graphics, w, h, t, length, 0.92f, 1);
+		fade(graphics, w, h, 0xFF000000, Mth.clamp((t - (length - 12)) / 12, 0, 1));
+	}
+
+	/**
+	 * Des bras d'ombre qui rampent du bas et des flancs de l'écran vers son centre, chacun avec son retard
+	 * et son ondulation.
+	 *
+	 * @param span     le temps qu'ils mettent à s'étirer
+	 * @param maxReach jusqu'où ils vont, en part de la distance au centre
+	 * @param opacity  leur opacité, de 0 à 1
+	 */
+	private static void shadowArms(GuiGraphicsExtractor graphics, int w, int h, float t, float span, float maxReach,
+			float opacity) {
+		if (opacity <= 0) {
+			return;
+		}
 		RandomSource random = RandomSource.create(13);
 		int arms = 9;
 		float cx = w / 2f, cy = h / 2f;
@@ -299,14 +338,14 @@ public final class Cinematics {
 			float ax = cx - (float) Math.cos(angle) * w * 0.62f;
 			float ay = cy + (float) Math.sin(angle) * h * 0.75f;
 			float delay = random.nextFloat() * 14;
-			float e = Mth.clamp((t - delay) / (length * 0.75f), 0, 1);
+			float e = Mth.clamp((t - delay) / (span * 0.75f), 0, 1);
 			e = e * e * (3 - 2 * e);
 			if (e <= 0) {
 				continue;
 			}
 			float dx = cx - ax, dy = cy - ay;
 			float dist = (float) Math.sqrt(dx * dx + dy * dy);
-			float reach = dist * Mth.lerp(e, 0.15f, 0.92f);
+			float reach = dist * Mth.lerp(e, 0.15f, maxReach);
 			float width = h * 0.16f;
 			float wobble = Mth.sin(t * 0.25f + i * 1.7f) * 0.12f * (1 - e * 0.5f);
 			graphics.pose().pushMatrix();
@@ -315,10 +354,9 @@ public final class Cinematics {
 			graphics.pose().rotate((float) Math.atan2(dx, -dy) + wobble);
 			graphics.pose().scale(width / 32f, reach / 128f);
 			graphics.blit(RenderPipelines.GUI_TEXTURED, ARM, -16, -128, 0, 0, 32, 128, 32, 128, 32, 128,
-					(int) (Mth.clamp(e * 3, 0, 1) * 255) << 24 | 0xFFFFFF);
+					(int) (Mth.clamp(e * 3, 0, 1) * opacity * 255) << 24 | 0xFFFFFF);
 			graphics.pose().popMatrix();
 		}
-		fade(graphics, w, h, 0xFF000000, Mth.clamp((t - (length - 12)) / 12, 0, 1));
 	}
 
 	/**
@@ -402,6 +440,164 @@ public final class Cinematics {
 					(int) (Mth.clamp(k * 2, 0, 1) * 230) << 24 | 0xFFC0C0);
 			graphics.pose().popMatrix();
 		}
+	}
+
+	/**
+	 * Le regard pendant le premier éveil du cercle national : il monte vers l'éclipse, s'y tient pendant
+	 * que l'œil s'ouvre, puis redescend vers le sol d'où sortent les bras (la terre tremble), et il est
+	 * rendu au joueur. Réglé au tick : le jeu interpole d'une image à l'autre.
+	 */
+	private static void steer(int age) {
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		// Sans ciel (le Nether, l'End), rien à regarder : l'œil se dessine au milieu de l'écran.
+		if (player == null || age >= PromisedAwakening.RELEASE || !overworld()) {
+			return;
+		}
+		float yaw = player.getYRot(), pitch = player.getXRot();
+		float[] eclipse = PromisedAwakening.lookAt(PromisedAwakening.eclipseAngle(mc.level.getOverworldClockTime()));
+		float targetPitch, k;
+		if (age < PromisedAwakening.DESCEND) {
+			targetPitch = eclipse[1];
+			k = age < PromisedAwakening.LOOK_UP ? 0.07f + 0.1f * age / PromisedAwakening.LOOK_UP : 0.35f;
+		} else {
+			targetPitch = -4;
+			k = 0.08f;
+		}
+		float nextYaw = yaw + Mth.wrapDegrees(eclipse[0] - yaw) * k;
+		float nextPitch = pitch + (targetPitch - pitch) * k;
+		if (age >= PromisedAwakening.HANDS) {
+			// La terre tremble quand les bras sortent, de moins en moins.
+			float quake = 1.6f * Mth.clamp(1 - (age - PromisedAwakening.HANDS) / 60f, 0, 1);
+			nextYaw += (player.getRandom().nextFloat() - 0.5f) * quake;
+			nextPitch += (player.getRandom().nextFloat() - 0.5f) * quake;
+		}
+		player.yRotO = yaw;
+		player.xRotO = pitch;
+		player.setYRot(nextYaw);
+		player.setXRot(Mth.clamp(nextPitch, -90, 90));
+	}
+
+	/**
+	 * Le premier éveil du cercle national (voir {@link PromisedAwakening}) : le ciel rougit au rythme du
+	 * cœur ; un œil immense s'ouvre autour de l'éclipse, qui en devient la pupille, et des veines de sang
+	 * gagnent le ciel ; le regard redescend, des bras d'ombre montent du bas de l'écran pendant que les
+	 * vrais sortent de terre ; un éclair, et le titre.
+	 */
+	private static void awakening(GuiGraphicsExtractor graphics, int w, int h, float t) {
+		float out = Mth.clamp((length - t) / 20, 0, 1);
+		float beat = t % 18;
+		float thump = (float) (Math.exp(-beat * 0.5) + 0.5 * Math.exp(-(beat - 4) * (beat - 4) * 0.5));
+		float rising = Mth.clamp(t / PromisedAwakening.EYE_OPEN, 0, 1);
+		// Le voile rouge s'éclaircit quand l'œil du ciel est grand ouvert : on le voit net.
+		float clear = overworld() ? 1 - 0.6f * PromisedAwakening.eyeOpening(t) * Mth.clamp((PromisedAwakening.DESCEND - t) / 10, 0, 1) : 1;
+		fade(graphics, w, h, 0xFF5A0008, (0.1f + 0.22f * rising + 0.08f * thump) * out * clear);
+		vignette(graphics, w, h, (0.2f + 0.15f * rising) * clear * Mth.clamp((PromisedAwakening.FLASH - t) / 20, 0, 1));
+		eclipseEye(graphics, w, h, t);
+		// Les bras d'ombre, du bas de l'écran, pendant que les vrais sortent de terre.
+		float arms = t - PromisedAwakening.HANDS;
+		if (arms > 0 && t < PromisedAwakening.FLASH) {
+			shadowArms(graphics, w, h, arms, PromisedAwakening.FLASH - PromisedAwakening.HANDS, 0.55f,
+					0.85f * Mth.clamp((PromisedAwakening.FLASH - t) / 15, 0, 1));
+			// Le sol pulse de rouge, comme le cercle sous Amestris.
+			fade(graphics, w, h, 0xFFB01020, 0.12f * thump);
+		}
+		float flash = t - PromisedAwakening.FLASH;
+		if (flash > -2) {
+			float peak = (float) Math.exp(-Math.max(0, flash) * 0.1) * Mth.clamp((flash + 2) / 3, 0, 1);
+			fade(graphics, w, h, 0xFFFFE6E0, peak * 0.95f);
+			title(graphics, w, h, flash, length - PromisedAwakening.FLASH,
+					Component.translatable("cinematic.fmab.promised_day"),
+					Component.translatable("cinematic.fmab.promised_day.sub"), 0xFFE02030);
+		}
+	}
+
+	/**
+	 * Les veines qui gagnent le ciel autour de l'œil, là où est l'éclipse à l'écran. Dans l'Overworld,
+	 * l'œil lui-même est dans le ciel (voir PromisedSky) ; ailleurs (sous terre dans le Nether, dans
+	 * l'End), on le dessine à l'écran, pour que personne ne manque son ouverture.
+	 */
+	private static void eclipseEye(GuiGraphicsExtractor graphics, int w, int h, float t) {
+		float open = PromisedAwakening.eyeOpening(t) * Mth.clamp((PromisedAwakening.FLASH - t) / 6, 0, 1);
+		boolean sky = overworld();
+		if (open <= 0.01f) {
+			return;
+		}
+		float[] at = onScreen(w, h);
+		if (at == null) {
+			return;
+		}
+		float cx = at[0], cy = at[1];
+		float beat = t % 18;
+		float thump = (float) Math.exp(-beat * 0.4);
+		float width = w * 0.82f * (1 + 0.015f * thump);
+		float scale = width / 256;
+		veins(graphics, cx, cy, width, t);
+		if (sky) {
+			return;
+		}
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(cx, cy);
+		graphics.pose().scale(scale, scale * open);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, PROMISED_EYE, -128, -64, 0, 0, 256, 128, 256, 128, 256, 128,
+				(int) (Mth.clamp(open * 3, 0, 1) * 255) << 24 | 0xFFFFFF);
+		graphics.pose().popMatrix();
+	}
+
+	/** Des veines de sang qui partent de l'œil et gagnent le ciel, de plus en plus loin. */
+	private static void veins(GuiGraphicsExtractor graphics, float cx, float cy, float width, float t) {
+		float grow = Mth.clamp((t - PromisedAwakening.EYE_OPEN + 10) / 50, 0, 1);
+		if (grow <= 0) {
+			return;
+		}
+		RandomSource random = RandomSource.create(61);
+		for (int i = 0; i < 26; i++) {
+			float angle = random.nextFloat() * Mth.TWO_PI;
+			float from = width * 0.32f;
+			float length = width * (0.25f + random.nextFloat() * 0.5f) * grow;
+			float x = cx, y = cy;
+			float dx = Mth.cos(angle), dy = Mth.sin(angle) * 0.6f;
+			x += dx * from;
+			y += dy * from;
+			float thick = 2.5f + random.nextFloat() * 2;
+			int steps = 14;
+			for (int k = 0; k < steps; k++) {
+				float bend = (random.nextFloat() - 0.5f) * 0.6f;
+				float ndx = dx * Mth.cos(bend) - dy * Mth.sin(bend), ndy = dx * Mth.sin(bend) + dy * Mth.cos(bend);
+				dx = ndx;
+				dy = ndy;
+				float seg = length / steps;
+				float r = Math.max(1, thick * (1 - (float) k / steps));
+				graphics.pose().pushMatrix();
+				graphics.pose().translate(x, y);
+				graphics.pose().rotate((float) Math.atan2(dy, dx));
+				graphics.fill(0, (int) -r / 2, (int) Math.ceil(seg) + 1, (int) Math.ceil(r / 2), 0xD0700810);
+				graphics.pose().popMatrix();
+				x += dx * seg;
+				y += dy * seg;
+			}
+		}
+	}
+
+	private static boolean overworld() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD;
+	}
+
+	/**
+	 * Où est l'éclipse à l'écran, en coordonnées de l'interface, ou null si elle est derrière le regard. Elle
+	 * suit la lune ({@link PromisedAwakening#eclipseAngle}) ; sans ciel, au milieu de l'écran.
+	 */
+	private static float[] onScreen(int w, int h) {
+		Minecraft mc = Minecraft.getInstance();
+		if (!overworld()) {
+			return new float[] {w / 2f, h / 2f};
+		}
+		var camera = mc.gameRenderer.mainCamera();
+		double elevation = Math.toRadians(PromisedAwakening.eclipseAngle(mc.level.getOverworldClockTime()));
+		double fov = camera.getFov() > 1 ? camera.getFov() : mc.options.fov().get();
+		return ScreenProjection.project(Math.cos(elevation), Math.sin(elevation), 0, camera.yRot(), camera.xRot(), fov,
+				w, h);
 	}
 
 	private static float pulse(float t) {
@@ -582,9 +778,9 @@ public final class Cinematics {
 	}
 
 	/** Un titre centré, grand, qui apparaît et s'efface, et une ligne en dessous. */
-	private static void title(GuiGraphicsExtractor graphics, int w, int h, float t, Component title, Component sub,
-			int color) {
-		float alpha = Mth.clamp((t - 10) / 15, 0, 1) * Mth.clamp((length - 10 - t) / 15, 0, 1);
+	private static void title(GuiGraphicsExtractor graphics, int w, int h, float t, int span, Component title,
+			Component sub, int color) {
+		float alpha = Mth.clamp((t - 10) / 15, 0, 1) * Mth.clamp((span - 10 - t) / 15, 0, 1);
 		if (alpha <= 0.02f) {
 			return;
 		}
