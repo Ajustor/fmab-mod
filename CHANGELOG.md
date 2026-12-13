@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.44.0 — 2026-12-13
+
+### New features
+
+- The nationwide circle's first awakening gets a cinematic: a huge eye opens around the eclipse and black arms rise from the ground. For as long as the Promised Day lasts, the eye stays in the sky in front of the moon, following it from east to west, and the arms keep rising.
 ## 1.43.0 — 2026-12-11
 
 ### New features

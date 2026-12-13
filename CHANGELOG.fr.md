@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.44.0 — 2026-12-13
+
+### Nouveautés
+
+- Le premier éveil du cercle national a sa cinématique : un œil immense s'ouvre autour de l'éclipse et des bras noirs sortent du sol. Tant que dure le Jour promis, l'œil reste dans le ciel devant la lune, qu'il suit d'est en ouest, et les bras ressortent de terre.
 ## 1.43.0 — 2026-12-11
 
 ### Nouveautés
