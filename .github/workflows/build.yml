@@ -51,17 +51,11 @@ jobs:
           {
             echo "### Jars du mod"
             echo
-            echo "Commit \`${GITHUB_SHA::7}\`, artefact **$name** ci-dessous : prendre le jar de sa version de"
-            echo "Minecraft et de son loader, à poser dans \`mods/\`."
+            echo "Commit \`${GITHUB_SHA::7}\` ($name). Pas d'artefact, pour ne pas payer le stockage :"
+            echo "les jars se prennent sur les releases GitHub."
             echo
             for jar in jars/*.jar; do echo "- \`$(basename "$jar")\` ($(du -h "$jar" | cut -f1))"; done
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: upload the mod jars
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ steps.jar.outputs.name }}
-          path: jars/*.jar
-          if-no-files-found: error
 
   # Les textures sont dessinées en code (tools/skins) : les PNG commités doivent être ceux que donnent
   # les générateurs, sinon quelqu'un a retouché une image à la main ou oublié de régénérer.

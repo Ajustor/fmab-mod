@@ -60,10 +60,3 @@ jobs:
           args=""
           if [ -n "$SCENES" ]; then args="-PfmabGametest=$SCENES"; fi
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":fabric:${{ matrix.minecraft }}:runClientGameTest" $args
-      - name: upload the screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: gametest-screenshots-${{ matrix.minecraft }}-${{ github.sha }}
-          path: fabric/versions/${{ matrix.minecraft }}/build/run/clientGameTest/screenshots
-          if-no-files-found: warn
