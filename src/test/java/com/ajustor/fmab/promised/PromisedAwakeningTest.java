@@ -114,6 +114,41 @@ class PromisedAwakeningTest {
 	}
 
 	@Test
+	void theEyeFollowsTheMoonAcrossTheEclipse() {
+		long day = 7 * 24000L;
+		assertEquals(75, PromisedAwakening.eclipseAngle(day + 5000), 0.01, "au début, à 75° à l'est");
+		assertEquals(90, PromisedAwakening.eclipseAngle(day + 6000), 0.01, "à midi, au zénith");
+		assertEquals(120, PromisedAwakening.eclipseAngle(day + 8000), 0.01, "à la fin, passée à l'ouest");
+		float last = 0;
+		for (long hour = 5000; hour < 8000; hour += 100) {
+			float angle = PromisedAwakening.eclipseAngle(day + hour);
+			assertTrue(angle > last, "elle avance d'est en ouest");
+			last = angle;
+		}
+		assertEquals(PromisedAwakening.ECLIPSE_ELEVATION, PromisedAwakening.eclipseAngle(day - 24000 + 6000), 0.01,
+				"hors du jour de l'éclipse, là où elle commence");
+	}
+
+	@Test
+	void theLookTurnsTowardTheMoon() {
+		float[] east = PromisedAwakening.lookAt(75);
+		assertEquals(-90, east[0], 1e-6, "à l'est");
+		assertEquals(-75, east[1], 1e-6);
+		float[] west = PromisedAwakening.lookAt(120);
+		assertEquals(90, west[0], 1e-6, "à l'ouest");
+		assertEquals(-60, west[1], 1e-6);
+		// Le regard ainsi tourné la met au centre de l'écran.
+		for (float angle : new float[] {75, 90, 120}) {
+			float[] look = PromisedAwakening.lookAt(angle);
+			double a = Math.toRadians(angle);
+			float[] at = ScreenProjection.project(Math.cos(a), Math.sin(a), 0, look[0], look[1], 70, 480, 270);
+			assertNotNull(at);
+			assertEquals(240, at[0], 0.5, "au milieu à " + angle + "°");
+			assertEquals(135, at[1], 0.5, "au milieu à " + angle + "°");
+		}
+	}
+
+	@Test
 	void onlyTheFirstAwakeningIsShownInFull() {
 		NationalCircle circle = new NationalCircle();
 		assertTrue(circle.firstAwakening(), "la première fois, la grande cinématique");

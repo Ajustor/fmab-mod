@@ -3,6 +3,7 @@ package com.ajustor.fmab.promised;
 import com.ajustor.fmab.entity.GateHandEntity;
 import com.ajustor.fmab.network.CinematicPayload;
 import com.ajustor.fmab.platform.event.ServerEvents;
+import com.ajustor.fmab.stone.Eclipse;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -27,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class PromisedAwakening {
 	/**
-	 * Où est l'éclipse quand le cercle s'éveille : à son début, le soleil est à 75° au-dessus de l'horizon,
-	 * à l'est (180° × 5000 / 12000). Le regard y monte, l'œil s'y ouvre.
+	 * Où regarder hors du jour de l'éclipse (la commande) : là où elle commence, à 75° au-dessus de l'horizon
+	 * à l'est (180° × 5000 / 12000).
 	 */
 	public static final float ECLIPSE_ELEVATION = 75;
 	/** Le regard a fini de monter vers l'éclipse. */
@@ -84,6 +85,25 @@ public final class PromisedAwakening {
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			CinematicPayload.play(p, CinematicPayload.PROMISED_AWAKENING, LENGTH);
 		}
+	}
+
+	/**
+	 * Où est la lune de l'éclipse à cette heure, en degrés le long de sa route : 0 à l'horizon est, 90 au
+	 * zénith, 180 à l'horizon ouest (sa direction est (cos, sin, 0)). L'œil la suit toute l'éclipse ;
+	 * hors du jour de l'éclipse, il se pose là où elle commence.
+	 */
+	public static float eclipseAngle(long clock) {
+		float separation = Eclipse.separation(clock);
+		if (Float.isNaN(separation)) {
+			return ECLIPSE_ELEVATION;
+		}
+		float sun = 180f * Math.floorMod(clock, 24000L) / 12000;
+		return sun + (float) Math.toDegrees(separation);
+	}
+
+	/** Le regard tourné vers ce point de la route de la lune : {yaw, pitch}, à la façon de Minecraft. */
+	public static float[] lookAt(float angle) {
+		return angle <= 90 ? new float[] {-90, -angle} : new float[] {90, -(180 - angle)};
 	}
 
 	/** L'ouverture de l'œil, de 0 à 1 : il s'entrouvre, hésite, puis s'ouvre tout grand. */

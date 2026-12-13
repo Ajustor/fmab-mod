@@ -42,6 +42,9 @@ public final class PromisedSky {
 
 	private static boolean active;
 	private static Plate plate;
+	/** L'ouverture dessinée : elle rejoint celle voulue en une seconde environ, sans à-coup. */
+	private static float shown;
+	private static long lastFrame;
 
 	private PromisedSky() {
 	}
@@ -71,6 +74,20 @@ public final class PromisedSky {
 
 	public static void forget() {
 		active = false;
+		shown = 0;
+	}
+
+	/** L'ouverture de cette image : elle va vers la voulue, d'une seconde au plus, sauf dans la cinématique. */
+	private static float shown(float wanted) {
+		long now = System.nanoTime();
+		float seconds = lastFrame == 0 ? 0 : Math.min(0.25f, (now - lastFrame) / 1.0e9f);
+		lastFrame = now;
+		if (Cinematics.awakening(0) >= 0) {
+			shown = wanted;
+		} else {
+			shown = wanted > shown ? Math.min(wanted, shown + seconds) : Math.max(wanted, shown - seconds);
+		}
+		return shown;
 	}
 
 	/** L'ouverture de l'œil, de 0 à 1 : celle de la cinématique en cours, sinon grand ouvert pendant le Jour promis. */
@@ -89,7 +106,7 @@ public final class PromisedSky {
 		if (mc.level == null || mc.level.dimension() != Level.OVERWORLD) {
 			return;
 		}
-		float open = openness(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		float open = shown(openness(mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
 		if (open <= 0.01f) {
 			return;
 		}
@@ -97,14 +114,15 @@ public final class PromisedSky {
 			plate = new Plate(Plate.layer().bakeRoot());
 		}
 		float distance = Math.min(DISTANCE, mc.options.renderDistance().get() * 16 * 0.5f);
-		double elevation = Math.toRadians(PromisedAwakening.ECLIPSE_ELEVATION);
-		double x = Math.cos(elevation), y = Math.sin(elevation);
+		// Il suit la lune sur sa route, d'est en ouest.
+		float angle = (float) Math.toRadians(PromisedAwakening.eclipseAngle(mc.level.getOverworldClockTime()));
 		float scale = distance * WIDTH / 16;
 		pose.pushPose();
-		pose.translate(x * distance, y * distance, 0);
-		// Son axe +z part vers l'éclipse : sa face, tournée vers -z, regarde le joueur.
-		RenderCompat.rotate(pose, Axis.YP.rotation((float) Math.atan2(x, 0)));
-		RenderCompat.rotate(pose, Axis.XP.rotation((float) -Math.atan2(y, Math.abs(x))));
+		pose.translate(Mth.cos(angle) * distance, Mth.sin(angle) * distance, 0);
+		// Son axe +z part vers la lune (un quart de tour vers l'est, puis le long de la route, autour de
+		// l'axe nord-sud) : sa face, tournée vers -z, regarde le joueur, même au zénith.
+		RenderCompat.rotate(pose, Axis.ZP.rotation(angle));
+		RenderCompat.rotate(pose, Axis.YP.rotation(Mth.HALF_PI));
 		pose.scale(scale, scale * open, scale);
 		// Comme un modèle d'entité : le haut de la texture en haut.
 		pose.scale(-1, -1, 1);

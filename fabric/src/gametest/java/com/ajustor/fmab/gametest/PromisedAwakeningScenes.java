@@ -35,6 +35,8 @@ public class PromisedAwakeningScenes implements FabricClientGameTest {
 		if (!RenderShowcase.selected("promised_awakening")) {
 			return;
 		}
+		// Sans le son : la scène tourne aussi sur la machine de l'auteur (options.txt est réécrit à chaque sortie).
+		context.runOnClient(mc -> mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0));
 		try (TestSingleplayerContext sp = context.worldBuilder()
 				.adjustSettings(c -> c.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL)).create()) {
 			sp.getServer().runCommand("gamerule doDaylightCycle false");
@@ -90,7 +92,7 @@ public class PromisedAwakeningScenes implements FabricClientGameTest {
 			});
 			check(left == 0, "les bras devraient être repartis sous terre à l'éclair : " + left);
 
-			context.waitTicks(PromisedAwakening.LENGTH - (PromisedAwakening.FLASH + 35) + 5);
+			context.waitTicks(PromisedAwakening.LENGTH - (PromisedAwakening.FLASH + 35) + 20);
 			check(!sp.getServer().computeOnServer(server -> PromisedAwakening.playing()), "la cinématique devrait être finie");
 
 			// Le reste de l'éclipse : l'œil reste ouvert devant la lune, les bras sortent toujours de terre.
@@ -105,6 +107,22 @@ public class PromisedAwakeningScenes implements FabricClientGameTest {
 			});
 			context.waitTicks(5);
 			context.takeScreenshot("promised_awakening_4_sky");
+
+			// Plus tard dans l'éclipse, la lune a passé le zénith : l'œil l'a suivie, à l'ouest.
+			long late = ECLIPSE + 2500;
+			sp.getServer().runCommand("time set " + late);
+			float angle = PromisedAwakening.eclipseAngle(late);
+			check(angle > 100, "à la fin de l'éclipse, la lune devrait avoir passé le zénith : " + angle);
+			float[] look = PromisedAwakening.lookAt(angle);
+			context.runOnClient(mc -> {
+				mc.player.setYRot(look[0]);
+				mc.player.yRotO = look[0];
+				mc.player.setXRot(look[1]);
+				mc.player.xRotO = look[1];
+			});
+			context.waitTicks(20);
+			check(context.computeOnClient(mc -> PromisedSky.active()), "le Jour promis dure toute l'éclipse");
+			context.takeScreenshot("promised_awakening_5_late");
 
 			// L'éclipse suivante : le titre seul.
 			boolean again = sp.getServer().computeOnServer(server -> {

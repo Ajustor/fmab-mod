@@ -48,7 +48,6 @@ public final class Cinematics {
 	 */
 	private static final Identifier PROMISED_EYE = Fmab.id("textures/gui/cinematic/promised_eye.png");
 	static final int PROMISED_PUPIL = 13;
-	private static final float EAST = -90;
 	private static final int CIRCLE_SIZE = CircleTextures.SIZE;
 	/** Les glyphes qu'on voit défiler derrière la Porte : tous ceux du monde, tracés comme dans le Traité. */
 	private static List<Identifier> glyphs = List.of();
@@ -449,20 +448,23 @@ public final class Cinematics {
 	 * rendu au joueur. Réglé au tick : le jeu interpole d'une image à l'autre.
 	 */
 	private static void steer(int age) {
-		LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null || age >= PromisedAwakening.RELEASE) {
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		// Sans ciel (le Nether, l'End), rien à regarder : l'œil se dessine au milieu de l'écran.
+		if (player == null || age >= PromisedAwakening.RELEASE || !overworld()) {
 			return;
 		}
 		float yaw = player.getYRot(), pitch = player.getXRot();
+		float[] eclipse = PromisedAwakening.lookAt(PromisedAwakening.eclipseAngle(mc.level.getOverworldClockTime()));
 		float targetPitch, k;
 		if (age < PromisedAwakening.DESCEND) {
-			targetPitch = -PromisedAwakening.ECLIPSE_ELEVATION;
+			targetPitch = eclipse[1];
 			k = age < PromisedAwakening.LOOK_UP ? 0.07f + 0.1f * age / PromisedAwakening.LOOK_UP : 0.35f;
 		} else {
 			targetPitch = -4;
 			k = 0.08f;
 		}
-		float nextYaw = yaw + Mth.wrapDegrees(EAST - yaw) * k;
+		float nextYaw = yaw + Mth.wrapDegrees(eclipse[0] - yaw) * k;
 		float nextPitch = pitch + (targetPitch - pitch) * k;
 		if (age >= PromisedAwakening.HANDS) {
 			// La terre tremble quand les bras sortent, de moins en moins.
@@ -487,8 +489,10 @@ public final class Cinematics {
 		float beat = t % 18;
 		float thump = (float) (Math.exp(-beat * 0.5) + 0.5 * Math.exp(-(beat - 4) * (beat - 4) * 0.5));
 		float rising = Mth.clamp(t / PromisedAwakening.EYE_OPEN, 0, 1);
-		fade(graphics, w, h, 0xFF5A0008, (0.1f + 0.22f * rising + 0.08f * thump) * out);
-		vignette(graphics, w, h, (0.2f + 0.15f * rising) * Mth.clamp((PromisedAwakening.FLASH - t) / 20, 0, 1));
+		// Le voile rouge s'éclaircit quand l'œil du ciel est grand ouvert : on le voit net.
+		float clear = overworld() ? 1 - 0.6f * PromisedAwakening.eyeOpening(t) * Mth.clamp((PromisedAwakening.DESCEND - t) / 10, 0, 1) : 1;
+		fade(graphics, w, h, 0xFF5A0008, (0.1f + 0.22f * rising + 0.08f * thump) * out * clear);
+		vignette(graphics, w, h, (0.2f + 0.15f * rising) * clear * Mth.clamp((PromisedAwakening.FLASH - t) / 20, 0, 1));
 		eclipseEye(graphics, w, h, t);
 		// Les bras d'ombre, du bas de l'écran, pendant que les vrais sortent de terre.
 		float arms = t - PromisedAwakening.HANDS;
@@ -515,8 +519,7 @@ public final class Cinematics {
 	 */
 	private static void eclipseEye(GuiGraphicsExtractor graphics, int w, int h, float t) {
 		float open = PromisedAwakening.eyeOpening(t) * Mth.clamp((PromisedAwakening.FLASH - t) / 6, 0, 1);
-		Minecraft mc = Minecraft.getInstance();
-		boolean sky = mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD;
+		boolean sky = overworld();
 		if (open <= 0.01f) {
 			return;
 		}
@@ -576,14 +579,22 @@ public final class Cinematics {
 		}
 	}
 
+	private static boolean overworld() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.level != null && mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD;
+	}
+
 	/**
-	 * Où est l'éclipse à l'écran, en coordonnées de l'interface, ou null si elle est derrière le regard.
-	 * Elle est à l'est, à {@link #ECLIPSE_ELEVATION} au-dessus de l'horizon.
+	 * Où est l'éclipse à l'écran, en coordonnées de l'interface, ou null si elle est derrière le regard. Elle
+	 * suit la lune ({@link PromisedAwakening#eclipseAngle}) ; sans ciel, au milieu de l'écran.
 	 */
 	private static float[] onScreen(int w, int h) {
 		Minecraft mc = Minecraft.getInstance();
+		if (!overworld()) {
+			return new float[] {w / 2f, h / 2f};
+		}
 		var camera = mc.gameRenderer.mainCamera();
-		double elevation = Math.toRadians(PromisedAwakening.ECLIPSE_ELEVATION);
+		double elevation = Math.toRadians(PromisedAwakening.eclipseAngle(mc.level.getOverworldClockTime()));
 		double fov = camera.getFov() > 1 ? camera.getFov() : mc.options.fov().get();
 		return ScreenProjection.project(Math.cos(elevation), Math.sin(elevation), 0, camera.yRot(), camera.xRot(), fov,
 				w, h);
