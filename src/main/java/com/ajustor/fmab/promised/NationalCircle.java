@@ -39,10 +39,11 @@ public final class NationalCircle extends SavedData {
 					BlockPos.CODEC.listOf().optionalFieldOf("sealed", List.of()).forGetter(c -> List.copyOf(c.sealed)),
 					Codec.BOOL.optionalFieldOf("father_fallen", false).forGetter(c -> c.fatherFallen),
 					UUIDUtil.CODEC.listOf().optionalFieldOf("sacrifices", List.of())
-							.forGetter(c -> List.copyOf(c.sacrifices))
+							.forGetter(c -> List.copyOf(c.sacrifices)),
+					Codec.BOOL.optionalFieldOf("awakened", false).forGetter(c -> c.awakened)
 			).apply(i, NationalCircle::new)),
 			// Format d'avant : la liste des points scellés, seule.
-			BlockPos.CODEC.listOf().xmap(sealed -> new NationalCircle(sealed, false, List.of()),
+			BlockPos.CODEC.listOf().xmap(sealed -> new NationalCircle(sealed, false, List.of(), false),
 					c -> List.copyOf(c.sealed)));
 	private static final SavedDataType<NationalCircle> TYPE = new SavedDataType<>(Fmab.id("national_circle"),
 			NationalCircle::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
@@ -52,15 +53,31 @@ public final class NationalCircle extends SavedData {
 	private boolean fatherFallen;
 	/** Les joueurs qui ont ouvert leur Porte : les sacrifices que Père attend. */
 	private final Set<UUID> sacrifices;
+	/** Le cercle s'est déjà éveillé une fois : on a vu sa grande cinématique ({@link PromisedAwakening}). */
+	private boolean awakened;
 
 	public NationalCircle() {
-		this(List.of(), false, List.of());
+		this(List.of(), false, List.of(), false);
 	}
 
-	private NationalCircle(List<BlockPos> sealed, boolean fatherFallen, List<UUID> sacrifices) {
+	private NationalCircle(List<BlockPos> sealed, boolean fatherFallen, List<UUID> sacrifices, boolean awakened) {
 		this.sealed = new HashSet<>(sealed);
 		this.fatherFallen = fatherFallen;
 		this.sacrifices = new HashSet<>(sacrifices);
+		this.awakened = awakened;
+	}
+
+	/**
+	 * Le cercle s'éveille : vrai la toute première fois (la grande cinématique), faux ensuite (le titre
+	 * seul, pour ne pas la revoir à chaque éclipse).
+	 */
+	public boolean firstAwakening() {
+		if (awakened) {
+			return false;
+		}
+		awakened = true;
+		setDirty();
+		return true;
 	}
 
 	/** Ce joueur a ouvert sa Porte : un sacrifice de plus, compté une seule fois. */

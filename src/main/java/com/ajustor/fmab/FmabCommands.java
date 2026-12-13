@@ -12,6 +12,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import com.ajustor.fmab.promised.PromisedAwakening;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -166,6 +167,13 @@ public final class FmabCommands {
 															}
 															return ambition(c.getSource(), EntityArgument.getPlayers(c, "targets"));
 														})))))
+						// Rejoue la cinématique du premier éveil du cercle national, pour tous les joueurs.
+						.then(Commands.literal("cinematic")
+								.then(Commands.literal("promised_day").executes(c -> {
+									PromisedAwakening.start(c.getSource().getServer());
+									c.getSource().sendSuccess(() -> Component.translatable("command.fmab.cinematic"), true);
+									return 1;
+								})))
 						.then(Commands.literal("offer").executes(c -> {
 							ServerPlayer p = c.getSource().getPlayerOrException();
 							FmabAttachments.RECRUITMENT.remove(p);

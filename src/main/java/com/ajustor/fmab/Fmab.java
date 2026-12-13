@@ -92,6 +92,7 @@ public final class Fmab {
 		CopperCircuits.register();
 		com.ajustor.fmab.transmutation.Schematics.register();
 		PromisedDay.register();
+		com.ajustor.fmab.promised.PromisedAwakening.register();
 		Transmutation.register();
 		ItemCompositions.register();
 		ChimeraTransmutation.register();

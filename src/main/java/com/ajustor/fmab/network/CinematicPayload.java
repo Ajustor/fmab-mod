@@ -20,6 +20,11 @@ public record CinematicPayload(String kind, int ticks) implements CustomPacketPa
 	public static final String GATE_KNOWLEDGE = "gate_knowledge";
 	/** L'éclipse du Jour promis : le titre, le ciel rouge. */
 	public static final String PROMISED_DAY = "promised_day";
+	/**
+	 * Le premier éveil du cercle national (voir {@link com.ajustor.fmab.promised.PromisedAwakening}) : un œil
+	 * immense s'ouvre autour de l'éclipse, des bras noirs jaillissent du sol, puis le titre.
+	 */
+	public static final String PROMISED_AWAKENING = "promised_awakening";
 	/** Le rite de la Pierre, pour ceux qui sont pris dans le cercle : la lumière rouge, les âmes qui filent, l'éclat. */
 	public static final String STONE_RITE = "stone_rite";
 	/** Le même rite, pour celui qui se tient au centre : les âmes entrent en lui, des yeux s'ouvrent partout. */

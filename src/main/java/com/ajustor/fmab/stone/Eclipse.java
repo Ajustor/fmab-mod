@@ -3,6 +3,7 @@ package com.ajustor.fmab.stone;
 import com.ajustor.fmab.FmabConfig;
 import com.ajustor.fmab.network.CinematicPayload;
 import com.ajustor.fmab.promised.NationalCircle;
+import com.ajustor.fmab.promised.PromisedAwakening;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -160,13 +161,20 @@ public final class Eclipse {
 		NationalCircle circle = NationalCircle.get(server);
 		int required = FmabConfig.get().promisedDaySacrifices();
 		boolean holds = !circle.broken() && !circle.fatherFallen();
+		// Le premier éveil du cercle se voit en grand ; les suivants, au titre seul.
+		boolean first = starting && circle.awake(required) && circle.firstAwakening();
+		if (first) {
+			PromisedAwakening.start(server);
+		}
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			p.sendSystemMessage(Component.translatable(starting ? "eclipse.fmab.begins" : "eclipse.fmab.ends"));
 			if (starting && circle.awake(required)) {
 				// Le Jour promis : le cercle national s'éveille, et Père avec lui.
 				p.sendSystemMessage(Component.translatable("promised.fmab.day_begins",
 						NationalCircle.POINTS - circle.sealedCount()).withStyle(ChatFormatting.DARK_RED));
-				CinematicPayload.play(p, CinematicPayload.PROMISED_DAY, 120);
+				if (!first) {
+					CinematicPayload.play(p, CinematicPayload.PROMISED_DAY, 120);
+				}
 			} else if (starting && holds) {
 				// Père attend encore ses sacrifices : le cercle dort.
 				p.sendSystemMessage(Component.translatable("promised.fmab.circle_sleeps",

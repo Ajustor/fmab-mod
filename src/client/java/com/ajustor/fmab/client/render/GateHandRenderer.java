@@ -42,6 +42,8 @@ public class GateHandRenderer extends EntityRenderer<GateHandEntity, GateHandRen
 		/** Combien la main est refermée, de 0 (grande ouverte) à 1 (elle tient sa proie). */
 		float grip;
 		float age;
+		/** Sa carrure : 1 pour un bras ordinaire, plus pour un bras qui se dresse plus haut (le Jour promis). */
+		float size = 1;
 	}
 
 	/** Un segment du bras : un cube de 3 pixels sur un bloc, qu'on oriente et qu'on étire. */
@@ -145,6 +147,7 @@ public class GateHandRenderer extends EntityRenderer<GateHandEntity, GateHandRen
 			points[i] = GateHandEntity.point(toward, reach, (float) i / n, state.age, entity.getId());
 		}
 		state.points = points;
+		state.size = entity.target() == null ? Mth.clamp(entity.height() / GateHandEntity.RISE, 1, 2.2f) : 1;
 	}
 
 	@Override
@@ -165,7 +168,7 @@ public class GateHandRenderer extends EntityRenderer<GateHandEntity, GateHandRen
 			if (length < 1.0e-4f) {
 				continue;
 			}
-			float thickness = Mth.lerp((float) i / n, BASE_THICKNESS, TIP_THICKNESS);
+			float thickness = Mth.lerp((float) i / n, BASE_THICKNESS, TIP_THICKNESS) * state.size;
 			poseStack.pushPose();
 			poseStack.translate(points[i].x, points[i].y, points[i].z);
 			orient(poseStack, d);
@@ -180,6 +183,11 @@ public class GateHandRenderer extends EntityRenderer<GateHandEntity, GateHandRen
 		poseStack.translate(tip.x, tip.y, tip.z);
 		orient(poseStack, points[n].subtract(points[n - 1]));
 		poseStack.translate(0, 0, -0.05);
+		if (state.size > 1) {
+			// Une grande main au bout d'un grand bras, qu'on voit de loin.
+			float big = 1 + (state.size - 1) * 1.6f;
+			poseStack.scale(big, big, big);
+		}
 		RenderCompat.submitModel(collector, hand, state, poseStack, TEXTURE, 0xF000F0, OverlayTexture.NO_OVERLAY,
 				state.outlineColor);
 		poseStack.popPose();

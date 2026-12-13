@@ -11,7 +11,13 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
+import com.ajustor.fmab.network.FmabNetwork;
+import com.ajustor.fmab.network.PromisedSkyPayload;
+
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Le Jour promis, quand l'éclipse vient et que le cercle national s'éveille (il tient, et assez de
@@ -26,6 +32,10 @@ public final class PromisedDay {
 	/** Un soldat de plus toutes les dix secondes, tant qu'il y en a moins que ça autour d'un joueur. */
 	static final int SOLDIERS_NEAR = 3;
 	private static final int PERIOD = 200;
+	/** Tous les combien de ticks on regarde le ciel et les bras. */
+	private static final int SKY_PERIOD = 20;
+	/** Ce que chaque joueur sait du Jour promis : on ne le lui redit que quand ça change. */
+	private static final Map<UUID, Boolean> TOLD = new HashMap<>();
 
 	private PromisedDay() {
 	}
@@ -58,12 +68,32 @@ public final class PromisedDay {
 	}
 
 	public static void register() {
+		ServerEvents.STOPPED.register(server -> TOLD.clear());
+		// Le ciel : chaque joueur apprend quand le Jour promis commence et finit (l'œil devant la lune), et
+		// des bras sortent de terre autour de lui tant qu'il dure.
+		ServerEvents.END_TICK.register(server -> {
+			if (server.getTickCount() % SKY_PERIOD != 0) {
+				return;
+			}
+			ServerLevel overworld = server.overworld();
+			boolean active = active(overworld);
+			for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+				if (!Boolean.valueOf(active).equals(TOLD.put(p.getUUID(), active))) {
+					FmabNetwork.send(p, new PromisedSkyPayload(active));
+				}
+				if (active && !PromisedAwakening.playing() && !p.isSpectator() && p.level() == overworld) {
+					PromisedAwakening.haunt(overworld, p);
+				}
+			}
+			TOLD.keySet().retainAll(server.getPlayerList().getPlayers().stream().map(ServerPlayer::getUUID).toList());
+		});
 		ServerEvents.END_TICK.register(server -> {
 			if (server.getTickCount() % PERIOD != 0) {
 				return;
 			}
 			ServerLevel overworld = server.overworld();
-			if (!active(overworld)) {
+			// Pendant la cinématique du premier éveil, les soldats attendent qu'on puisse se défendre.
+			if (!active(overworld) || PromisedAwakening.playing()) {
 				return;
 			}
 			for (ServerPlayer p : overworld.players()) {

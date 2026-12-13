@@ -235,6 +235,10 @@ public final class FmabClient {
 			}
 		});
 		ClientPlatform.get().receive(CinematicPayload.TYPE, (payload, client) -> Cinematics.start(payload));
+		// Le Jour promis : l'œil ouvert devant la lune, tant que dure l'éclipse.
+		ClientPlatform.get().receive(com.ajustor.fmab.network.PromisedSkyPayload.TYPE,
+				(payload, client) -> com.ajustor.fmab.client.render.PromisedSky.receive(payload));
+		ClientEvents.LEVEL_SUBMITS.register(com.ajustor.fmab.client.render.PromisedSky::submit);
 		ClientEvents.END_TICK.register(mc -> Cinematics.tick());
 		GreatCirclePlanner.register();
 		// Pendant une cinématique, le chat est caché sous les bandes noires : ce que dit la Vérité
@@ -246,6 +250,7 @@ public final class FmabClient {
 		});
 		// Une nouvelle connexion (ou un autre monde) repart sans cinématique en cours.
 		ClientEvents.DISCONNECT.register(client -> {
+			com.ajustor.fmab.client.render.PromisedSky.forget();
 			Cinematics.stop();
 			com.ajustor.fmab.client.screen.DesignScreen.forget();
 		});
