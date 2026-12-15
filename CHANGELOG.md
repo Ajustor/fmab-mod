@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.44.1 — 2026-12-15
+
+### Fixes
+
+- A homunculus killed for good no longer comes back, neither on a visit nor in another structure; Father's seal no longer asks for a guardian who has already fallen.
 ## 1.44.0 — 2026-12-13
 
 ### New features

@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.44.1 — 2026-12-15
+
+### Corrections
+
+- Un homonculus tué pour de bon ne revient plus, ni en visite, ni dans une autre structure ; le sceau de Père ne réclame plus un gardien déjà tombé.
 ## 1.44.0 — 2026-12-13
 
 ### Nouveautés
