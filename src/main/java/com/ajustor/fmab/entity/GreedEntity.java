@@ -204,6 +204,10 @@ public class GreedEntity extends HomunculusEntity {
 
 	@Override
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+		// Un Greed créé par une Pierre vivante obéit à son maître, pas au pacte.
+		if (master().isPresent()) {
+			return super.mobInteract(player, hand);
+		}
 		if (!(player instanceof ServerPlayer server) || regenerating()) {
 			return InteractionResult.SUCCESS;
 		}

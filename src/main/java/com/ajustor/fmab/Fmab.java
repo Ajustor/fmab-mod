@@ -96,6 +96,7 @@ public final class Fmab {
 		Transmutation.register();
 		ItemCompositions.register();
 		ChimeraTransmutation.register();
+		com.ajustor.fmab.homunculus.HomunculusCreation.register();
 		GateOfTruth.register();
 		Tolls.register();
 		Automails.register();

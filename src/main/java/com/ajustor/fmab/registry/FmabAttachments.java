@@ -159,6 +159,15 @@ public final class FmabAttachments {
 			.copyOnDeath()
 			.register(Fmab.id("recruitment"));
 
+	/**
+	 * La cause qu'il a ralliée : la Pierre vivante (son identifiant) dont un homonculus est venu le chercher,
+	 * et dont les homonculus le protègent désormais. Gardée à la mort.
+	 */
+	public static final DataSlot<UUID> CAUSE = DataSlot.<UUID>builder()
+			.persistent(UUIDUtil.CODEC)
+			.copyOnDeath()
+			.register(Fmab.id("cause"));
+
 	/** Reconnu allié de Briggs par Olivier Armstrong : gardé à la mort. */
 	public static final DataSlot<Boolean> BRIGGS_ALLY = DataSlot.<Boolean>builder()
 			.persistent(Codec.BOOL)

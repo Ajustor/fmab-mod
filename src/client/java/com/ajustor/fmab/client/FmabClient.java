@@ -262,6 +262,8 @@ public final class FmabClient {
 				(payload, client) -> client.gui.setScreen(new SoulOfferScreen(payload)));
 		ClientPlatform.get().receive(StoneChoicePayload.TYPE,
 				(payload, client) -> client.gui.setScreen(new StoneChoiceScreen(payload)));
+		ClientPlatform.get().receive(com.ajustor.fmab.network.HomunculusMenuPayload.TYPE,
+				(payload, client) -> client.gui.setScreen(new com.ajustor.fmab.client.screen.HomunculusScreen(payload)));
 		ClientPlatform.get().receive(com.ajustor.fmab.network.StoneRadiusPayload.TYPE,
 				(payload, client) -> client.gui.setScreen(new com.ajustor.fmab.client.screen.StoneRadiusScreen(payload)));
 		ClientPlatform.get().receive(BargainPayload.TYPE, (payload, client) -> {
