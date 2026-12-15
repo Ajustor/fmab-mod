@@ -1442,7 +1442,21 @@
       }
      ]
     },
-    { "text": "treatise.fmab.everyday.schematic" },
+    {
+     "text": "treatise.fmab.everyday.schematic",
+     "example": [
+      {"type": "circle", "center": [16, 16], "radius": 14},
+      {"type": "polygon", "points": [[16.0, 2.0], [29.0, 12.0], [24.0, 27.0], [8.0, 27.0], [3.0, 12.0]]},
+      {"type": "polygon", "points": [[13.5, 9.0], [18.5, 9.0], [16.0, 13.5]]},
+      {"type": "line", "from": [14.5, 11.5], "to": [17.5, 11.5]},
+      {"type": "polygon", "points": [[14.0, 18.0], [18.0, 18.0], [18.0, 22.0], [14.0, 22.0]]},
+      {"type": "line", "from": [14.0, 18.0], "to": [18.0, 22.0]},
+      {"type": "line", "from": [18.0, 18.0], "to": [14.0, 22.0]},
+      {"type": "polygon", "points": [[31.0, 14.0], [31.0, 18.0], [29.0, 18.0], [29.0, 14.0]]},
+      {"type": "line", "from": [30.0, 14.0], "to": [30.0, 18.0]},
+      {"type": "line", "from": [31.0, 16.5], "to": [30.0, 16.5]}
+     ]
+    },
     {
      "text": "treatise.fmab.everyday.furnace",
      "example": [
