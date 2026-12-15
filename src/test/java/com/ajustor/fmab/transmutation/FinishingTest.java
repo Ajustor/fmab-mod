@@ -34,6 +34,23 @@ class FinishingTest {
 		assertNotEquals(Transmutation.schoolSound("earth"), Transmutation.schoolSound("unknown"));
 	}
 
+	/**
+	 * Les objets du mod se comprennent et se recomposent comme les autres (la table d'alchimiste, la
+	 * brique amestrienne…) : seule la Pierre philosophale et ce dont on la tire restent hors d'atteinte.
+	 */
+	@Test
+	void onlyThePhilosophersStoneEscapesRecomposition() throws IOException {
+		Path tag = TestGlyphs.resources().resolve("data/fmab/tags/item/not_recomposable.json");
+		Set<String> excluded = new HashSet<>();
+		JsonParser.parseString(Files.readString(tag)).getAsJsonObject().getAsJsonArray("values")
+				.forEach(v -> excluded.add(v.getAsString()));
+		assertTrue(excluded.contains("fmab:philosopher_stone"), "la Pierre ne se recopie pas");
+		for (String ordinary : new String[]{"fmab:alchemist_table", "fmab:amestrian_bricks", "fmab:xing_bricks",
+				"fmab:basin", "fmab:chalk"}) {
+			assertTrue(!excluded.contains(ordinary), ordinary + " doit se comprendre");
+		}
+	}
+
 	@Test
 	void theRecipeBookKnowsEveryRecipe() throws IOException {
 		Path data = TestGlyphs.resources().resolve("data/fmab");

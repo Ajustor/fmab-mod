@@ -20,6 +20,9 @@ public final class FmabTags {
 	/** Vêtements sur lesquels on peut broder un cercle. */
 	public static final TagKey<Item> EMBROIDERABLE = TagKey.create(Registries.ITEM, Fmab.id("embroiderable"));
 
+	/** Objets du mod qu'aucune transmutation ne défait ni ne recopie : la Pierre philosophale. */
+	public static final TagKey<Item> NOT_RECOMPOSABLE = TagKey.create(Registries.ITEM, Fmab.id("not_recomposable"));
+
 	public static TagKey<Block> elementBlocks(String element) {
 		return TagKey.create(Registries.BLOCK, Fmab.id("element/" + element));
 	}
