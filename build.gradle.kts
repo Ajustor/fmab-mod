@@ -61,6 +61,14 @@ tasks.test {
 	systemProperty("fmab.testdata", rootProject.file("testdata").absolutePath)
 	systemProperty("fmab.writeFixtures", findProperty("writeFixtures") ?: "false")
 	inputs.dir(rootProject.file("testdata"))
+	// -PfmabTests=com.x.ATest,com.y.BTest : ne joue que ces classes (la CI des pull requests, qui ne
+	// lance que les tests touchés par les changements, voir .github/scripts/affected_tests.py).
+	findProperty("fmabTests")?.toString()?.takeIf { it.isNotBlank() }?.let { only ->
+		filter {
+			only.split(",").forEach { includeTestsMatching(it.trim()) }
+			isFailOnNoMatchingTests = false
+		}
+	}
 	testLogging {
 		events("failed")
 		exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
