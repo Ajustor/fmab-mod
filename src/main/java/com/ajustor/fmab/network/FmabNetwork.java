@@ -59,6 +59,7 @@ public final class FmabNetwork {
 		network.serverbound(RemoveGlovePayload.TYPE, RemoveGlovePayload.CODEC);
 		network.serverbound(ConsignPayload.TYPE, ConsignPayload.CODEC);
 		network.serverbound(ShellKeyPayload.TYPE, ShellKeyPayload.CODEC);
+		network.serverbound(AbsorbTogglePayload.TYPE, AbsorbTogglePayload.CODEC);
 		network.serverbound(IzumiActionPayload.TYPE, IzumiActionPayload.CODEC);
 		network.serverbound(WinryActionPayload.TYPE, WinryActionPayload.CODEC);
 		network.serverbound(TruthChoicePayload.TYPE, TruthChoicePayload.CODEC);
@@ -116,6 +117,8 @@ public final class FmabNetwork {
 				(payload, player) -> removeGlove(player, payload.left()));
 		network.receive(ConsignPayload.TYPE,
 				(payload, player) -> com.ajustor.fmab.item.Notes.write(player, payload.glyphs()));
+		network.receive(AbsorbTogglePayload.TYPE,
+				(payload, player) -> com.ajustor.fmab.stone.LivingStone.toggleAbsorb(player));
 		network.receive(ShellKeyPayload.TYPE,
 				(payload, player) -> {
 					if (Shells.KEY.pass(player.getUUID(), player.level().getGameTime())) {

@@ -245,7 +245,8 @@ public final class LivingStone {
 		Paralysis.register();
 		InteractionEvents.USE_ENTITY.register((player, level, hand, entity, hit) -> {
 			if (!(player instanceof ServerPlayer absorber) || hand != InteractionHand.MAIN_HAND
-					|| !player.getMainHandItem().isEmpty() || souls(absorber) <= 0 || !player.isShiftKeyDown()
+					|| !player.getMainHandItem().isEmpty() || !player.isShiftKeyDown()
+					|| !absorbs(souls(absorber), Boolean.TRUE.equals(FmabAttachments.ABSORB_OFF.get(absorber)))
 					|| !(entity instanceof LivingEntity target) || !hasSoul(target)) {
 				return InteractionResult.PASS;
 			}
@@ -300,6 +301,37 @@ public final class LivingStone {
 	 * A-t-il une âme à prendre ? Pas la Vérité, ni ce qui n'est qu'un objet : un fauteuil roulant (que
 	 * le même geste replie), un porte-armure.
 	 */
+	/**
+	 * Sa main absorbe-t-elle ? Il faut être une Pierre vivante, et ne pas avoir retenu sa main.
+	 *
+	 * @param held elle a retenu sa main (touche de l'absorption)
+	 */
+	public static boolean absorbs(int souls, boolean held) {
+		return souls > 0 && !held;
+	}
+
+	/**
+	 * La touche de l'absorption : une Pierre vivante retient sa main, ou la rend à son pouvoir. Une main
+	 * retenue lâche aussitôt l'être qu'elle tenait.
+	 *
+	 * @return vrai si sa main absorbe désormais
+	 */
+	public static boolean toggleAbsorb(ServerPlayer player) {
+		if (souls(player) <= 0) {
+			player.sendOverlayMessage(Component.translatable("stone.fmab.absorb.not_stone"));
+			return false;
+		}
+		boolean held = !Boolean.TRUE.equals(FmabAttachments.ABSORB_OFF.get(player));
+		if (held) {
+			FmabAttachments.ABSORB_OFF.set(player, true);
+			GRIPS.remove(player.getUUID());
+		} else {
+			FmabAttachments.ABSORB_OFF.remove(player);
+		}
+		player.sendOverlayMessage(Component.translatable(held ? "stone.fmab.absorb.off" : "stone.fmab.absorb.on"));
+		return !held;
+	}
+
 	public static boolean hasSoul(LivingEntity entity) {
 		return !(entity instanceof TruthEntity || entity instanceof WheelchairEntity || entity instanceof ArmorStand);
 	}

@@ -38,6 +38,13 @@ class LivingStoneTest {
 	}
 
 	@Test
+	void aHeldHandDoesNotAbsorb() {
+		assertTrue(LivingStone.absorbs(50, false), "une Pierre vivante absorbe");
+		assertFalse(LivingStone.absorbs(50, true), "main retenue : plus d'accident");
+		assertFalse(LivingStone.absorbs(0, false), "pas une Pierre vivante");
+	}
+
+	@Test
 	void aLivingStoneDoesNotLureMonstersWithTheStonesItCarries() {
 		assertTrue(PhilosopherStones.lures(true, 0), "une Pierre portée attire les monstres");
 		assertFalse(PhilosopherStones.lures(true, 120), "pas sur une Pierre vivante");

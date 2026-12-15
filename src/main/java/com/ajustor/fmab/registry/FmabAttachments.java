@@ -174,6 +174,15 @@ public final class FmabAttachments {
 			.copyOnDeath()
 			.register(Fmab.id("briggs_ally"));
 
+	/**
+	 * Une Pierre vivante a retenu sa main (touche de l'absorption) : elle n'absorbe plus les âmes des
+	 * vivants, même accroupie, main nue. Gardé à la mort.
+	 */
+	public static final DataSlot<Boolean> ABSORB_OFF = DataSlot.<Boolean>builder()
+			.persistent(Codec.BOOL)
+			.copyOnDeath()
+			.register(Fmab.id("absorb_off"));
+
 	/** A scellé un point de sang du cercle national : Père le sait, ses homonculus aussi. Gardé à la mort. */
 	public static final DataSlot<Boolean> SABOTEUR = DataSlot.<Boolean>builder()
 			.persistent(Codec.BOOL)

@@ -58,6 +58,7 @@
 			"com.ajustor.fmab.gametest.PromisedAwakeningScenes",
 			"com.ajustor.fmab.gametest.FallenHomunculiScenes",
 			"com.ajustor.fmab.gametest.StoneHomunculiScenes",
+			"com.ajustor.fmab.gametest.AbsorbToggleScenes",
 			"com.ajustor.fmab.gametest.LootScenes",
 			"com.ajustor.fmab.gametest.CharacterScenes",
 			"com.ajustor.fmab.gametest.BossScenes",
