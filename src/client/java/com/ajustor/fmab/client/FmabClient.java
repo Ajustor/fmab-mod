@@ -147,7 +147,13 @@ public final class FmabClient {
 		// L'âme en armure se fige (une armure qu'on peut revêtir), s'éveille, ou relâche qui est dedans.
 		KeyMapping shell = ClientPlatform.get().keyMapping(
 				new KeyMapping("key.fmab.shell", InputConstants.KEY_V, category));
+		// Une Pierre vivante retient sa main ou la rend à l'absorption des âmes : pas d'accident.
+		KeyMapping absorb = ClientPlatform.get().keyMapping(
+				new KeyMapping("key.fmab.absorb", InputConstants.KEY_K, category));
 		ClientEvents.END_TICK.register(mc -> {
+			while (absorb.consumeClick()) {
+				ClientPlatform.get().send(com.ajustor.fmab.network.AbsorbTogglePayload.INSTANCE);
+			}
 			while (shell.consumeClick()) {
 				long now = mc.level == null ? 0 : mc.level.getGameTime();
 				if (now - lastShell >= Shells.KEY_DELAY || now < lastShell) {

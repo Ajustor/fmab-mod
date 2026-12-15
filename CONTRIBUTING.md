@@ -96,10 +96,17 @@ cd web && npm install && npm run dev   # npm test pour les tests
 
 ## La CI
 
-- `build.yml`, à chaque pull request et push sur `master` : build et tests du mod, jar en artefact,
-  tests et build de l'éditeur web, vérification des textures.
-- `gametest.yml`, sur les pull requests qui touchent au rendu ou aux scènes, ou à la demande (avec un
-  choix de scènes) : les gametests client sous un écran virtuel, captures en artefact.
+- `build.yml`, à chaque pull request et push sur `master` : build et tests du mod, tests et build de
+  l'éditeur web, vérification des textures. Une pull request ne joue que les tests unitaires touchés
+  par ses changements ; `master` les joue tous.
+- `gametest.yml` : les gametests client sous un écran virtuel. Une pull request ne joue que les scènes
+  touchées par ses changements (aucune si rien ne les touche) ; à la demande, un choix de scènes.
+- Non-régression : `build.yml` et `gametest.yml` jouent tous les tests et toutes les scènes à midi et à
+  minuit sur `master` (cron en UTC : 13 h et 1 h en été).
+- Le tri est fait par `.github/scripts/affected_tests.py` (`python .github/scripts/affected_tests.py
+  origin/master` montre ce qu'une branche jouera) : une classe changée touche les scènes et tests qui
+  la citent ; les classes carrefour (Fmab, FmabAttachments…) ne touchent que ceux qui citent le membre
+  changé ; le build, le loader, les mixins ou le socle des scènes font tout jouer.
 - `commits.yml` : la convention des titres et des lignes de changelog.
 - `pages.yml` : le site GitHub Pages (éditeur de cercles, versions, changelog).
 - `release.yml`, au tag `vX.Y.Z` : la version publiée (voir le README).

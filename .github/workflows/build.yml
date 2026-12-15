@@ -8,6 +8,10 @@ on:
   pull_request:
   push:
     branches: [master]
+  # Les tests de non-régression : tous les tests, à midi et à minuit (heure de Paris en hiver ; le cron
+  # de GitHub est en UTC, donc 13 h et 1 h en été), sur master.
+  schedule:
+    - cron: '0 11,23 * * *'
   workflow_dispatch:
 
 # Un nouveau push sur la même branche annule le build devenu inutile.
@@ -35,8 +39,24 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
+      # Une pull request ne joue que les tests unitaires touchés par ses changements ; master, la passe
+      # planifiée et le lancement à la main les jouent tous.
+      - name: pick the tests
+        id: plan
+        if: github.event_name == 'pull_request'
+        run: python3 .github/scripts/affected_tests.py "origin/${{ github.base_ref }}"
       - name: build
-        run: ./gradlew build
+        env:
+          TESTS: ${{ github.event_name == 'pull_request' && steps.plan.outputs.tests || 'all' }}
+        run: |
+          if [ "$TESTS" = "all" ]; then
+            ./gradlew build
+          elif [ "$TESTS" = "none" ]; then
+            echo "Aucun test unitaire touché par les changements."
+            ./gradlew build -x test
+          else
+            ./gradlew build -PfmabTests="$TESTS"
+          fi
       - name: name the jars
         id: jar
         run: |

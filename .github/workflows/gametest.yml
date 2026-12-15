@@ -1,14 +1,14 @@
 # Les gametests client : le jeu tourne pour de vrai (sous un écran virtuel), chaque scène joue ses
-# vérifications et prend ses captures, une fois par version de Minecraft. Lancés sur les pull
-# requests qui touchent au rendu ou aux scènes, ou à la demande (en choisissant au besoin les
-# scènes, comme -PfmabGametest). Les captures sont publiées en artefact, même quand une scène échoue.
+# vérifications et prend ses captures, une fois par version de Minecraft. Une pull request ne joue que
+# les scènes touchées par ses changements (.github/scripts/affected_tests.py), et aucune si rien ne les
+# touche ; toutes les scènes tournent à midi et à minuit sur master (non-régression), ou à la demande
+# (en choisissant au besoin les scènes, comme -PfmabGametest).
 name: gametest
 on:
   pull_request:
-    paths:
-      - 'src/client/**'
-      - 'fabric/src/**'
-      - '.github/workflows/gametest.yml'
+  # Heure de Paris en hiver : le cron de GitHub est en UTC (13 h et 1 h en été).
+  schedule:
+    - cron: '0 11,23 * * *'
   workflow_dispatch:
     inputs:
       scenes:
@@ -21,7 +21,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Les scènes à jouer : celles que touche la pull request ; toutes pour la passe planifiée ; celles
+  # demandées (ou toutes) à la main.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      scenes: ${{ steps.pick.outputs.scenes }}
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: pick the scenes
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          ASKED: ${{ inputs.scenes }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            python3 .github/scripts/affected_tests.py "origin/${{ github.base_ref }}"
+          elif [ "$EVENT" = "schedule" ] && [ "$(gh run list --repo "$GITHUB_REPOSITORY" --workflow gametest.yml \
+              --event schedule --status success --limit 1 --json headSha -q '.[0].headSha')" = "$GITHUB_SHA" ]; then
+            # master n'a pas bougé depuis la dernière passe réussie : rien à rejouer.
+            echo "scenes=none" >> "$GITHUB_OUTPUT"
+          elif [ -n "$ASKED" ]; then
+            echo "scenes=$ASKED" >> "$GITHUB_OUTPUT"
+          else
+            echo "scenes=all" >> "$GITHUB_OUTPUT"
+          fi
+
   gametest:
+    needs: plan
+    if: needs.plan.outputs.scenes != 'none'
     runs-on: ubuntu-24.04
     # Une passe complète prend un quart d'heure. Le chien de garde des scènes (Watchdog) arrête un jeu
     # figé bien avant ce délai, qui ne reste qu'en dernier recours.
@@ -52,11 +84,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri libegl1 mesa-utils
       - name: run client gametests
         env:
-          SCENES: ${{ inputs.scenes }}
+          SCENES: ${{ needs.plan.outputs.scenes }}
           # À partir de 26.3, la fenêtre du jeu passe par SDL3, qui demande un tampon d'image sRGB : les
           # visuels GLX de Xvfb n'en ont pas, ceux d'EGL (Mesa) si. Sans effet sur les versions en GLFW.
           SDL_VIDEO_FORCE_EGL: '1'
         run: |
           args=""
-          if [ -n "$SCENES" ]; then args="-PfmabGametest=$SCENES"; fi
+          if [ "$SCENES" != "all" ]; then args="-PfmabGametest=$SCENES"; fi
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":fabric:${{ matrix.minecraft }}:runClientGameTest" $args
