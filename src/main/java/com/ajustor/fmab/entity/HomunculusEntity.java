@@ -51,6 +51,9 @@ public abstract class HomunculusEntity extends Monster {
 	 */
 	@Override
 	public boolean canAttack(LivingEntity target) {
+		if (master != null) {
+			return mastered(target) && super.canAttack(target);
+		}
 		if (target instanceof Player player) {
 			boolean struck = player == getLastHurtByMob() || struckBy.contains(player.getUUID());
 			String answer = FmabAttachments.RECRUITMENT.get(player);
@@ -81,6 +84,37 @@ public abstract class HomunculusEntity extends Monster {
 				entity -> entity instanceof Player player && canAttack(player));
 	}
 
+	/**
+	 * Un homonculus d'une Pierre vivante : il ne s'en prend ni à son maître, ni à ceux qui ont rallié sa
+	 * cause, ni aux autres créatures du maître ; parmi les joueurs, seulement à celui qu'il traque, à qui
+	 * l'a frappé et à qui s'en est pris à son maître.
+	 */
+	private boolean mastered(LivingEntity target) {
+		if (target.getUUID().equals(master)) {
+			return false;
+		}
+		if (target instanceof HomunculusEntity other && master.equals(other.master)) {
+			return false;
+		}
+		if (target instanceof ChimeraBeastEntity chimera && chimera.master().map(master::equals).orElse(false)) {
+			return false;
+		}
+		if (target instanceof Player player) {
+			UUID id = player.getUUID();
+			return HomunculusRules.servantAttacks(master, id, FmabAttachments.CAUSE.get(player),
+					mission == Mission.HUNT && id.equals(missionTarget), struckBy.contains(id) || foes.contains(id));
+		}
+		return true;
+	}
+
+	/**
+	 * Ses coups de zone (l'aspiration de Gluttony, la charge de Sloth) peuvent-ils prendre cet être ? Pour
+	 * un homonculus d'une Pierre vivante, ni son maître, ni ses ralliés, ni ses créatures.
+	 */
+	protected boolean spares(net.minecraft.world.entity.Entity e) {
+		return master == null || !(e instanceof LivingEntity living) || mastered(living);
+	}
+
 	/** Durée d'une reconstitution, en ticks : il ne bouge ni ne craint rien pendant ce temps. */
 	private static final int REGENERATION = 60;
 	private static final DustParticleOptions FLESH = new DustParticleOptions(0xB0101A, 1.2f);
@@ -94,6 +128,24 @@ public abstract class HomunculusEntity extends Monster {
 	private int alone;
 	/** Les joueurs qui l'ont frappé : il ne l'oublie pas, même longtemps après. */
 	private final Set<UUID> struckBy = new HashSet<>();
+	/** La Pierre vivante qui l'a créé, s'il n'est pas un enfant de Père. */
+	private @Nullable UUID master;
+	/** Les joueurs qui s'en sont pris à son maître. */
+	private final Set<UUID> foes = new HashSet<>();
+
+	/** Ce que son maître lui a demandé. */
+	public enum Mission {
+		/** Rien : il le suit et le protège. */
+		NONE,
+		/** Rallier un joueur à la cause de son maître. */
+		RALLY,
+		/** Traquer un joueur. */
+		HUNT
+	}
+
+	private Mission mission = Mission.NONE;
+	private @Nullable UUID missionTarget;
+	private int missionTicks;
 
 	protected HomunculusEntity(EntityType<? extends Monster> type, Level level, int souls) {
 		super(type, level);
@@ -113,7 +165,64 @@ public abstract class HomunculusEntity extends Monster {
 	 * il ne revient plus nulle part.
 	 */
 	protected boolean unique() {
-		return true;
+		return master == null;
+	}
+
+	/** La Pierre vivante qui l'a créé, s'il en a une. */
+	public java.util.Optional<UUID> master() {
+		return java.util.Optional.ofNullable(master);
+	}
+
+	/** Créé par cette Pierre vivante : il la sert. */
+	public void serve(UUID creator) {
+		master = creator;
+		wanderer = false;
+	}
+
+	public Mission mission() {
+		return mission;
+	}
+
+	public @Nullable UUID missionTarget() {
+		return missionTarget;
+	}
+
+	/**
+	 * Une mission de son maître : il part rejoindre le joueur visé (il disparaît, et reparaît près de lui),
+	 * ou rentre auprès de son maître ({@link Mission#NONE}).
+	 */
+	public void send(Mission what, @Nullable ServerPlayer target) {
+		if (!(level() instanceof ServerLevel level)) {
+			return;
+		}
+		mission = target == null ? Mission.NONE : what;
+		missionTarget = target == null ? null : target.getUUID();
+		missionTicks = 0;
+		setTarget(null);
+		getNavigation().stop();
+		if (target != null) {
+			appear(level, target.position(), target.getYRot());
+			if (mission == Mission.RALLY) {
+				target.sendSystemMessage(Component.translatable("homunculus.fmab.rally", getDisplayName(), masterName(level)));
+			} else {
+				target.sendSystemMessage(Component.translatable("homunculus.fmab.hunt", getDisplayName()));
+			}
+		}
+	}
+
+	/** Le nom de son maître, ou un nom quelconque s'il n'est pas là. */
+	private Component masterName(ServerLevel level) {
+		ServerPlayer owner = master == null ? null : level.getServer().getPlayerList().getPlayer(master);
+		return owner == null ? Component.translatable("homunculus.fmab.someone") : owner.getDisplayName();
+	}
+
+	/** Il disparaît dans une fumée rouge et reparaît à quelques pas de ce point. */
+	private void appear(ServerLevel level, Vec3 near, float yaw) {
+		level.sendParticles(FLESH, getX(), getY(0.5), getZ(), 30, 0.4, 0.8, 0.4, 0);
+		double angle = random.nextDouble() * Math.PI * 2;
+		snapTo(near.x + Math.cos(angle) * 3, near.y, near.z + Math.sin(angle) * 3, yaw + 180, 0);
+		level.sendParticles(FLESH, getX(), getY(0.5), getZ(), 30, 0.4, 0.8, 0.4, 0);
+		level.playSound(null, blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 0.8f, 0.6f);
 	}
 
 	/** Un homonculus venu de lui-même, qui repartira si personne ne l'approche. */
@@ -170,7 +279,15 @@ public abstract class HomunculusEntity extends Monster {
 	 * d'esquiver un coup.
 	 */
 	protected void noteAttacker(DamageSource source) {
-		if (source.getEntity() instanceof Player attacker && !attacker.isCreative()) {
+		if (source.getEntity() instanceof Player attacker && mission == Mission.RALLY
+				&& attacker.getUUID().equals(missionTarget) && level() instanceof ServerLevel level) {
+			// Le frapper, c'est répondre non : il rentre, sans rancune (pas de traque).
+			attacker.sendSystemMessage(Component.translatable("homunculus.fmab.rally_refused", getDisplayName()));
+			home(level);
+			return;
+		}
+		if (source.getEntity() instanceof Player attacker && !attacker.isCreative()
+				&& !attacker.getUUID().equals(master)) {
 			struckBy.add(attacker.getUUID());
 		}
 	}
@@ -240,6 +357,9 @@ public abstract class HomunculusEntity extends Monster {
 			}
 		}
 		BossBars.update(bossEvent, this, showBossBar() && BossBars.engaged(this));
+		if (master != null && regenerating == 0) {
+			serveMaster(level);
+		}
 		// Un rôdeur que personne n'approche finit par partir : ils ne s'accumulent pas dans le monde.
 		if (wanderer && tickCount % 20 == 0) {
 			boolean near = level.getNearestPlayer(this, HomunculusRules.NEAR) != null;
@@ -250,9 +370,110 @@ public abstract class HomunculusEntity extends Monster {
 		}
 	}
 
+	/** Le service : sa mission s'il en a une, sinon suivre son maître et le défendre. */
+	private void serveMaster(ServerLevel level) {
+		if (mission != Mission.NONE) {
+			missionTicks++;
+			ServerPlayer target = missionTarget == null ? null : level.getServer().getPlayerList().getPlayer(missionTarget);
+			HomunculusRules.MissionState state = HomunculusRules.mission(mission == Mission.HUNT,
+					target != null && target.isAlive() && target.level() == level,
+					target == null ? Double.MAX_VALUE : distanceTo(target), missionTicks);
+			switch (state) {
+				case GO_ON -> {
+					if (mission == Mission.HUNT) {
+						if (getTarget() != target) {
+							setTarget(target);
+						}
+					} else if (tickCount % 10 == 0 && distanceTo(target) > 3) {
+						// Il vient parler, sans attaquer.
+						setTarget(null);
+						getNavigation().moveTo(target, 1.0);
+					}
+				}
+				case REFUSED -> {
+					if (target != null) {
+						target.sendSystemMessage(Component.translatable("homunculus.fmab.rally_refused", getDisplayName()));
+					}
+					home(level);
+				}
+				case OVER -> home(level);
+			}
+			return;
+		}
+		if (tickCount % 10 != 0) {
+			return;
+		}
+		ServerPlayer owner = level.getServer().getPlayerList().getPlayer(master);
+		if (owner == null || owner.level() != level) {
+			return;
+		}
+		// Qui s'en prend à son maître s'en prend à lui.
+		LivingEntity threat = owner.getLastHurtByMob();
+		if (threat != null && threat != this && threat.isAlive() && getTarget() == null) {
+			if (threat instanceof Player player) {
+				foes.add(player.getUUID());
+			}
+			if (canAttack(threat)) {
+				setTarget(threat);
+			}
+		}
+		double d = distanceToSqr(owner);
+		if (d > 40 * 40) {
+			appear(level, owner.position(), owner.getYRot());
+			getNavigation().stop();
+		} else if (getTarget() == null && d > 6 * 6) {
+			getNavigation().moveTo(owner, 1.2);
+		}
+	}
+
+	/** La mission finie, il rentre auprès de son maître, s'il est là ; sinon il reste où il est. */
+	private void home(ServerLevel level) {
+		mission = Mission.NONE;
+		missionTarget = null;
+		missionTicks = 0;
+		setTarget(null);
+		ServerPlayer owner = master == null ? null : level.getServer().getPlayerList().getPlayer(master);
+		if (owner != null && owner.level() == level) {
+			appear(level, owner.position(), owner.getYRot());
+		}
+	}
+
+	/**
+	 * Le joueur qu'il est venu rallier lui répond oui (un clic) : il rejoint la cause de son maître. Son
+	 * maître, lui, lui donne ses ordres.
+	 */
+	@Override
+	protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+		if (master == null) {
+			return super.mobInteract(player, hand);
+		}
+		if (!(player instanceof ServerPlayer server) || regenerating()) {
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+		if (player.getUUID().equals(master)) {
+			com.ajustor.fmab.homunculus.HomunculusOrders.open(server, this);
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+		if (mission == Mission.RALLY && player.getUUID().equals(missionTarget)) {
+			FmabAttachments.CAUSE.set(server, master);
+			server.sendSystemMessage(Component.translatable("homunculus.fmab.rallied", masterName(server.level())));
+			ServerPlayer owner = server.level().getServer().getPlayerList().getPlayer(master);
+			if (owner != null) {
+				owner.sendSystemMessage(Component.translatable("homunculus.fmab.rallied_master", server.getDisplayName()));
+			}
+			home(server.level());
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+		return super.mobInteract(player, hand);
+	}
+
 	@Override
 	protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
 		super.dropCustomDeathLoot(level, source, killedByPlayer);
+		if (master != null) {
+			// Créé par une Pierre vivante : pas de noyau à la chaîne avec ses propres créatures.
+			return;
+		}
 		// Le noyau ne tombe que du premier homonculus de cette sorte que le joueur abat : pas de Pierres
 		// à la chaîne avec les rôdeurs et les traqueurs.
 		Set<String> slain = getLastHurtByPlayer() instanceof ServerPlayer killer
@@ -268,9 +489,11 @@ public abstract class HomunculusEntity extends Monster {
 		if (level() instanceof ServerLevel level) {
 			Component name = getDisplayName();
 			String slain = kind();
-			if (unique()) {
-				FallenHomunculi.get(level.getServer()).fall(slain);
+			if (!unique()) {
+				// Créé par une Pierre vivante : ni le sceau ni les enfants de Père n'en tiennent compte.
+				return;
 			}
+			FallenHomunculi.get(level.getServer()).fall(slain);
 			// Tous ceux qui étaient là l'ont vu tomber, et son tueur aussi, même de loin (un fusil, un arc) :
 			// le sceau de Père les reconnaîtra.
 			Set<ServerPlayer> witnesses = new HashSet<>(level.getEntitiesOfClass(ServerPlayer.class,
@@ -309,6 +532,15 @@ public abstract class HomunculusEntity extends Monster {
 		output.putBoolean("wanderer", wanderer);
 		output.putInt("alone", alone);
 		output.store("struck_by", UUIDUtil.CODEC.listOf(), List.copyOf(struckBy));
+		if (master != null) {
+			output.store("master", UUIDUtil.CODEC, master);
+			output.store("foes", UUIDUtil.CODEC.listOf(), List.copyOf(foes));
+			output.putString("mission", mission.name());
+			if (missionTarget != null) {
+				output.store("mission_target", UUIDUtil.CODEC, missionTarget);
+			}
+			output.putInt("mission_ticks", missionTicks);
+		}
 	}
 
 	@Override
@@ -320,6 +552,18 @@ public abstract class HomunculusEntity extends Monster {
 		alone = input.getIntOr("alone", 0);
 		struckBy.clear();
 		input.read("struck_by", UUIDUtil.CODEC.listOf()).ifPresent(struckBy::addAll);
+		master = input.read("master", UUIDUtil.CODEC).orElse(null);
+		foes.clear();
+		input.read("foes", UUIDUtil.CODEC.listOf()).ifPresent(foes::addAll);
+		mission = input.getString("mission").map(m -> {
+			try {
+				return Mission.valueOf(m);
+			} catch (IllegalArgumentException e) {
+				return Mission.NONE;
+			}
+		}).orElse(Mission.NONE);
+		missionTarget = input.read("mission_target", UUIDUtil.CODEC).orElse(null);
+		missionTicks = input.getIntOr("mission_ticks", 0);
 		bossEvent.setName(getDisplayName());
 	}
 

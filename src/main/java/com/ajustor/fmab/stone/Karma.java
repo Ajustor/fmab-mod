@@ -89,7 +89,7 @@ public final class Karma {
 			} else if (entity instanceof HauntedArmorEntity || entity instanceof ImmortalSoldierEntity) {
 				// Libérer une âme captive.
 				add(killer, 2);
-			} else if (entity instanceof HomunculusEntity) {
+			} else if (entity instanceof HomunculusEntity homunculus && homunculus.master().isEmpty()) {
 				add(killer, 10);
 			} else if (entity instanceof Monster && !entity.level().getEntitiesOfClass(Villager.class,
 					entity.getBoundingBox().inflate(DEFENSE)).isEmpty()) {

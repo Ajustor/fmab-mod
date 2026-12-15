@@ -66,6 +66,8 @@ public final class FmabNetwork {
 		network.clientbound(StoneChoicePayload.TYPE, StoneChoicePayload.CODEC);
 		network.serverbound(StoneChosenPayload.TYPE, StoneChosenPayload.CODEC);
 		network.clientbound(StoneRadiusPayload.TYPE, StoneRadiusPayload.CODEC);
+		network.clientbound(HomunculusMenuPayload.TYPE, HomunculusMenuPayload.CODEC);
+		network.serverbound(HomunculusAnswerPayload.TYPE, HomunculusAnswerPayload.CODEC);
 		network.serverbound(StoneRadiusChosenPayload.TYPE, StoneRadiusChosenPayload.CODEC);
 		network.clientbound(SoulOfferPayload.TYPE, SoulOfferPayload.CODEC);
 		network.serverbound(SoulOfferAnswerPayload.TYPE, SoulOfferAnswerPayload.CODEC);
@@ -124,6 +126,13 @@ public final class FmabNetwork {
 		network.receive(SoulGiftAnswerPayload.TYPE, (payload, player) -> SoulGifts.answer(player, payload));
 		network.receive(StoneChosenPayload.TYPE,
 				(payload, player) -> StoneChoice.answer(player, payload.choice()));
+		network.receive(HomunculusAnswerPayload.TYPE, (payload, player) -> {
+			if (HomunculusMenuPayload.CREATE.equals(payload.menu())) {
+				com.ajustor.fmab.homunculus.HomunculusCreation.answer(player, payload.choice());
+			} else {
+				com.ajustor.fmab.homunculus.HomunculusOrders.answer(player, payload.entity(), payload.choice());
+			}
+		});
 		network.receive(StoneRadiusChosenPayload.TYPE,
 				(payload, player) -> com.ajustor.fmab.stone.StoneCircle.answer(player, payload.radius()));
 		network.receive(BargainAnswerPayload.TYPE,
