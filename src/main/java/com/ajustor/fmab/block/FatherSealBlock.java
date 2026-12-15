@@ -1,6 +1,7 @@
 package com.ajustor.fmab.block;
 
 import com.ajustor.fmab.progress.Milestones;
+import com.ajustor.fmab.homunculus.FallenHomunculi;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabBlocks;
 import net.minecraft.core.BlockPos;
@@ -48,9 +49,10 @@ public class FatherSealBlock extends Block {
 			return InteractionResult.SUCCESS;
 		}
 		Set<String> slain = FmabAttachments.SLAIN.getOrCreate(p);
+		Set<String> fallen = FallenHomunculi.get(server.getServer()).all();
 		List<Component> missing = new ArrayList<>();
 		for (String guardian : GUARDIANS) {
-			if (!slain.contains(guardian)) {
+			if (!opensFor(guardian, slain, fallen)) {
 				missing.add(Component.translatable("entity.fmab." + guardian));
 			}
 		}
@@ -64,6 +66,14 @@ public class FatherSealBlock extends Block {
 		Milestones.reach(p, "seal_opened");
 		p.sendSystemMessage(Component.translatable("block.fmab.father_seal.opens"));
 		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * Ce gardien ne retient-il plus le sceau ? Le joueur l'a vu tomber, ou il est tombé pour de bon ailleurs
+	 * ({@link FallenHomunculi}) : il ne reviendra plus, ce serait bloquer le chemin pour toujours.
+	 */
+	public static boolean opensFor(String guardian, Set<String> slain, Set<String> fallen) {
+		return slain.contains(guardian) || fallen.contains(guardian);
 	}
 
 	/** Le sceau se dissout, tout entier : chaque bloc de sceau qui touche celui-ci. */
