@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.45.0 — 2026-12-15
+
+### New features
+
+- Living Stones can create their own homunculi (Human + Crystal circle, Recompose): they protect them, and on command go to rally another player to their cause or hunt them down.
 ## 1.44.1 — 2026-12-15
 
 ### Fixes

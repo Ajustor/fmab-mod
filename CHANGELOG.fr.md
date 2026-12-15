@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.45.0 — 2026-12-15
+
+### Nouveautés
+
+- Les Pierres vivantes peuvent créer leurs propres homonculus (cercle Humain + Cristal, Recomposer) : ils les protègent, et partent rallier un autre joueur à leur cause ou le traquer sur ordre.
 ## 1.44.1 — 2026-12-15
 
 ### Corrections
