@@ -107,6 +107,14 @@ public abstract class HomunculusEntity extends Monster {
 		return true;
 	}
 
+	/**
+	 * Ses coups de zone (l'aspiration de Gluttony, la charge de Sloth) peuvent-ils prendre cet être ? Pour
+	 * un homonculus d'une Pierre vivante, ni son maître, ni ses ralliés, ni ses créatures.
+	 */
+	protected boolean spares(net.minecraft.world.entity.Entity e) {
+		return master == null || !(e instanceof LivingEntity living) || mastered(living);
+	}
+
 	/** Durée d'une reconstitution, en ticks : il ne bouge ni ne craint rien pendant ce temps. */
 	private static final int REGENERATION = 60;
 	private static final DustParticleOptions FLESH = new DustParticleOptions(0xB0101A, 1.2f);
@@ -436,8 +444,11 @@ public abstract class HomunculusEntity extends Monster {
 	 */
 	@Override
 	protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
-		if (master == null || !(player instanceof ServerPlayer server) || regenerating()) {
+		if (master == null) {
 			return super.mobInteract(player, hand);
+		}
+		if (!(player instanceof ServerPlayer server) || regenerating()) {
+			return net.minecraft.world.InteractionResult.SUCCESS;
 		}
 		if (player.getUUID().equals(master)) {
 			com.ajustor.fmab.homunculus.HomunculusOrders.open(server, this);

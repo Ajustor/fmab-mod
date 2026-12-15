@@ -133,7 +133,7 @@ public class GluttonyEntity extends HomunculusEntity {
 	private void inhale(ServerLevel level) {
 		Vec3 mouth = getEyePosition().subtract(0, 0.3, 0);
 		for (Entity e : level.getEntities(this, getBoundingBox().inflate(INHALE_RANGE), e -> e.isAlive()
-				&& !(e instanceof HomunculusEntity))) {
+				&& !(e instanceof HomunculusEntity) && spares(e))) {
 			Vec3 toward = mouth.subtract(e.position());
 			double distance = toward.length();
 			if (distance > INHALE_RANGE) {

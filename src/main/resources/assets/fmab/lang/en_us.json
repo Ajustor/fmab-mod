@@ -1407,7 +1407,7 @@
   "homunculus.fmab.order.rally_sent": "%s leaves to rally %s to your cause.",
   "homunculus.fmab.order.hunt_sent": "%s leaves to hunt %s.",
   "homunculus.fmab.rally": "%s comes to speak to you on behalf of %s: join their cause (click it), or walk away.",
-  "homunculus.fmab.rallied": "You have rallied to %s's cause: their homunculi protect you.",
+  "homunculus.fmab.rallied": "You have rallied to %s's cause: their homunculi spare you.",
   "homunculus.fmab.rallied_master": "%s has rallied to your cause.",
   "homunculus.fmab.rally_refused": "%s goes back to its master.",
   "homunculus.fmab.hunt": "%s has come for you.",

@@ -45,14 +45,15 @@ public class StoneHomunculiScenes implements FabricClientGameTest {
 			sp.getConnection().waitForChunksRender();
 
 			// Le rituel : cent âmes, et Wrath naît au service de la Pierre vivante.
-			HomunculusEntity wrath = server(sp, p -> {
+			HomunculusEntity[] born = new HomunculusEntity[1];
+			String paid = server(sp, p -> {
 				p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 600, 4, false, false));
 				FmabAttachments.LIVING_STONE.set(p, 300);
-				return HomunculusCreation.create(p, p.blockPosition().offset(3, 0, 0), "wrath");
+				born[0] = HomunculusCreation.create(p, p.blockPosition().offset(3, 0, 0), "wrath");
+				return born[0] == null ? "rien" : LivingStone.souls(p) + " " + born[0].master().map(p.getUUID()::equals).orElse(false);
 			});
-			check(wrath != null, "une Pierre vivante assez riche devrait créer son homonculus");
-			String paid = server(sp, p -> LivingStone.souls(p) + " " + wrath.master().map(p.getUUID()::equals).orElse(false));
 			check(paid.equals("200 true"), "cent âmes payées, et il la sert (âmes maître) : " + paid);
+			HomunculusEntity wrath = born[0];
 
 			context.waitTicks(40);
 			check(server(sp, p -> wrath.getTarget() != p), "il ne s'en prend pas à son maître");

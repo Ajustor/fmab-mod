@@ -21,6 +21,10 @@ public final class Allies {
 		if (target instanceof OwnableEntity pet && pet.getOwner() == caster) {
 			return true;
 		}
+		if (target instanceof com.ajustor.fmab.entity.HomunculusEntity homunculus
+				&& homunculus.master().map(caster.getUUID()::equals).orElse(false)) {
+			return true;
+		}
 		return target instanceof ChimeraBeastEntity chimera
 				&& chimera.master().map(caster.getUUID()::equals).orElse(false);
 	}

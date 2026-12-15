@@ -198,7 +198,7 @@ public class SlothEntity extends HomunculusEntity {
 		private void trample(ServerLevel level) {
 			AABB front = getBoundingBox().inflate(0.6);
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, front,
-					e -> e != SlothEntity.this && e.isAlive() && !(e instanceof HomunculusEntity))) {
+					e -> e != SlothEntity.this && e.isAlive() && !(e instanceof HomunculusEntity) && spares(e))) {
 				if (hit.add(e)) {
 					e.hurtServer(level, damageSources().mobAttack(SlothEntity.this), CHARGE_DAMAGE);
 					e.push(direction.x * 2.5, 0.8, direction.z * 2.5);
