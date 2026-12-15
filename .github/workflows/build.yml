@@ -51,7 +51,7 @@ jobs:
         run: |
           if [ "$TESTS" = "all" ]; then
             ./gradlew build
-          elif [ -z "$TESTS" ]; then
+          elif [ "$TESTS" = "none" ]; then
             echo "Aucun test unitaire touché par les changements."
             ./gradlew build -x test
           else

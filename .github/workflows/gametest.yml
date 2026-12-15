@@ -37,9 +37,14 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           ASKED: ${{ inputs.scenes }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
             python3 .github/scripts/affected_tests.py "origin/${{ github.base_ref }}"
+          elif [ "$EVENT" = "schedule" ] && [ "$(gh run list --repo "$GITHUB_REPOSITORY" --workflow gametest.yml \
+              --event schedule --status success --limit 1 --json headSha -q '.[0].headSha')" = "$GITHUB_SHA" ]; then
+            # master n'a pas bougé depuis la dernière passe réussie : rien à rejouer.
+            echo "scenes=none" >> "$GITHUB_OUTPUT"
           elif [ -n "$ASKED" ]; then
             echo "scenes=$ASKED" >> "$GITHUB_OUTPUT"
           else
@@ -48,7 +53,7 @@ jobs:
 
   gametest:
     needs: plan
-    if: needs.plan.outputs.scenes != ''
+    if: needs.plan.outputs.scenes != 'none'
     runs-on: ubuntu-24.04
     # Une passe complète prend un quart d'heure. Le chien de garde des scènes (Watchdog) arrête un jeu
     # figé bien avant ce délai, qui ne reste qu'en dernier recours.
