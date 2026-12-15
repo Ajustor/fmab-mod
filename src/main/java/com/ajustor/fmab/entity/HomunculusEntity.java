@@ -2,6 +2,7 @@ package com.ajustor.fmab.entity;
 
 import com.ajustor.fmab.item.BriggsSabreItem;
 import com.ajustor.fmab.item.FirearmItem;
+import com.ajustor.fmab.homunculus.FallenHomunculi;
 import com.ajustor.fmab.homunculus.HomunculusRules;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabItems;
@@ -100,6 +101,19 @@ public abstract class HomunculusEntity extends Monster {
 		this.bossEvent = new ServerBossEvent(Mth.createInsecureUUID(random), getDisplayName(),
 				BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
 		setPersistenceRequired();
+	}
+
+	/** Sa sorte : l'identifiant de son type ({@code lust}, {@code envy}...). */
+	public String kind() {
+		return BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath();
+	}
+
+	/**
+	 * Est-il l'unique homonculus de son péché, enfant de Père ({@link FallenHomunculi}) ? Mort pour de bon,
+	 * il ne revient plus nulle part.
+	 */
+	protected boolean unique() {
+		return true;
 	}
 
 	/** Un homonculus venu de lui-même, qui repartira si personne ne l'approche. */
@@ -205,6 +219,11 @@ public abstract class HomunculusEntity extends Monster {
 		if (!(level() instanceof ServerLevel level)) {
 			return;
 		}
+		// Son péché est déjà tombé ailleurs : celui-ci (une structure générée avant) n'a plus lieu d'être.
+		if (tickCount % 20 == 1 && unique() && FallenHomunculi.get(level.getServer()).fallen(kind())) {
+			discard();
+			return;
+		}
 		if (regenerating > 0) {
 			regenerating--;
 			getNavigation().stop();
@@ -248,7 +267,10 @@ public abstract class HomunculusEntity extends Monster {
 		super.die(source);
 		if (level() instanceof ServerLevel level) {
 			Component name = getDisplayName();
-			String slain = BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath();
+			String slain = kind();
+			if (unique()) {
+				FallenHomunculi.get(level.getServer()).fall(slain);
+			}
 			// Tous ceux qui étaient là l'ont vu tomber, et son tueur aussi, même de loin (un fusil, un arc) :
 			// le sceau de Père les reconnaîtra.
 			Set<ServerPlayer> witnesses = new HashSet<>(level.getEntitiesOfClass(ServerPlayer.class,

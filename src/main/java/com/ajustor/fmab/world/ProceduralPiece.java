@@ -10,6 +10,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import com.ajustor.fmab.entity.HomunculusEntity;
+import com.ajustor.fmab.homunculus.FallenHomunculi;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -188,6 +190,11 @@ public class ProceduralPiece extends StructurePiece {
 		ServerLevel server = level.getLevel();
 		Entity entity = spawn.type().create(server, EntitySpawnReason.STRUCTURE);
 		if (entity == null) {
+			return;
+		}
+		// Un homonculus déjà tombé ne revient pas, même dans une structure neuve.
+		if (entity instanceof HomunculusEntity homunculus
+				&& FallenHomunculi.get(server.getServer()).fallen(homunculus.kind())) {
 			return;
 		}
 		entity.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);

@@ -51,7 +51,8 @@ public final class EnvySpawner {
 		if (!FmabAttachments.ALCHEMIST.getOrCreate(player).rank().atLeast(Rank.ALCHEMIST)
 				|| player.isCreative() || player.isSpectator() || level.dimension() == GateOfTruth.WHITE_SPACE
 				|| level.dimension() == Belly.BELLY || random.nextInt(CHANCE) != 0
-				|| !HomunculusRules.envyHaunts(FmabAttachments.SLAIN.getOrCreate(player))) {
+				|| !HomunculusRules.envyHaunts(FmabAttachments.SLAIN.getOrCreate(player))
+				|| FallenHomunculi.get(server).fallen("envy")) {
 			return;
 		}
 		if (!level.getEntitiesOfClass(EnvyEntity.class, player.getBoundingBox().inflate(ALONE)).isEmpty()) {

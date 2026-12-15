@@ -5,6 +5,7 @@ import com.ajustor.fmab.data.GateState;
 import com.ajustor.fmab.data.TransmutationPose;
 import com.ajustor.fmab.entity.EnvyEntity;
 import com.ajustor.fmab.entity.HomunculusEntity;
+import com.ajustor.fmab.homunculus.FallenHomunculi;
 import com.ajustor.fmab.entity.LustEntity;
 import com.ajustor.fmab.entity.TruthEntity;
 import com.ajustor.fmab.entity.WheelchairEntity;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import com.ajustor.fmab.platform.event.InteractionEvents;
 import com.ajustor.fmab.platform.event.PlayerEvents;
@@ -378,12 +380,18 @@ public final class LivingStone {
 			return;
 		}
 		boolean offer = visit == Recruitment.Visit.OFFER;
+		// Seuls ceux qui sont encore debout viennent : Lust porte l'offre, Lust ou Envy traquent.
+		Set<String> fallen = FallenHomunculi.get(level.getServer()).all();
+		boolean lustLeft = FallenHomunculi.appears(fallen, "lust"), envyLeft = FallenHomunculi.appears(fallen, "envy");
+		if (offer ? !lustLeft : !lustLeft && !envyLeft) {
+			return;
+		}
 		double angle = level.getRandom().nextDouble() * Math.PI * 2;
 		int reach = offer ? 12 : 28;
 		int x = player.getBlockX() + (int) (Math.cos(angle) * reach);
 		int z = player.getBlockZ() + (int) (Math.sin(angle) * reach);
 		BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-		HomunculusEntity hunter = offer || level.getRandom().nextBoolean()
+		HomunculusEntity hunter = offer || (lustLeft && (!envyLeft || level.getRandom().nextBoolean()))
 				? FmabEntities.LUST.create(level, EntitySpawnReason.EVENT)
 				: FmabEntities.ENVY.create(level, EntitySpawnReason.EVENT);
 		if (hunter == null) {
