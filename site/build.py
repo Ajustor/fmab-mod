@@ -21,7 +21,50 @@ REPO = "https://github.com/Ajustor/fmab-mod"
 
 NAV = [("index.html", "Accueil", "Home"), ("releases.html", "Versions", "Releases"),
        ("changelog.html", "Changelog", "Changelog"), ("installation.html", "Installation", "Installation"),
+       ("aide.html", "Aide", "Help"),
        ("editor/", "Éditeur", "Editor")]
+
+# L'aide : les cercles que l'on redemande, dessinés depuis le Traité (<!--circle:clé-->).
+HELP_FR = """
+<h2>Bâtir un schéma</h2>
+<p>Avec le mod <strong>Create</strong> (ou <strong>MineCities</strong>), un Alchimiste bâtit d'un coup un schéma
+placé dans le monde. Le glyphe Schéma s'apprend dans le <em>Manuel des formes</em>.</p>
+<figure class="circle-figure"><!--circle:treatise.fmab.everyday.schematic-->
+<figcaption>Terre et Recomposer dans un pentagone, le glyphe Schéma sur l'anneau, à droite.</figcaption></figure>
+<ol>
+<li>Placez d'abord le schéma dans le monde, avec le Schéma et plume ou la table à schémas.</li>
+<li>Tracez le cercle : un <strong>pentagone</strong> (le glyphe sur l'anneau en demande un côté de plus),
+l'élément <strong>Terre</strong> en haut, <strong>Recomposer</strong> (le carré barré) en bas, et le
+<strong>Schéma</strong> (un rectangle coupé en deux, un trait dans sa moitié) posé sur l'anneau.</li>
+<li>Posez le schéma sur le cercle, ou tenez-le dans l'autre main, puis activez le cercle main vide.</li>
+<li>Qui a vu la Porte n'a pas besoin de cercle : il joint les mains, le schéma en main.</li>
+</ol>
+<p>Chaque bloc se paie de sa matière : celle posée sur le cercle, puis celle de votre sac, puis les âmes de la
+Pierre. Seuls l'air et l'eau cèdent la place. Avec MineCities, le même cercle bâtit le chantier proposé avec le plan,
+ou celui où vous vous tenez.</p>
+"""
+HELP_EN = """
+<h2>Building a schematic</h2>
+<p>With the <strong>Create</strong> mod (or <strong>MineCities</strong>), an Alchemist builds a schematic placed in
+the world in one go. The Schematic glyph is taught by the <em>Handbook of Forms</em>.</p>
+<figure class="circle-figure"><!--circle:treatise.fmab.everyday.schematic-->
+<figcaption>Earth and Recompose in a pentagon, the Schematic glyph on the ring, on the right.</figcaption></figure>
+<ol>
+<li>First place the schematic in the world, with the Schematic and Quill or the Schematic Table.</li>
+<li>Draw the circle: a <strong>pentagon</strong> (the glyph on the ring needs one more side), the
+<strong>Earth</strong> element at the top, <strong>Recompose</strong> (the crossed square) at the bottom, and the
+<strong>Schematic</strong> (a rectangle split in two, with a stroke in one half) on the ring.</li>
+<li>Put the schematic on the circle, or hold it in your other hand, then activate the circle with an empty hand.</li>
+<li>Those who have seen the Gate need no circle: they clap their hands, schematic in hand.</li>
+</ol>
+<p>Each block is paid for with its matter: what lies on the circle, then your inventory, then the souls of the Stone.
+Only air and water make way. With MineCities, the same circle builds the site proposed with the plan, or the one
+you stand on.</p>
+"""
+
+
+def help_page(text):
+    return re.sub(r"<!--circle:([\w.]+)-->", lambda m: svg(treatise_circle(m.group(1)), cls="chalk"), text)
 
 
 def template():
@@ -365,6 +408,7 @@ def main(out, releases_json=None):
                            changelog("CHANGELOG.fr.md", "Le journal apparaîtra avec la première version publiée."),
                            changelog("CHANGELOG.md", "The changelog will appear with the first published release.")),
         "installation.html": ("Installation", "Installation", INSTALL_FR, INSTALL_EN),
+        "aide.html": ("Aide", "Help", help_page(HELP_FR), help_page(HELP_EN)),
     }
     for name, (tfr, ten, bfr, ben) in pages.items():
         with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f:
