@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.46.0 — 2026-12-15
+
+### Nouveautés
+
+- Une touche (K par défaut) permet à une Pierre vivante de retenir sa main : elle n'absorbe plus les âmes par accident, jusqu'à ce qu'elle la presse de nouveau.
 ## 1.45.0 — 2026-12-15
 
 ### Nouveautés

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.46.0 — 2026-12-15
+
+### New features
+
+- A key (K by default) lets a Living Stone hold its hand back: it no longer absorbs souls by accident, until the key is pressed again.
 ## 1.45.0 — 2026-12-15
 
 ### New features
