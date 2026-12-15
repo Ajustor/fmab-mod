@@ -97,6 +97,19 @@ public class RecompositionScenes implements FabricClientGameTest {
 			});
 			check(worlds.equals("false true"),
 					"le gâteau sans le fer des seaux, le cuivre oxydé au prix du neuf (fer dans le gâteau, même cuivre) : " + worlds);
+			// Les objets ordinaires du mod se comprennent comme les autres : la table d'alchimiste
+			// fabriquée paraît dans la conception (J). La Pierre philosophale, elle, ne se recopie pas.
+			String ours = server(context, sp, (level, p) -> {
+				com.ajustor.fmab.transmutation.Recomposition.crafted(p, new ItemStack(item("fmab:alchemist_table")));
+				com.ajustor.fmab.transmutation.Recomposition.crafted(p, new ItemStack(item("fmab:amestrian_bricks")));
+				com.ajustor.fmab.transmutation.Recomposition.crafted(p, new ItemStack(FmabItems.PHILOSOPHER_STONE));
+				List<String> designs = com.ajustor.fmab.transmutation.Recomposition.designs(p).entries().stream()
+						.map(com.ajustor.fmab.network.OpenDesignsPayload.Entry::item).toList();
+				return designs.contains("fmab:alchemist_table") + " " + designs.contains("fmab:amestrian_bricks") + " "
+						+ com.ajustor.fmab.transmutation.Recomposition.composition(level, FmabItems.PHILOSOPHER_STONE).isPresent();
+			});
+			check(ours.equals("true true false"),
+					"table et briques dans la conception, pas de composition pour la Pierre : " + ours);
 			context.runOnClient(mc -> {
 				RenderShowcase.hideGui(mc, false);
 				mc.options.setCameraType(CameraType.FIRST_PERSON);

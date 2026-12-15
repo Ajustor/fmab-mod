@@ -461,11 +461,12 @@ public final class Recomposition {
 	}
 
 	/**
-	 * La composition d'un objet qu'on peut défaire ou recomposer : tout ce qui a une matière, sauf
-	 * les objets du mod. Une matière de base se recompose aussi (un diamant à partir de charbon).
+	 * La composition d'un objet qu'on peut défaire ou recomposer : tout ce qui a une matière, objets du
+	 * mod compris (la table d'alchimiste, la brique amestrienne…), sauf ceux du tag
+	 * {@code fmab:not_recomposable}. Une matière de base se recompose aussi (un diamant à partir de charbon).
 	 */
 	public static Optional<Composition> composition(ServerLevel level, Item item) {
-		if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("fmab")) {
+		if (item.builtInRegistryHolder().is(com.ajustor.fmab.registry.FmabTags.NOT_RECOMPOSABLE)) {
 			return Optional.empty();
 		}
 		return ItemCompositions.of(level, item);
