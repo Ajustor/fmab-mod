@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.47.0 — 2026-12-15
+
+### Nouveautés
+
+- Le Traité dessine le cercle pour bâtir un schéma, et le site a une page Aide qui l'explique.
+
+### Corrections
+
+- La table d'alchimiste, la brique amestrienne et les autres objets du mod se comprennent et apparaissent dans la conception (J) ; seule la Pierre philosophale ne se recopie pas.
 ## 1.46.0 — 2026-12-15
 
 ### Nouveautés

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.47.0 — 2026-12-15
+
+### New features
+
+- The Treatise now draws the circle to build a schematic, and the site has a Help page explaining it.
+
+### Fixes
+
+- The alchemist table, Amestrian bricks and the mod's other items can now be understood and show up in the design screen (J); only the Philosopher's Stone cannot be copied.
 ## 1.46.0 — 2026-12-15
 
 ### New features
