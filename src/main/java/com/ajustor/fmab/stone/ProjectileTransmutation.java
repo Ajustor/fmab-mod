@@ -8,11 +8,14 @@ import com.ajustor.fmab.registry.FmabSounds;
 import com.ajustor.fmab.transmutation.ItemCompositions;
 import com.ajustor.fmab.util.PlayerMaps;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -45,7 +48,8 @@ import com.ajustor.fmab.transmutation.TransmutationLightning;
  * flèche d'Infinité, qui n'a rien coûté, ne rend rien, pas plus qu'un projectile sans objet (crachat
  * de lama, balle de shulker, crâne de Wither). Ce que lance un monstre ne rend rien non plus : un Noyé
  * ne manque jamais de tridents, ni un squelette de flèches, et personne n'aurait pu les ramasser.
- * Ses propres projectiles, eux, ne se défont jamais.
+ * Ses propres projectiles, eux, ne se défont jamais, ni la magie d'un autre monde (les sorts de
+ * Mushoku, {@link #MAGIC}) : ce n'est pas de la matière, rien ne la défait.
  *
  * <p>À chaque tick, on guette ce qui file vers elle ; ce qui la touche avant d'avoir été vu (un tir à
  * bout portant) se défait au moment du choc, que le jeu prend pour une déviation
@@ -68,6 +72,10 @@ public final class ProjectileTransmutation {
 	public static final ProjectileDeflection TRANSMUTED = (projectile, by, random) -> {
 	};
 	//?}
+
+	/** La magie qui passe : des sorts, pas de la matière (les sorts de Mushoku). */
+	public static final TagKey<EntityType<?>> MAGIC =
+			TagKey.create(Registries.ENTITY_TYPE, Fmab.id("magic_projectiles"));
 
 	private static final Map<UUID, MassBalance> BALANCES = PlayerMaps.track(new HashMap<>());
 
@@ -93,7 +101,7 @@ public final class ProjectileTransmutation {
 				bullet(stone, source);
 				return false;
 			}
-			return !(source.getDirectEntity() instanceof Projectile);
+			return !(source.getDirectEntity() instanceof Projectile projectile) || magic(projectile);
 		});
 	}
 
@@ -129,11 +137,19 @@ public final class ProjectileTransmutation {
 				ClipContext.Fluid.NONE, projectile)).getType() == HitResult.Type.MISS;
 	}
 
-	/** Un projectile d'un autre, ou de personne. La fusée qui pousse un planeur ne vise personne. */
+	/**
+	 * Un projectile d'un autre, ou de personne, et de matière. La fusée qui pousse un planeur ne vise
+	 * personne ; un sort passe.
+	 */
 	private static boolean foreign(Projectile projectile, ServerPlayer stone) {
 		Entity owner = projectile.getOwner();
-		return owner != stone && !(projectile instanceof FireworkRocketEntity
+		return owner != stone && !magic(projectile) && !(projectile instanceof FireworkRocketEntity
 				&& owner instanceof LivingEntity flyer && flyer.isFallFlying());
+	}
+
+	/** Un sort : la Pierre ne le défait pas, et il la touche. */
+	private static boolean magic(Projectile projectile) {
+		return projectile.getType().builtInRegistryHolder().is(MAGIC);
 	}
 
 	/**
