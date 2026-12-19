@@ -95,7 +95,7 @@ public final class SoulGifts {
 	 * donné la sienne), se tienne dans le cercle.
 	 */
 	public static boolean tryRitual(ServerPlayer caster, BlockPos circle) {
-		if (!SoulGift.mayPerform(FmabAttachments.GATE.getOrCreate(caster).openings(), LivingStone.is(caster))) {
+		if (!mayPerform(caster)) {
 			return false;
 		}
 		AABB area = new AABB(circle).inflate(INSIDE, 1, INSIDE);
@@ -107,6 +107,11 @@ public final class SoulGifts {
 		}
 		start(caster, circle, ally.get());
 		return true;
+	}
+
+	/** Peut-il tracer ce rituel : a-t-il vu sa Porte, ou est-il une Pierre vivante ? */
+	public static boolean mayPerform(ServerPlayer caster) {
+		return SoulGift.mayPerform(FmabAttachments.GATE.getOrCreate(caster).openings(), LivingStone.is(caster));
 	}
 
 	/** Le rituel commence : le donneur choisit ce qu'il rend à cet allié, et ce qu'il paie. */

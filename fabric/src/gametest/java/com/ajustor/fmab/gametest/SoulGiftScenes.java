@@ -168,12 +168,13 @@ public class SoulGiftScenes implements FabricClientGameTest {
 				FmabAttachments.GATE.set(p, FmabAttachments.GATE.getOrCreate(p).withOpenings(0));
 				return fake;
 			});
-			check(!server(sp, p -> SoulGifts.tryRitual(p, CIRCLE)), "ni Porte vue ni Pierre vivante : pas de rituel");
+			check(!server(sp, SoulGifts::mayPerform), "ni Porte vue ni Pierre vivante : pas de rituel");
 			check(server(sp, p -> {
 				FmabAttachments.LIVING_STONE.set(p, 50);
-				return SoulGifts.tryRitual(p, CIRCLE);
+				return SoulGifts.mayPerform(p);
 			}), "une Pierre vivante rend un corps même sans avoir vu sa Porte");
-			context.waitFor(mc -> mc.gui.screen() instanceof SoulGiftScreen, 100);
+			// (Un faux joueur n'est pas dans le monde : le cercle ne le trouverait pas, on lui tend la main.)
+			choose(context, sp, ling);
 			check(context.computeOnClient(mc -> ((SoulGiftScreen) mc.gui.screen()).offers()).equals(List.of("body")),
 					"à Ling, une âme en armure, on rend son corps");
 			pressScreen(context, "", "", false);
