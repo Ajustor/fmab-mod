@@ -648,9 +648,11 @@ public final class GateOfTruth {
 	 */
 	private static GateState toll(ServerLevel space, ServerPlayer player, GateState gate, GateState.Visit visit) {
 		if (LivingStone.souls(player) > 0) {
-			// Une Pierre vivante a déjà tout payé.
+			// Une Pierre vivante a déjà tout payé ; la Porte s'est ouverte quand même, elle compte.
 			say(player, "truth.fmab.toll.living_stone");
-			return gate;
+			GateState opened = gate.openWithoutToll();
+			FmabAttachments.GATE.set(player, opened);
+			return opened;
 		}
 		BodyPart part = TollChooser.choose(gate.lost(), visit.ambition(), visit.severe(), player.getRandom().nextDouble());
 		GateState paid;

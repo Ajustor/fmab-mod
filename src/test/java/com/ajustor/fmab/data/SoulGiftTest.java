@@ -21,6 +21,13 @@ class SoulGiftTest {
 	private static final GateState DONOR = GateState.NONE;
 
 	@Test
+	void aLivingStoneMayPerformTheRiteWithoutHavingSeenItsGate() {
+		assertFalse(SoulGift.mayPerform(0, false), "sans Porte vue, pas de rituel");
+		assertTrue(SoulGift.mayPerform(1, false), "qui a vu sa Porte");
+		assertTrue(SoulGift.mayPerform(0, true), "une Pierre vivante transmute même sans avoir vu sa Porte");
+	}
+
+	@Test
 	void aFleshAllyGetsBackLimbsSightOrOrgans() {
 		assertEquals(List.of(BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG), SoulGift.restorable(ALLY));
 		assertEquals(SoulGift.start(), SoulGift.start().choose(BodyPart.SIGHT, OWN_SOUL, ALLY, DONOR, 0, false),

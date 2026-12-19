@@ -40,7 +40,8 @@ import static com.ajustor.fmab.gametest.GametestAsserts.check;
  * Une offre refusée ne coûte rien ; avec la Pierre, sa jambe lui revient pour vingt âmes, une seule
  * fois ; puis le joueur donne sa propre âme pour son bras, confirme une seconde fois, et se réveille
  * dans une armure. Enfin Al, une âme dans une armure, se tient dans le cercle : on ne lui rend que son
- * corps, et le joueur paie de sa Porte, comme Edward ; l'alchimie ne lui répond plus. Lancer avec {@code ./gradlew :fabric:26.2:runClientGameTest -PfmabGametest=soul_gift}.
+ * corps, et le joueur paie de sa Porte, comme Edward ; l'alchimie ne lui répond plus. Une Pierre
+ * vivante qui n'a jamais ouvert sa Porte trace le rituel quand même pour Ling, une âme en armure. Lancer avec {@code ./gradlew :fabric:26.2:runClientGameTest -PfmabGametest=soul_gift}.
  */
 public class SoulGiftScenes implements FabricClientGameTest {
 	private static final int Y = -60;
@@ -156,6 +157,32 @@ public class SoulGiftScenes implements FabricClientGameTest {
 					Drawing.EMPTY, p, true, 9) == Transmutation.Result.INERT), "sans Porte, aucune transmutation ne répond");
 			check(server(sp, SoulGiftScenes::stoneSouls) == souls - 20, "sa Porte, pas les âmes de la Pierre");
 			context.takeScreenshot("soul_gift_6_gate_given");
+
+			// 6. Une Pierre vivante qui n'a jamais ouvert sa Porte (rang donné, ou repartie de zéro sans tout
+			// perdre) : une âme en armure dans le cercle, et le rituel s'éveille quand même.
+			FakePlayer ling = server(sp, p -> {
+				FakePlayer fake = FakePlayer.get(p.level(), new GameProfile(UUID.nameUUIDFromBytes("ling".getBytes()), "Ling"));
+				fake.snapTo(CIRCLE.getX() + 0.5, CIRCLE.getY(), CIRCLE.getZ() + 0.5, 180, 0);
+				FmabAttachments.GATE.set(fake, GateState.NONE.pay(BodyPart.BODY));
+				SoulArmor.bindFirstTime(fake);
+				FmabAttachments.GATE.set(p, FmabAttachments.GATE.getOrCreate(p).withOpenings(0));
+				return fake;
+			});
+			check(!server(sp, SoulGifts::mayPerform), "ni Porte vue ni Pierre vivante : pas de rituel");
+			check(server(sp, p -> {
+				FmabAttachments.LIVING_STONE.set(p, 50);
+				return SoulGifts.mayPerform(p);
+			}), "une Pierre vivante rend un corps même sans avoir vu sa Porte");
+			// (Un faux joueur n'est pas dans le monde : le cercle ne le trouverait pas, on lui tend la main.)
+			choose(context, sp, ling);
+			check(context.computeOnClient(mc -> ((SoulGiftScreen) mc.gui.screen()).offers()).equals(List.of("body")),
+					"à Ling, une âme en armure, on rend son corps");
+			pressScreen(context, "", "", false);
+			server(sp, p -> {
+				FmabAttachments.LIVING_STONE.remove(p);
+				return null;
+			});
+			check(server(sp, p -> FmabAttachments.GATE.getOrCreate(ling).inArmor()), "renoncer ne rend rien");
 
 			// Ce que voit l'allié sollicité (montré ici au joueur, pour la capture).
 			context.runOnClient(mc -> mc.gui.setScreen(new SoulGiftScreen(new SoulGiftPayload(SoulGiftPayload.PROPOSE,
