@@ -205,4 +205,9 @@ public record GateState(int openings, Set<BodyPart> lost, boolean adrift, Option
 	public GateState payWithSeal() {
 		return new GateState(openings + 1, lost, adrift, visit, body);
 	}
+
+	/** Une ouverture de plus, sans péage : une Pierre vivante a déjà tout payé. */
+	public GateState openWithoutToll() {
+		return new GateState(openings + 1, lost, adrift, visit, body);
+	}
 }

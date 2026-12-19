@@ -85,6 +85,14 @@ class GateTest {
 	}
 
 	@Test
+	void aLivingStoneOpensItsGateWithoutTollButItCounts() {
+		GateState gate = GateState.NONE.pay(BodyPart.LEFT_ARM);
+		GateState opened = gate.openWithoutToll();
+		assertEquals(2, opened.openings(), "une ouverture de plus");
+		assertEquals(gate.lost(), opened.lost(), "la Vérité ne prend rien");
+	}
+
+	@Test
 	void aSoulThatGivesItsSealComesBackInItsArmor() {
 		GateState gate = GateState.NONE.pay(BodyPart.ORGANS).pay(BodyPart.BODY);
 		assertEquals(2, gate.openings());

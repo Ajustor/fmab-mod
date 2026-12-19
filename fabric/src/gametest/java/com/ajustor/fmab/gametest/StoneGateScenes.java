@@ -138,6 +138,33 @@ public class StoneGateScenes implements FabricClientGameTest {
 			check(server(context, sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).visit().isEmpty()),
 					"la visite devrait être terminée");
 			context.takeScreenshot("stonegate_04_back_home");
+
+			// 5. Devenu Pierre vivante, il rouvre la Porte : pas de péage, mais une ouverture de plus.
+			int openings = server(context, sp, (level, p) -> {
+				FmabAttachments.LIVING_STONE.set(p, 50);
+				return FmabAttachments.GATE.getOrCreate(p).openings();
+			});
+			body(context, sp);
+			cast(context, sp);
+			context.waitForScreen(StoneChoiceScreen.class);
+			context.runOnClient(mc -> ClientPlatform.get().send(new StoneChosenPayload("gate")));
+			context.setScreen(() -> null);
+			for (int i = 0; i < 20 * 60 && server(context, sp, (level, p) ->
+					FmabAttachments.GATE.getOrCreate(p).openings()) == openings; i++) {
+				context.waitTick();
+			}
+			check(server(context, sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).openings()) == openings + 1,
+					"une Pierre vivante qui ouvre sa Porte devrait la compter");
+			context.waitFor(mc -> {
+				if (mc.gui.screen() != null) {
+					mc.gui.setScreen(null);
+				}
+				return mc.player != null && mc.player.level().dimension() != GateOfTruth.WHITE_SPACE;
+			}, 20 * 60);
+			server(context, sp, (level, p) -> {
+				FmabAttachments.LIVING_STONE.remove(p);
+				return null;
+			});
 		}
 	}
 
