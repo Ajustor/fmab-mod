@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.47.1 — 2026-12-19
+
+### Fixes
+
+- A Living Stone that never opened its Gate can again give an ally back their body (or limbs) through human transmutation, instead of only being offered "Open the Gate" or "Create a being".
+- A Living Stone that opens its Gate now has the opening counted, even though Truth takes nothing from it.
+- Spells from the Mushoku mod are no longer stopped by a Living Stone: magic cannot be taken apart.
 ## 1.47.0 — 2026-12-15
 
 ### New features

@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 1.47.1 — 2026-12-19
+
+### Corrections
+
+- Une Pierre vivante qui n'a jamais ouvert sa Porte peut de nouveau rendre son corps (ou ses membres) à un allié par la transmutation humaine, au lieu de ne se voir proposer qu'« Ouvrir la Porte » ou « Créer un être ».
+- Une Pierre vivante qui ouvre sa Porte voit désormais l'ouverture comptée, même si la Vérité ne lui prend rien.
+- Les sorts du mod Mushoku ne sont plus arrêtés par une Pierre vivante : c'est de la magie, rien ne la défait.
 ## 1.47.0 — 2026-12-15
 
 ### Nouveautés
