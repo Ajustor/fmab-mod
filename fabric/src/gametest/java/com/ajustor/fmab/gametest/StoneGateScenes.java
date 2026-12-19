@@ -16,6 +16,7 @@ import com.ajustor.fmab.gate.GateOfTruth;
 import com.ajustor.fmab.item.PhilosopherStoneItem;
 import com.ajustor.fmab.network.BargainAnswerPayload;
 import com.ajustor.fmab.network.StoneChosenPayload;
+import com.ajustor.fmab.network.TruthChoicePayload;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabBlocks;
 import com.ajustor.fmab.registry.FmabItems;
@@ -149,8 +150,14 @@ public class StoneGateScenes implements FabricClientGameTest {
 			context.waitForScreen(StoneChoiceScreen.class);
 			context.runOnClient(mc -> ClientPlatform.get().send(new StoneChosenPayload("gate")));
 			context.setScreen(() -> null);
-			for (int i = 0; i < 20 * 60 && server(context, sp, (level, p) ->
-					FmabAttachments.GATE.getOrCreate(p).openings()) == openings; i++) {
+			// Il connaît le chemin : la Vérité demande s'il faut rouvrir sa Porte, il dit oui.
+			for (int i = 0; i < 20 * 60 && server(context, sp, (level, p) -> {
+				GateState now = FmabAttachments.GATE.getOrCreate(p);
+				if (now.visit().map(v -> v.ticks() == GateOfTruth.QUESTION).orElse(false)) {
+					GateOfTruth.answer(p, TruthChoicePayload.REOPEN);
+				}
+				return FmabAttachments.GATE.getOrCreate(p).openings();
+			}) == openings; i++) {
 				context.waitTick();
 			}
 			check(server(context, sp, (level, p) -> FmabAttachments.GATE.getOrCreate(p).openings()) == openings + 1,
