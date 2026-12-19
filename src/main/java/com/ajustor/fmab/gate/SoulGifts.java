@@ -13,6 +13,7 @@ import com.ajustor.fmab.network.SoulGiftPayload;
 import com.ajustor.fmab.platform.event.PlayerEvents;
 import com.ajustor.fmab.platform.event.ServerEvents;
 import com.ajustor.fmab.registry.FmabAttachments;
+import com.ajustor.fmab.stone.LivingStone;
 import com.ajustor.fmab.stone.PhilosopherStones;
 import com.ajustor.fmab.transmutation.Transmutation;
 import com.ajustor.fmab.transmutation.TransmutationLightning;
@@ -89,12 +90,12 @@ public final class SoulGifts {
 	}
 
 	/**
-	 * La transmutation humaine s'éveille : est-ce ce rituel-là ? Il faut avoir déjà ouvert sa Porte, et
-	 * qu'un autre joueur, à qui la Porte a pris quelque chose (ou qui a donné la sienne), se tienne dans
-	 * le cercle.
+	 * La transmutation humaine s'éveille : est-ce ce rituel-là ? Il faut avoir déjà ouvert sa Porte (ou
+	 * être une Pierre vivante), et qu'un autre joueur, à qui la Porte a pris quelque chose (ou qui a
+	 * donné la sienne), se tienne dans le cercle.
 	 */
 	public static boolean tryRitual(ServerPlayer caster, BlockPos circle) {
-		if (FmabAttachments.GATE.getOrCreate(caster).openings() == 0) {
+		if (!SoulGift.mayPerform(FmabAttachments.GATE.getOrCreate(caster).openings(), LivingStone.is(caster))) {
 			return false;
 		}
 		AABB area = new AABB(circle).inflate(INSIDE, 1, INSIDE);

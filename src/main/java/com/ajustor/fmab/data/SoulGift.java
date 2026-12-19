@@ -56,6 +56,17 @@ public record SoulGift(Stage stage, Optional<BodyPart> part, boolean gate, Optio
 	}
 
 	/**
+	 * Qui peut tracer ce rituel : qui a déjà ouvert sa Porte, ou une Pierre vivante, qui transmute même
+	 * sans l'avoir vue.
+	 *
+	 * @param openings     les Portes qu'il a ouvertes
+	 * @param livingStone  il est une Pierre vivante
+	 */
+	public static boolean mayPerform(int openings, boolean livingStone) {
+		return openings > 0 || livingStone;
+	}
+
+	/**
 	 * Ce qu'on peut rendre à l'allié : ce qu'il a perdu de sa chair ; à une âme fixée dans une armure,
 	 * seulement son corps (elle n'a plus de membres de chair à qui rendre quoi que ce soit).
 	 */
