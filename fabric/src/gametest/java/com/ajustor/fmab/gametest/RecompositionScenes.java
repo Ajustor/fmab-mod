@@ -339,8 +339,8 @@ public class RecompositionScenes implements FabricClientGameTest {
 			context.takeScreenshot("recomposition_10d_scale_from_the_stone");
 			clear(context, sp);
 
-			// 9 quinquies. L'or : la Pierre en main passe outre la loi d'État. Elle crée le casque d'or
-			// pensé, sans fer ni matière, et l'armée la recherche.
+			// 9 quinquies. L'or : la Pierre en main crée le casque d'or pensé, sans fer ni matière. La loi
+			// ne l'interdit pas : l'armée ne recherche personne.
 			server(context, sp, (level, p) -> {
 				new ItemStack(Items.GOLDEN_HELMET).onCraftedBy(p, 1);
 				FmabAttachments.DESIGN.set(p, "minecraft:golden_helmet");
@@ -350,22 +350,35 @@ public class RecompositionScenes implements FabricClientGameTest {
 			cast(context, sp, "fmab:or", "fmab:recomposer");
 			check(count(context, sp, Items.GOLDEN_HELMET) == 1,
 					"la Pierre devrait créer le casque d'or pensé : " + count(context, sp, Items.GOLDEN_HELMET));
-			check(server(context, sp, (level, p) -> p.isCreative() || FmabAttachments.WANTED.get(p) != null),
-					"créer de l'or devrait rendre recherché par l'armée");
+			check(server(context, sp, (level, p) -> !p.isCreative() && FmabAttachments.WANTED.get(p) == null),
+					"créer de l'or ne devrait pas rendre recherché par l'armée");
 			context.takeScreenshot("recomposition_10e_gold_from_the_stone");
 			clear(context, sp);
 			server(context, sp, (level, p) -> {
-				FmabAttachments.DESIGN.remove(p);
-				FmabAttachments.WANTED.remove(p);
-				return null;
-			});
-			server(context, sp, (level, p) -> {
 				p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+				FmabAttachments.SCALE.remove(p);
 				return null;
 			});
+
+			// 9 sexies. Sans Pierre, le même casque se paie de son or : quatre lingots ne suffisent pas et
+			// restent là, le cinquième fait le compte.
+			drop(context, sp, new ItemStack(Items.GOLD_INGOT, 4));
+			cast(context, sp, "fmab:or", "fmab:recomposer");
+			check(count(context, sp, Items.GOLDEN_HELMET) == 0 && count(context, sp, Items.GOLD_INGOT) == 4,
+					"quatre lingots ne devraient pas faire un casque d'or : " + count(context, sp, Items.GOLDEN_HELMET)
+							+ " casque, " + count(context, sp, Items.GOLD_INGOT) + " lingots");
+			drop(context, sp, new ItemStack(Items.GOLD_INGOT));
+			cast(context, sp, "fmab:or", "fmab:recomposer");
+			check(count(context, sp, Items.GOLDEN_HELMET) == 1 && count(context, sp, Items.GOLD_INGOT) == 0,
+					"cinq lingots devraient faire un casque d'or : " + count(context, sp, Items.GOLDEN_HELMET)
+							+ " casque, " + count(context, sp, Items.GOLD_INGOT) + " lingots");
+			check(server(context, sp, (level, p) -> FmabAttachments.WANTED.get(p) == null),
+					"recomposer un objet d'or ne devrait pas rendre recherché par l'armée");
+			context.takeScreenshot("recomposition_10f_gold_paid_in_gold");
+			clear(context, sp);
 			server(context, sp, (level, p) -> {
+				FmabAttachments.DESIGN.remove(p);
 				FmabAttachments.ALCHEMIST.set(p, FmabAttachments.ALCHEMIST.getOrCreate(p).withRank(Rank.ALCHEMIST));
-				FmabAttachments.SCALE.remove(p);
 				return null;
 			});
 

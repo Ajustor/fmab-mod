@@ -29,8 +29,8 @@ import net.minecraft.world.phys.AABB;
 import static com.ajustor.fmab.gametest.GametestAsserts.check;
 
 /**
- * L'or interdit : trois blocs de fer sur le cercle, un seul devient de l'or ; les deux autres restent
- * du fer. Lancer avec {@code ./gradlew :fabric:26.2:runClientGameTest -PfmabGametest=gold}.
+ * La transmutation de l'or : trois blocs de fer sur le cercle, un seul devient de l'or ; les deux
+ * autres restent du fer, et l'armée n'y trouve rien à redire. Lancer avec {@code ./gradlew :fabric:26.2:runClientGameTest -PfmabGametest=gold}.
  */
 public class GoldScenes implements FabricClientGameTest {
 	private static final BlockPos CIRCLE = new BlockPos(0, -60, 3);
@@ -74,9 +74,11 @@ public class GoldScenes implements FabricClientGameTest {
 						ironBlocks += e.getItem().getCount();
 					}
 				}
-				return r + " or=" + goldBlocks + " fer=" + ironBlocks;
+				return r + " or=" + goldBlocks + " fer=" + ironBlocks + " recherché="
+						+ (FmabAttachments.WANTED.get(p) != null) + " karma=" + com.ajustor.fmab.stone.Karma.of(p);
 			});
-			check(result.equals("DONE or=1 fer=2"), "un seul bloc de fer devrait devenir de l'or : " + result);
+			check(result.equals("DONE or=1 fer=2 recherché=false karma=0"),
+					"un seul bloc de fer devrait devenir de l'or, sans que la loi s'en mêle : " + result);
 		}
 	}
 }

@@ -2,6 +2,7 @@ package com.ajustor.fmab.arts;
 
 import com.ajustor.fmab.alchemy.exchange.Composition;
 import com.ajustor.fmab.block.TransmutationCircleBlock;
+import com.ajustor.fmab.progress.Milestones;
 import com.ajustor.fmab.registry.FmabSounds;
 import com.ajustor.fmab.transmutation.Recomposition;
 import net.minecraft.core.BlockPos;
@@ -101,6 +102,10 @@ public final class ArmRecomposition {
 		if (Recomposition.fromNothing(player)) {
 			if (!pay.getAsBoolean()) {
 				return false;
+			}
+			if (blueprint.composition().masses().containsKey("gold")) {
+				// De l'or fait de toutes pièces, comme sur un cercle : un progrès.
+				Milestones.reach(player, "gold");
 			}
 			finish(player, level, target, out, made);
 			return true;

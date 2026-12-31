@@ -189,7 +189,10 @@ public final class FmabAttachments {
 			.copyOnDeath()
 			.register(Fmab.id("saboteur"));
 
-	/** Recherché par l'armée jusqu'à cette heure de jeu, pour avoir frappé un soldat. */
+	/**
+	 * Recherché par l'armée jusqu'à cette heure de jeu, pour avoir frappé un soldat ou s'être fait voir
+	 * en pleine transmutation humaine.
+	 */
 	public static final DataSlot<Long> WANTED = DataSlot.<Long>builder()
 			.persistent(Codec.LONG)
 			.copyOnDeath()

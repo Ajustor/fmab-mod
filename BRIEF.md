@@ -26,13 +26,13 @@ L'alchimie d'Amestris suit trois étapes et une loi absolue ; le mod doit en fai
 2. Décomposition : briser la matière en éléments (consommer les blocs ou items source).
 3. Recomposition : la reconstruire sous une nouvelle forme (produire le résultat).
 
-**L'échange équivalent.** On ne peut obtenir qu'une masse et une nature compatibles avec ce qu'on donne : de la pierre donne de la pierre, du fer donne du fer. Transmuter de l'or est interdit par la loi d'État (pas impossible). Seule la Pierre philosophale permet de contourner cette loi.
+**L'échange équivalent.** On ne peut obtenir qu'une masse et une nature compatibles avec ce qu'on donne : de la pierre donne de la pierre, du fer donne du fer. Transmuter du fer en or est permis, pièce pour pièce. Seule la Pierre philosophale permet de contourner l'échange équivalent.
 
 **Le cercle de transmutation.** Il canalise l'énergie (qui vient en réalité des âmes de Xerxès sous Amestris, cf. Père). Un cercle a une géométrie liée à l'effet : triangles, carrés, symboles élémentaires. Les alchimistes avancés gravent leur cercle sur un gant ou un tatouage.
 
 **Transmutation sans cercle.** Seuls ceux qui ont vu la Porte de la Vérité (Ed, Al, Izumi, Mustang plus tard) font un cercle avec leurs mains en joignant les paumes. C'est l'objectif de progression naturel du mod.
 
-**Tabous.** Transmutation humaine et fabrication d'or sont interdites. Les chimères (fusion d'êtres vivants) sont tolérées par l'armée mais moralement condamnées (Shou Tucker).
+**Tabous.** Un seul aux yeux de la loi : la transmutation humaine, et seulement si on la voit (karma −10, recherché dix minutes par l'armée). Les chimères (fusion d'êtres vivants) sont tolérées par l'armée mais moralement condamnées (Shou Tucker).
 
 ## Pierre philosophale et Porte de la Vérité
 
@@ -212,7 +212,7 @@ Cinq systèmes forment le cœur du mod ; tout le reste (items, boss) s'y branche
 | Air | Élément | Triangle pointe en haut, barre horizontale à y = −0,2 | Élément air historique | 3 | 5 | Alchimiste | Souffle, oxygène, poussée | v0.2 |
 | Fer | Élément | Cercle r = 0,5 + flèche vers le haut à droite partant du bord | Symbole de Mars (♂) | 2 | 3 | Apprenti | Vise fer, acier, armes et outils en fer | v0.1 |
 | Cuivre | Élément | Cercle r = 0,45 en haut + croix sous le cercle | Symbole de Vénus (♀) | 2 | 3 | Apprenti | Vise cuivre ; conduit la redstone | v0.1 |
-| Or | Élément | Cercle r = 0,7 + point central | Symbole du Soleil (☉) | 8 | 12 | Alchimiste d'État | Vise l'or ; transmutation interdite par la loi d'État : karma −10 et soldats hostiles | v0.3 |
+| Or | Élément | Cercle r = 0,7 + point central | Symbole du Soleil (☉) | 8 | 12 | Alchimiste d'État | Vise l'or ; avec Recomposer, change le fer en or, pièce pour pièce | v0.3 |
 | Fixer (Mur) | Action | Cercle r = 0,7 coupé par un diamètre horizontal | Symbole du sel | 1 | 3 | Apprenti | Fait monter un mur ou une plateforme | v0.1 |
 | Projeter (Pique, Lame) | Action | Triangle pointe en haut posé sur une croix | Symbole du soufre | 2 | 4 | Apprenti | Fait jaillir une pique ; lame si combiné à Fer | v0.1 |
 | Réparer | Action | Cercle presque fermé dont une extrémité s'élargit en tête, l'autre pénètre dedans | Ouroboros | 2 | 4 | Apprenti | Restaure la durabilité d'un objet ou d'un bloc cassé | v0.1 |

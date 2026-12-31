@@ -4,6 +4,7 @@ import com.ajustor.fmab.alchemy.exchange.Composition;
 import com.ajustor.fmab.alchemy.rules.Combination;
 import com.ajustor.fmab.platform.Platform;
 import com.ajustor.fmab.platform.event.ServerEvents;
+import com.ajustor.fmab.progress.Milestones;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -75,8 +76,7 @@ import java.util.Set;
  * ne remplit que l'air et les liquides : ce qui est déjà bâti reste. Chaque bloc se paie comme une
  * Recomposition, par la matière de ses éléments : celle de l'étage précédent, du cercle, du sac,
  * puis les âmes de la Pierre qu'on tient ou qu'on est, pour ce qui manque. Un bloc sans
- * matière connue n'est pas bâti ; le chantier s'arrête quand une matière manque. L'or se bâtit de
- * l'or qu'on a ; une Pierre peut en faire de ses âmes, et la loi d'État la punit à la fin.
+ * matière connue n'est pas bâti ; le chantier s'arrête quand une matière manque.
  *
  * <p>Tout du long, des éclairs alchimiques courent sur les blocs qui se recomposent et le cercle
  * crépite : bleus, ou rouges quand une Pierre nourrit le chantier.
@@ -450,8 +450,6 @@ public final class Schematics {
 		int built;
 		int waited;
 		int ticks;
-		/** L'or fait d'âmes, en pépites : la loi punit la Pierre à la fin du chantier. */
-		int gold;
 
 		Job(EffectContext ctx, List<Piece> pieces, Site site) {
 			this.ctx = ctx;
@@ -548,8 +546,8 @@ public final class Schematics {
 		 * Paie un bloc, élément par élément, tout ou rien : la matière d'abord, puis les âmes de la
 		 * Pierre tenue ou du corps d'une Pierre vivante, pour ce qui manque.
 		 *
-		 * @return {@link #PAID} ; {@link #SKIP} si ce bloc ne se recompose pas (sans matière connue, ou
-		 *         d'or) ; sinon l'élément qui manque
+		 * @return {@link #PAID} ; {@link #SKIP} si ce bloc ne se recompose pas (sans matière connue) ;
+		 *         sinon l'élément qui manque
 		 */
 		private String pay(BlockState state, Map<String, MaterialPool> pools) {
 			Item item = state.getBlock().asItem();
@@ -579,13 +577,14 @@ public final class Schematics {
 					bank.put(element, -shortfall);
 					continue;
 				}
-				if (element.equals("gold")) {
-					// L'or qui manque, payé d'âmes : de l'or fait, que la loi punit.
-					gold += Math.max(0, shortfall - pools.get(element).matter());
-				}
+				boolean goldMade = element.equals("gold") && pools.get(element).matter() < shortfall;
 				int taken = pools.get(element).take(shortfall);
 				if (taken < 0) {
 					return element;
+				}
+				if (goldMade) {
+					// L'or qui manquait, payé d'âmes : de l'or fait, un progrès.
+					Milestones.reach(caster, "gold");
 				}
 				bank.put(element, taken - shortfall);
 			}
@@ -596,9 +595,6 @@ public final class Schematics {
 			caster.sendSystemMessage(message);
 			ctx.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, ctx.circle().getX() + 0.5,
 					ctx.circle().getY() + 0.3, ctx.circle().getZ() + 0.5, 40, 1, 0.3, 1, 0.1);
-			// L'or bâti de l'or qu'on avait n'est pas de l'or fait ; celui payé d'âmes l'est.
-			GoldTransmutation.made(ctx, gold,
-					Component.translatable("transmutation.fmab.schematic.gold_wanted", Math.max(1, gold / 9)));
 		}
 	}
 }
