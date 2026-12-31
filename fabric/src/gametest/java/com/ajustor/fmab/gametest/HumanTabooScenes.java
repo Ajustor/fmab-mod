@@ -62,7 +62,8 @@ public class HumanTabooScenes implements FabricClientGameTest {
 		try (TestSingleplayerContext sp = context.worldBuilder()
 				.adjustSettings(c -> c.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL)).create()) {
 			sp.getServer().runCommand("time set 6000");
-			sp.getServer().runCommand("difficulty peaceful");
+			// Pas en paisible : aucun soldat n'y prend un joueur pour cible.
+			sp.getServer().runCommand("difficulty easy");
 			sp.getServer().runCommand("tp @p 0.5 -60 0.5 0 0");
 			sp.getConnection().waitForChunksRender();
 			server(sp, (level, p) -> {
