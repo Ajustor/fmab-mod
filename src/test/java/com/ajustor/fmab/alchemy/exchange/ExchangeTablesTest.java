@@ -68,6 +68,12 @@ class ExchangeTablesTest {
 	}
 
 	@Test
+	void netherGoldOreIsWorthAllTheNuggetsItCanDrop() {
+		// Il donne de deux à six pépites : moins cher, le recomposer puis le miner ferait de l'or de rien.
+		assertEquals(6 * value("#c:nuggets/gold"), value("minecraft:nether_gold_ore"));
+	}
+
+	@Test
 	void everyCrystalHasAValue() throws IOException {
 		Path tag = TestGlyphs.resources().resolve("data/fmab/tags/item/element/crystal.json");
 		for (JsonElement v : JsonParser.parseString(Files.readString(tag)).getAsJsonObject().getAsJsonArray("values")) {

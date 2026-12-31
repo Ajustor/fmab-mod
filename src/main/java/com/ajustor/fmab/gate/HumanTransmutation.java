@@ -53,6 +53,9 @@ import java.util.function.Predicate;
  * <p>Une Pierre philosophale en main change la donne : l'alchimiste choisit d'ouvrir sa Porte (et
  * d'y racheter ce qu'il a perdu avec les âmes de la Pierre, voir {@link StoneBargain}), ou de donner
  * une âme de la Pierre à l'être qui naît du cercle (voir {@link StoneChoice}).
+ *
+ * <p>C'est le seul tabou de la loi d'État, et l'armée ne traque que celui qu'on a vu (voir
+ * {@link HumanTaboo}).
  */
 public final class HumanTransmutation {
 	/**
@@ -107,8 +110,6 @@ public final class HumanTransmutation {
 	private static final int BEING_SOUL = 1;
 	/** Ce que coûte à la Pierre un corps qu'on ne lui fournit pas : moins qu'un humain, qui en vaut douze. */
 	static final int BODY_SOULS = 10;
-	/** Donner à un corps l'âme d'un autre : un tabou de plus. */
-	private static final int BEING_KARMA = -10;
 	private static final DustParticleOptions STONE_RED = new DustParticleOptions(0xD01020, 1.2f);
 
 	private HumanTransmutation() {
@@ -157,6 +158,8 @@ public final class HumanTransmutation {
 	 * ce qui naît du cercle n'est pas humain, et la Porte l'appelle.
 	 */
 	static void openGate(ServerPlayer caster, ServerLevel level, BlockPos circle) {
+		// Avant que rien ne se consume et que la Porte ne l'emporte : qui le regarde faire ?
+		HumanTaboo.judge(caster, level);
 		GateState gate = FmabAttachments.GATE.getOrCreate(caster);
 		AABB area = new AABB(circle).inflate(REACH, 1, REACH);
 		List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, area, ItemEntity::isAlive);
@@ -231,6 +234,7 @@ public final class HumanTransmutation {
 		if (being == null) {
 			return;
 		}
+		HumanTaboo.judge(caster, level);
 		if (beast) {
 			sacrificeBeast(caster, level, area);
 		} else if (!fromSouls) {
@@ -253,7 +257,6 @@ public final class HumanTransmutation {
 		level.sendParticles(STONE_RED, circle.getX() + 0.5, circle.getY() + 0.5, circle.getZ() + 0.5,
 				150, 1.2, 0.8, 1.2, 0);
 		level.playSound(null, circle, SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 1.2f, 0.8f);
-		Karma.add(caster, BEING_KARMA);
 		caster.sendSystemMessage(Component.translatable("gate.fmab.being.created"));
 	}
 

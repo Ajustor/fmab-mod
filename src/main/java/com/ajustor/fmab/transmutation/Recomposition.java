@@ -3,6 +3,7 @@ package com.ajustor.fmab.transmutation;
 import com.ajustor.fmab.alchemy.exchange.Composition;
 import com.ajustor.fmab.alchemy.exchange.ContentCost;
 import com.ajustor.fmab.network.OpenDesignsPayload;
+import com.ajustor.fmab.progress.Milestones;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.stone.LivingStone;
 import com.ajustor.fmab.stone.PhilosopherStones;
@@ -50,8 +51,8 @@ import java.util.TreeSet;
  * </ol>
  *
  * <p>L'échange est équivalent, à la masse près : une pioche de fer coûte trois lingots et deux
- * bâtons de bois. On ne fabrique pas d'or (la loi l'interdit), ni les objets du mod, qui ont leurs
- * propres façons d'être faits.
+ * bâtons de bois, un casque d'or cinq lingots d'or. Seule la Pierre philosophale (et ce qui la
+ * compose) ne se recopie pas.
  */
 public final class Recomposition {
 	/** Les minerais, de tous les mods. */
@@ -216,12 +217,8 @@ public final class Recomposition {
 			return Optional.empty();
 		}
 		Composition composition = found.get();
-		// L'or est interdit par la loi d'État ; une Pierre philosophale passe outre, et l'armée la recherche.
-		boolean gold = composition.masses().containsKey("gold");
-		if (gold && !fromNothing(caster)) {
-			caster.sendSystemMessage(Component.translatable("transmutation.fmab.copy.gold", shown.getHoverName()));
-			return Optional.of(Effects.Result.NO_TARGET);
-		}
+		// L'or qu'une Pierre crée est de l'or fait (un progrès) ; celui qu'on paie de son or, non.
+		boolean goldMade = composition.masses().containsKey("gold") && fromNothing(caster);
 		if (!understands(caster, item)) {
 			caster.sendSystemMessage(Component.translatable("transmutation.fmab.copy.not_understood",
 					shown.getHoverName()));
@@ -239,8 +236,8 @@ public final class Recomposition {
 			// Pierre vivante, elle, paie la matière, et ses âmes ce qui manque (voir MaterialPool). Pour
 			// plusieurs copies, la Pierre en main fait comme elle : la matière d'abord.
 			Effects.drop(ctx, shown);
-			if (gold) {
-				GoldTransmutation.copied(ctx, composition, shown, 1);
+			if (goldMade) {
+				Milestones.reach(caster, "gold");
 			}
 			return Optional.of(Effects.Result.DONE);
 		}
@@ -290,8 +287,8 @@ public final class Recomposition {
 		ItemStack made = shown.copyWithCount(copies);
 		reinforce(ctx, made, principal, cost.get(principal), model.orElse(null));
 		Effects.drop(ctx, made);
-		if (gold) {
-			GoldTransmutation.copied(ctx, composition, shown, copies);
+		if (goldMade) {
+			Milestones.reach(caster, "gold");
 		}
 		return Optional.of(Effects.Result.DONE);
 	}
@@ -376,8 +373,8 @@ public final class Recomposition {
 	}
 
 	/**
-	 * L'objet auquel l'alchimiste pense (sa conception), s'il peut le recomposer : il l'a compris, il
-	 * n'est pas d'or. Sinon il le lui est dit, et rien. Sert au bras de Scar, qui recompose sans cercle.
+	 * L'objet auquel l'alchimiste pense (sa conception), s'il peut le recomposer : il l'a compris.
+	 * Sinon il le lui est dit, et rien. Sert au bras de Scar, qui recompose sans cercle.
 	 */
 	public static Optional<Blueprint> blueprint(ServerPlayer caster) {
 		Optional<Item> designed = design(caster);
@@ -387,10 +384,6 @@ public final class Recomposition {
 			return Optional.empty();
 		}
 		ItemStack shown = new ItemStack(designed.get());
-		if (found.get().masses().containsKey("gold")) {
-			caster.sendSystemMessage(Component.translatable("transmutation.fmab.copy.gold", shown.getHoverName()));
-			return Optional.empty();
-		}
 		if (!understands(caster, designed.get())) {
 			caster.sendSystemMessage(Component.translatable("transmutation.fmab.copy.not_understood",
 					shown.getHoverName()));

@@ -542,7 +542,7 @@ public class ToolScenes implements FabricClientGameTest {
 		context.takeScreenshot("tools_schematic");
 
 		// L'or : sans or dans le sac, une Pierre en main bâtit deux blocs d'or de ses âmes, sous les
-		// éclairs rouges ; la loi d'État la punit à la fin du chantier.
+		// éclairs rouges ; la loi n'y trouve rien à redire.
 		List<Schematics.Piece> gold = List.of(
 				new Schematics.Piece(new BlockPos(2, -60, 8), Blocks.GOLD_BLOCK.defaultBlockState()),
 				new Schematics.Piece(new BlockPos(3, -60, 8), Blocks.GOLD_BLOCK.defaultBlockState()));
@@ -570,13 +570,12 @@ public class ToolScenes implements FabricClientGameTest {
 		check(golden.equals("GG"), "la Pierre devrait bâtir l'or de ses âmes : " + golden);
 		boolean wanted = sp.getServer().computeOnServer(server -> {
 			ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
-			return p.isCreative() || com.ajustor.fmab.registry.FmabAttachments.WANTED.get(p) != null;
+			return com.ajustor.fmab.registry.FmabAttachments.WANTED.get(p) != null;
 		});
-		check(wanted, "l'or fait d'âmes devrait rendre recherché par l'armée");
+		check(!wanted, "l'or fait d'âmes ne devrait pas rendre recherché par l'armée");
 		sp.getServer().runOnServer(server -> {
 			ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
 			p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
-			com.ajustor.fmab.registry.FmabAttachments.WANTED.remove(p);
 		});
 
 		// Un chantier tenu par une ville (comme MineCities) : la ville pose chaque bloc, même là où
