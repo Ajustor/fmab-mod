@@ -1,0 +1,6 @@
+{
+  "fabric:load_conditions": [
+    { "condition": "fabric:any_mods_loaded", "values": ["mcu"] }
+  ],
+  "elements": ["vibranium"], "action": "decompose", "effect": "fmab:dismantle", "range": 1, "school": "metal"
+}

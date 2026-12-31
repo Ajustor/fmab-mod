@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "#c:storage_blocks/uru",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_uru",
+      "required": false
+    }
+  ]
+}

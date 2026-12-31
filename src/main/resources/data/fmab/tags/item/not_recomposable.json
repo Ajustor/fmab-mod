@@ -3,6 +3,78 @@
     "fmab:philosopher_stone",
     "fmab:philosopher_stone_core",
     "fmab:crystallized_blood",
-    "fmab:red_stone_shard"
+    "fmab:red_stone_shard",
+    {
+      "id": "mcu:power_stone",
+      "required": false
+    },
+    {
+      "id": "mcu:power_orb",
+      "required": false
+    },
+    {
+      "id": "mcu:reality_stone",
+      "required": false
+    },
+    {
+      "id": "mcu:aether_vessel",
+      "required": false
+    },
+    {
+      "id": "mcu:space_stone",
+      "required": false
+    },
+    {
+      "id": "mcu:space_vessel",
+      "required": false
+    },
+    {
+      "id": "mcu:time_stone",
+      "required": false
+    },
+    {
+      "id": "mcu:soul_stone",
+      "required": false
+    },
+    {
+      "id": "mcu:soul_vessel",
+      "required": false
+    },
+    {
+      "id": "mcu:mind_stone",
+      "required": false
+    },
+    {
+      "id": "mcu:eye_of_agamotto",
+      "required": false
+    },
+    {
+      "id": "mcu:eye_of_agamotto_empty",
+      "required": false
+    },
+    {
+      "id": "mcu:loki_scepter",
+      "required": false
+    },
+    {
+      "id": "mcu:loki_scepter_empty",
+      "required": false
+    },
+    {
+      "id": "mcu:infinity_gauntlet",
+      "required": false
+    },
+    {
+      "id": "mcu:mjolnir",
+      "required": false
+    },
+    {
+      "id": "mcu:stormbreaker",
+      "required": false
+    },
+    {
+      "id": "mcu:new_element",
+      "required": false
+    }
   ]
 }

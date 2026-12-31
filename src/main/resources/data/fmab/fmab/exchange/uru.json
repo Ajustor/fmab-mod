@@ -1,0 +1,20 @@
+{
+  "fabric:load_conditions": [
+    { "condition": "fabric:any_mods_loaded", "values": ["mcu"] }
+  ],
+  "family": "metal",
+  "values": {
+    "#c:nuggets/uru": 1,
+    "#c:ingots/uru": 9,
+    "#c:raw_materials/uru": 9,
+    "#c:plates/uru": 9,
+    "#c:dusts/uru": 9,
+    "#c:gears/uru": 36,
+    "#c:ores/uru": 9,
+    "#c:storage_blocks/uru": 81,
+    "#c:storage_blocks/raw_uru": 81,
+    "mcu:raw_uru": 9,
+    "mcu:uru_ingot": 9,
+    "mcu:uru_ore": 9
+  }
+}

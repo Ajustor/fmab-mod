@@ -17,10 +17,19 @@ public final class FmabTags {
 	/** Ce que le burin peut graver : la pierre et le métal. */
 	public static final TagKey<Block> ENGRAVABLE = TagKey.create(Registries.BLOCK, Fmab.id("engravable"));
 
+	/**
+	 * Les minerais, de tous les mods : ceux du tag commun {@code c:ores}, et ceux que leur mod n'y range
+	 * pas (MCU).
+	 */
+	public static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, Fmab.id("ores"));
+
 	/** Vêtements sur lesquels on peut broder un cercle. */
 	public static final TagKey<Item> EMBROIDERABLE = TagKey.create(Registries.ITEM, Fmab.id("embroiderable"));
 
-	/** Objets du mod qu'aucune transmutation ne défait ni ne recopie : la Pierre philosophale. */
+	/**
+	 * Objets qu'aucune transmutation ne défait ni ne recopie : la Pierre philosophale, et les objets
+	 * uniques du mod MCU (les Pierres d'Infinité, Mjolnir…).
+	 */
 	public static final TagKey<Item> NOT_RECOMPOSABLE = TagKey.create(Registries.ITEM, Fmab.id("not_recomposable"));
 
 	public static TagKey<Block> elementBlocks(String element) {

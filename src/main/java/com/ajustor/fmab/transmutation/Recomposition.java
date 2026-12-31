@@ -5,12 +5,11 @@ import com.ajustor.fmab.alchemy.exchange.ContentCost;
 import com.ajustor.fmab.network.OpenDesignsPayload;
 import com.ajustor.fmab.progress.Milestones;
 import com.ajustor.fmab.registry.FmabAttachments;
+import com.ajustor.fmab.registry.FmabTags;
 import com.ajustor.fmab.stone.LivingStone;
 import com.ajustor.fmab.stone.PhilosopherStones;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.component.DataComponents;
@@ -55,9 +54,6 @@ import java.util.TreeSet;
  * compose) ne se recopie pas.
  */
 public final class Recomposition {
-	/** Les minerais, de tous les mods. */
-	private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
-
 	private Recomposition() {
 	}
 
@@ -72,7 +68,7 @@ public final class Recomposition {
 	}
 
 	/**
-	 * Brise les minerais (tag {@code c:ores}) dont l'élément principal, d'après les tables d'échange,
+	 * Brise les minerais (tag {@code fmab:ores}) dont l'élément principal, d'après les tables d'échange,
 	 * est visé par l'étage : un cercle qui sait défaire le zinc défait aussi le minerai de zinc, de
 	 * quelque mod qu'il vienne. Leurs drops passent à l'étage suivant (ou retombent sur le cercle).
 	 * Avec le glyphe Objet seul, aucun.
@@ -95,7 +91,7 @@ public final class Recomposition {
 				continue;
 			}
 			BlockState state = level.getBlockState(p);
-			if (!state.is(ORES) || state.hasBlockEntity() || state.getDestroySpeed(level, p) < 0
+			if (!state.is(FmabTags.ORES) || state.hasBlockEntity() || state.getDestroySpeed(level, p) < 0
 					|| !minable(composition(level, state.getBlock().asItem()).map(Composition::principal), aimed)) {
 				continue;
 			}

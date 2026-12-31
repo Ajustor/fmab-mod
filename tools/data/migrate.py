@@ -60,6 +60,10 @@ def _loot_26_3(node):
         return node
     out = {}
     for key, value in node.items():
+        if key == "fabric:load_conditions":
+            # Les conditions de chargement de Fabric ne sont pas du butin : leur format n'a pas changé.
+            out[key] = value
+            continue
         value = _loot_26_3(value)
         if key in ("condition", "function") and isinstance(value, str):
             out["type"] = value

@@ -21,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class OreDismantlingTest {
 	/** Les éléments dont le monde (vanilla ou modé) a des minerais. */
 	private static final Set<String> WITH_ORES = Set.of("iron", "copper", "gold", "silver", "tin", "lead", "zinc",
-			"nickel", "aluminum", "netherite", "carbon", "crystal", "sulfur", "mercury");
+			"nickel", "aluminum", "netherite", "carbon", "crystal", "sulfur", "mercury", "titanium", "palladium",
+			"vibranium", "uru");
 
 	@BeforeAll
 	static void bootstrap() {

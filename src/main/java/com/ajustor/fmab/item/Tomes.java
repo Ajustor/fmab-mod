@@ -1,6 +1,7 @@
 package com.ajustor.fmab.item;
 
 import com.ajustor.fmab.data.Tome;
+import com.ajustor.fmab.platform.Platform;
 import com.ajustor.fmab.registry.FmabComponents;
 import com.ajustor.fmab.registry.FmabItems;
 import net.minecraft.world.item.ItemStack;
@@ -34,6 +35,12 @@ public final class Tomes {
 	/** Les métaux qu'on tire de plus loin : zinc, nickel, aluminium et nethérite. */
 	public static final Tome DEEP_METALS = tome("deep_metals", "fmab:zinc", "fmab:nickel", "fmab:aluminium",
 			"fmab:netherite");
+	/**
+	 * Les métaux du mod MCU : titane, palladium, vibranium et uru. Sans lui, ces glyphes ne se chargent
+	 * pas, et le tome ne se trouve nulle part (voir {@link #available()}).
+	 */
+	public static final Tome OTHER_WORLD_METALS = tome("other_world_metals", "fmab:titane", "fmab:palladium",
+			"fmab:vibranium", "fmab:uru");
 	/** Les formes : recomposer la matière, orienter, intensifier et façonner un cercle. */
 	public static final Tome FORMS = tome("forms", "fmab:recomposer", "fmab:direction", "fmab:intensite",
 			"fmab:forme_cercle", "fmab:forme_cone", "fmab:duree", "fmab:cibles",
@@ -48,13 +55,21 @@ public final class Tomes {
 	 */
 	public static final Tome GOLD = tome("gold", "fmab:or");
 
+	/** Tous les tomes, y compris celui d'un mod absent : pour ceux de la partie, {@link #available()}. */
 	public static final List<Tome> ALL = List.of(RUDIMENTS, STONE_AND_METAL, WOOD_AND_FIBER, LIVING_MATTER,
-			CARBON_AND_CRYSTAL, SULFUR_AND_LIME, PLANETARY_METALS, DEEP_METALS, FORMS, FLAME, HOHENHEIM, GOLD);
+			CARBON_AND_CRYSTAL, SULFUR_AND_LIME, PLANETARY_METALS, DEEP_METALS, OTHER_WORLD_METALS, FORMS, FLAME,
+			HOHENHEIM, GOLD);
 
 	/** Les tomes qui ne se vendent pas : où les chercher. */
 	public static final List<Tome> HIDDEN = List.of(HOHENHEIM, GOLD);
 
 	private Tomes() {
+	}
+
+	/** Les tomes qu'on peut trouver dans cette partie : celui des métaux de MCU, seulement avec ce mod. */
+	public static List<Tome> available() {
+		return Platform.get().isModLoaded("mcu") ? ALL
+				: ALL.stream().filter(tome -> !tome.equals(OTHER_WORLD_METALS)).toList();
 	}
 
 	/** Le tome qui enseigne ce glyphe, s'il y en a un. */

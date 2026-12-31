@@ -2,6 +2,10 @@
   "values": [
     "fmab:librarian/tome_flame",
     "fmab:librarian/tome_planetary_metals",
-    "fmab:librarian/tome_deep_metals"
+    "fmab:librarian/tome_deep_metals",
+    {
+      "id": "fmab:librarian/tome_other_world_metals",
+      "required": false
+    }
   ]
 }

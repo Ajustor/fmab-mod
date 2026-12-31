@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -49,8 +48,6 @@ import java.util.function.Predicate;
  * de la poudre d'os.
  */
 public final class Works {
-	/** Les minerais, pris avec la pierre qui les enferme quand on creuse. */
-	private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
 	/** Ce qui fait pousser : la poudre d'os, et ce qu'un autre mod range avec elle. */
 	public static final TagKey<Item> FERTILIZER = TagKey.create(Registries.ITEM, Fmab.id("fertilizer"));
 	/** Un abattage va chercher les branches et les cimes jusqu'à tant de blocs au-delà de sa portée. */
@@ -307,7 +304,7 @@ public final class Works {
 			if (state.hasBlockEntity() || state.getDestroySpeed(level, p) < 0) {
 				continue;
 			}
-			boolean ore = state.is(ORES);
+			boolean ore = state.is(FmabTags.ORES);
 			if (bores(state.is(earth), ore, ore ? Recomposition.composition(level, state.getBlock().asItem())
 					.map(Composition::principal) : Optional.empty(), aimed)) {
 				dig(ctx, p);

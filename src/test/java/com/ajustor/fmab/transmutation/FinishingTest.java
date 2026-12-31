@@ -43,7 +43,7 @@ class FinishingTest {
 		Path tag = TestGlyphs.resources().resolve("data/fmab/tags/item/not_recomposable.json");
 		Set<String> excluded = new HashSet<>();
 		JsonParser.parseString(Files.readString(tag)).getAsJsonObject().getAsJsonArray("values")
-				.forEach(v -> excluded.add(v.getAsString()));
+				.forEach(v -> excluded.add(v.isJsonObject() ? v.getAsJsonObject().get("id").getAsString() : v.getAsString()));
 		assertTrue(excluded.contains("fmab:philosopher_stone"), "la Pierre ne se recopie pas");
 		for (String ordinary : new String[]{"fmab:alchemist_table", "fmab:amestrian_bricks", "fmab:xing_bricks",
 				"fmab:basin", "fmab:chalk"}) {

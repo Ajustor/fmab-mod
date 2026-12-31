@@ -1,0 +1,40 @@
+{
+  "values": [
+    {
+      "id": "#c:ores",
+      "required": false
+    },
+    {
+      "id": "mcu:titanium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:deepslate_titanium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:palladium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:deepslate_palladium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:asteroid_palladium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:vibranium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:asteroid_vibranium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:uru_ore",
+      "required": false
+    }
+  ]
+}

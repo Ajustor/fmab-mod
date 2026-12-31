@@ -1,0 +1,52 @@
+{
+  "values": [
+    {
+      "id": "#c:nuggets/uru",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/uru",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/uru",
+      "required": false
+    },
+    {
+      "id": "#c:plates/uru",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/uru",
+      "required": false
+    },
+    {
+      "id": "#c:gears/uru",
+      "required": false
+    },
+    {
+      "id": "#c:ores/uru",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/uru",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_uru",
+      "required": false
+    },
+    {
+      "id": "mcu:raw_uru",
+      "required": false
+    },
+    {
+      "id": "mcu:uru_ingot",
+      "required": false
+    },
+    {
+      "id": "mcu:uru_ore",
+      "required": false
+    }
+  ]
+}

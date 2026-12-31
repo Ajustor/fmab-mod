@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    { "condition": "fabric:any_mods_loaded", "values": ["mcu"] }
+  ],
+  "additional_wants": {
+    "id": "minecraft:book"
+  },
+  "gives": {
+    "id": "fmab:alchemy_tome",
+    "components": {
+      "fmab:tome": {
+        "title": "tome.fmab.other_world_metals",
+        "glyphs": [
+          "fmab:titane",
+          "fmab:palladium",
+          "fmab:vibranium",
+          "fmab:uru"
+        ]
+      }
+    }
+  },
+  "max_uses": 4.0,
+  "reputation_discount": 0.2,
+  "wants": {
+    "count": 32.0,
+    "id": "minecraft:emerald"
+  },
+  "xp": 10.0
+}
