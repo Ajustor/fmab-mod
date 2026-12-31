@@ -111,14 +111,16 @@ public class GloveItem extends Item {
 		ItemStack previous = gloves.get(left);
 		FmabAttachments.GLOVES.set(player, gloves.with(left, stack.copyWithCount(1)));
 		stack.shrink(1);
-		if (!previous.isEmpty() && !player.getInventory().add(previous)) {
+		// La main vidée, l'ancien gant y revient : rangé dans cette case, il disparaîtrait avec la pile épuisée.
+		boolean inHand = !previous.isEmpty() && stack.isEmpty();
+		if (!inHand && !previous.isEmpty() && !player.getInventory().add(previous)) {
 			EntityCompat.drop(player, previous);
 		}
 		level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS,
 				1, 1);
 		player.sendOverlayMessage(Component.translatable(left ? "item.fmab.glove.equipped_left"
 				: "item.fmab.glove.equipped_right"));
-		return InteractionResult.SUCCESS;
+		return inHand ? InteractionResult.SUCCESS.heldItemTransformedTo(previous) : InteractionResult.SUCCESS;
 	}
 
 	@Override
