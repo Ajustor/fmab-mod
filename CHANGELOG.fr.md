@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.48.0 — 2026-12-31
+
+### Nouveautés
+
+- Faire de l'or n'est plus interdit : plus de karma perdu ni d'armée à vos trousses, et les objets d'or se recomposent sans Pierre philosophale, en les payant de votre or.
+- La transmutation humaine est le seul tabou, et seulement si on vous voit : un joueur, un villageois ou un soldat éveillé qui vous a sous les yeux à moins de 32 blocs, et l'armée vous recherche dix minutes.
+- Le minerai d'or du Nether vaut six pépites d'or pour l'alchimie, au lieu de trois.
+- Avec le mod MCU, ses métaux (Titane, Palladium, Vibranium, Uru) ont chacun leur glyphe, enseignés par le tome « Métaux d'un autre monde » des bibliothécaires : ses minerais se brisent sous un cercle, ses objets se comprennent, se défont en leurs vrais métaux et se recomposent, sauf les objets uniques (Pierres d'Infinité, Gantelet, Mjolnir, Stormbreaker…).
+
+### Corrections
+
+- Une Pierre philosophale condensée avec le dernier sang cristallisé de la main ne disparaît plus avec ses âmes : elle prend sa place dans la main.
+- Un gant enfilé par-dessus un autre rend toujours l'ancien, avec son cercle gravé.
 ## 1.47.1 — 2026-12-19
 
 ### Corrections

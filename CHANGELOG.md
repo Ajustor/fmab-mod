@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.48.0 — 2026-12-31
+
+### New features
+
+- Making gold is no longer forbidden: no karma lost, no army after you, and golden items can be recomposed without a Philosopher's Stone, paid with your own gold.
+- Human transmutation is the only taboo, and only if you are seen: an awake player, villager or soldier with you in sight within 32 blocks, and the army hunts you for ten minutes.
+- Nether gold ore is now worth six gold nuggets to alchemy, instead of three.
+- With the MCU mod, its metals (Titanium, Palladium, Vibranium, Uru) each have their own glyph, taught by the "Metals from Another World" tome sold by librarians: its ores break under a circle, and its items can be understood, broken down into their real metals and recomposed, except unique objects (Infinity Stones, Gauntlet, Mjolnir, Stormbreaker…).
+
+### Fixes
+
+- A Philosopher's Stone condensed from the last crystallized blood in hand no longer vanishes with its souls: it takes the blood's place in the hand.
+- Putting a glove on over another one always gives the old one back, with its engraved circle.
 ## 1.47.1 — 2026-12-19
 
 ### Fixes
