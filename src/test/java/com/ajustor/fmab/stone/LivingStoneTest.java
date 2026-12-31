@@ -45,6 +45,13 @@ class LivingStoneTest {
 	}
 
 	@Test
+	void aCondensedStoneTakesThePlaceOfTheLastBlood() {
+		assertTrue(LivingStone.takesBloodPlace(1, false), "le dernier sang : la Pierre prend sa place dans la main");
+		assertFalse(LivingStone.takesBloodPlace(2, false), "il reste du sang en main : la Pierre va au sac");
+		assertFalse(LivingStone.takesBloodPlace(1, true), "en créatif, le sang reste en main");
+	}
+
+	@Test
 	void aLivingStoneDoesNotLureMonstersWithTheStonesItCarries() {
 		assertTrue(PhilosopherStones.lures(true, 0), "une Pierre portée attire les monstres");
 		assertFalse(PhilosopherStones.lures(true, 120), "pas sur une Pierre vivante");

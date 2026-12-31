@@ -186,31 +186,43 @@ public final class LivingStone {
 	 * peut donner, pleine au plus ({@link Restoration#STONE_SOULS} âmes). Elle garde toujours la
 	 * dernière, la sienne.
 	 *
-	 * @return vrai si le geste était celui d'une Pierre vivante (réussi ou non)
+	 * @return {@code PASS} si le geste n'était pas celui d'une Pierre vivante ; sinon un succès (même
+	 * faute d'âmes), à rendre tel quel au jeu : il porte la Pierre quand elle prend la place du sang
 	 */
-	public static boolean condense(ServerPlayer player, ItemStack blood) {
+	public static InteractionResult condense(ServerPlayer player, ItemStack blood) {
 		if (!is(player) || !blood.is(FmabItems.CRYSTALLIZED_BLOOD) || !player.isShiftKeyDown()) {
-			return false;
+			return InteractionResult.PASS;
 		}
 		int given = condensed(souls(player));
 		if (given <= 0) {
 			player.sendOverlayMessage(Component.translatable("stone.fmab.condense_too_few"));
-			return true;
+			return InteractionResult.SUCCESS;
 		}
 		FmabAttachments.LIVING_STONE.set(player, souls(player) - given);
+		boolean inHand = takesBloodPlace(blood.getCount(), player.isCreative());
 		if (!player.isCreative()) {
 			blood.shrink(1);
 		}
 		ItemStack stone = new ItemStack(FmabItems.PHILOSOPHER_STONE);
 		stone.setDamageValue(stone.getMaxDamage() - given);
-		if (!player.getInventory().add(stone)) {
+		if (!inHand && !player.getInventory().add(stone)) {
 			EntityCompat.drop(player, stone);
 		}
 		ServerLevel level = player.level();
 		level.sendParticles(RED, player.getX(), player.getY(0.6), player.getZ(), 60, 0.3, 0.3, 0.3, 0);
 		level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, 0.6f);
 		player.sendSystemMessage(Component.translatable("stone.fmab.condensed", given, souls(player)));
-		return true;
+		return inHand ? InteractionResult.SUCCESS.heldItemTransformedTo(stone) : InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * La Pierre condensée prend-elle la place du sang dans la main ? Oui quand c'était le dernier : le
+	 * jeu vide la main d'une pile épuisée, et une Pierre rangée dans cette case y disparaîtrait.
+	 *
+	 * @param held le sang tenu avant de condenser
+	 */
+	public static boolean takesBloodPlace(int held, boolean creative) {
+		return !creative && held <= 1;
 	}
 
 	/** Les âmes qu'une Pierre vivante qui en a tant met dans une Pierre : cent au plus, sauf la sienne. */

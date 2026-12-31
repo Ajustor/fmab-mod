@@ -6,6 +6,7 @@ import com.ajustor.fmab.entity.GreedEntity;
 import com.ajustor.fmab.entity.HomunculusEntity;
 import com.ajustor.fmab.entity.LustEntity;
 import com.ajustor.fmab.entity.SoulEyeEntity;
+import com.ajustor.fmab.item.PhilosopherStoneItem;
 import com.ajustor.fmab.registry.FmabAttachments;
 import com.ajustor.fmab.registry.FmabEntities;
 import com.ajustor.fmab.registry.FmabItems;
@@ -64,6 +65,7 @@ public class FoeScenes implements FabricClientGameTest {
 			absorbed(context, sp);
 			wardenSouls(context, sp);
 			stoneGestures(context, sp);
+			condensedInHand(context, sp);
 			greed(context, sp);
 		}
 	}
@@ -203,6 +205,60 @@ public class FoeScenes implements FabricClientGameTest {
 			return out;
 		});
 		check("1 39".equals(being), "un être né des seules âmes d'une Pierre vivante : " + being);
+	}
+
+	/**
+	 * Le vrai clic droit, accroupi : condensée du dernier sang tenu, la Pierre prend sa place dans la
+	 * main au lieu de disparaître avec la pile épuisée ; absorbée puis refaite, elle est encore là. Avec
+	 * deux sangs, il en reste un en main et la Pierre va au sac.
+	 */
+	private static void condensedInHand(ClientGameTestContext context, TestSingleplayerContext sp) {
+		String[] result = new String[5];
+		onPlayer(context, sp, p -> {
+			p.getInventory().clearContent();
+			p.getInventory().setSelectedSlot(0);
+			FmabAttachments.LIVING_STONE.set(p, 50);
+			p.setShiftKeyDown(true);
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(FmabItems.CRYSTALLIZED_BLOOD));
+			result[0] = useHeld(p, InteractionHand.MAIN_HAND);
+			result[1] = useHeld(p, InteractionHand.MAIN_HAND);
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(FmabItems.CRYSTALLIZED_BLOOD));
+			result[2] = useHeld(p, InteractionHand.MAIN_HAND);
+
+			p.getInventory().clearContent();
+			FmabAttachments.LIVING_STONE.set(p, 50);
+			p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(FmabItems.CRYSTALLIZED_BLOOD));
+			result[3] = useHeld(p, InteractionHand.OFF_HAND);
+
+			p.getInventory().clearContent();
+			FmabAttachments.LIVING_STONE.set(p, 50);
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(FmabItems.CRYSTALLIZED_BLOOD, 2));
+			result[4] = useHeld(p, InteractionHand.MAIN_HAND);
+			p.setShiftKeyDown(false);
+			p.getInventory().clearContent();
+			FmabAttachments.LIVING_STONE.remove(p);
+		});
+		// Pierres, leurs âmes, celles du joueur, sang restant, Pierre en main : toujours cinquante âmes en tout.
+		check("1 49 1 0 true".equals(result[0]), "la Pierre condensée du dernier sang devrait être en main : " + result[0]);
+		check("0 0 50 0 false".equals(result[1]), "la Pierre absorbée devrait rendre ses âmes : " + result[1]);
+		check("1 49 1 0 true".equals(result[2]), "la seconde Pierre condensée devrait être là aussi : " + result[2]);
+		check("1 49 1 0 true".equals(result[3]), "de la main gauche, la Pierre devrait y rester : " + result[3]);
+		check("1 49 1 1 false".equals(result[4]), "avec deux sangs, il en reste un en main et la Pierre va au sac : " + result[4]);
+	}
+
+	/** Le clic droit dans le vide, par le chemin du jeu, puis ce que le joueur a : Pierres, âmes, sang. */
+	private static String useHeld(ServerPlayer p, InteractionHand hand) {
+		p.gameMode.useItem(p, p.level(), p.getItemInHand(hand), hand);
+		int stones = 0;
+		int souls = 0;
+		for (ItemStack s : p.getInventory()) {
+			if (s.is(FmabItems.PHILOSOPHER_STONE)) {
+				stones += s.getCount();
+				souls += PhilosopherStoneItem.souls(s);
+			}
+		}
+		return stones + " " + souls + " " + LivingStone.souls(p) + " " + p.getInventory().countItem(FmabItems.CRYSTALLIZED_BLOOD)
+				+ " " + p.getItemInHand(hand).is(FmabItems.PHILOSOPHER_STONE);
 	}
 
 	private static void onPlayer(ClientGameTestContext context, TestSingleplayerContext sp, Consumer<ServerPlayer> action) {

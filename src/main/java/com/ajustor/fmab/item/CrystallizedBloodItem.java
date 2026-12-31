@@ -21,8 +21,11 @@ public class CrystallizedBloodItem extends BlockItem {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (player instanceof ServerPlayer server && LivingStone.condense(server, player.getItemInHand(hand))) {
-			return InteractionResult.SUCCESS;
+		if (player instanceof ServerPlayer server) {
+			InteractionResult condensed = LivingStone.condense(server, player.getItemInHand(hand));
+			if (condensed != InteractionResult.PASS) {
+				return condensed;
+			}
 		}
 		return super.use(level, player, hand);
 	}
