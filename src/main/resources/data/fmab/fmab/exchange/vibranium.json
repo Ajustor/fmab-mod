@@ -1,0 +1,19 @@
+{
+  "fabric:load_conditions": [
+    { "condition": "fabric:any_mods_loaded", "values": ["mcu"] }
+  ],
+  "family": "metal",
+  "values": {
+    "#c:nuggets/vibranium": 1,
+    "#c:ingots/vibranium": 9,
+    "#c:raw_materials/vibranium": 9,
+    "#c:plates/vibranium": 9,
+    "#c:dusts/vibranium": 9,
+    "#c:gears/vibranium": 36,
+    "#c:ores/vibranium": 9,
+    "#c:storage_blocks/vibranium": 81,
+    "#c:storage_blocks/raw_vibranium": 81,
+    "mcu:vibranium_ore": 9,
+    "mcu:asteroid_vibranium_ore": 9
+  }
+}

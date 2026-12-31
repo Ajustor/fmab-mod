@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    { "condition": "fabric:any_mods_loaded", "values": ["mcu"] }
+  ],
+  "id": "fmab:uru",
+  "layer": "element",
+  "element": "uru",
+  "primitives": [
+    { "type": "polygon", "points": [[-0.75, -0.85], [0.75, -0.85], [0.75, -0.2], [-0.75, -0.2]] },
+    { "type": "line", "from": [0.0, -0.2], "to": [0.0, 0.95] }
+  ],
+  "complexity": 4,
+  "concentration": 6,
+  "rank": "alchemist",
+  "tolerance": {
+    "rotation_deg": 15,
+    "position": 0.1,
+    "scale": [0.7, 1.4]
+  },
+  "name_key": "glyph.fmab.uru",
+  "description_key": "glyph.fmab.uru.desc",
+  "since": "1.48"
+}

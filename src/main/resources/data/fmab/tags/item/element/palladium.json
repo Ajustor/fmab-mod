@@ -1,0 +1,52 @@
+{
+  "values": [
+    {
+      "id": "#c:nuggets/palladium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/palladium",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/palladium",
+      "required": false
+    },
+    {
+      "id": "#c:plates/palladium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/palladium",
+      "required": false
+    },
+    {
+      "id": "#c:gears/palladium",
+      "required": false
+    },
+    {
+      "id": "#c:ores/palladium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/palladium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_palladium",
+      "required": false
+    },
+    {
+      "id": "mcu:palladium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:deepslate_palladium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:asteroid_palladium_ore",
+      "required": false
+    }
+  ]
+}

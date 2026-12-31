@@ -61,7 +61,8 @@ l'examen d'État à Central, la Porte, les homonculus, puis Père.
   fusion de deux éléments, polygones superposés.
 - **Fabriquer des objets** : décomposer un objet pour le comprendre, puis le recomposer d'après modèle
   ou d'après la page de conception (J), contre sa matière exacte. Toute matière se transmute, y compris
-  celles des autres mods (tags communs, alliages).
+  celles des autres mods (tags communs, alliages). Avec le mod MCU, ses métaux (Titane, Palladium,
+  Vibranium, Uru) ont leurs propres glyphes, dans un tome que vendent les bibliothécaires.
 - **L'alchimie comme outil** : abattre les arbres alentour (Bois et Décomposer), récolter et
   replanter les champs (Plante et Décomposer), les faire pousser contre de la poudre d'os (Plante et
   Projeter), creuser un tunnel (Terre et Décomposer avec une flèche, ou sur une paroi), jeter un pont
@@ -273,7 +274,8 @@ Central, the Gate, the homunculi, then Father.
   parallel or condition, satellites, two-element fusion, layered polygons.
 - **Making objects**: break an object down to understand it, then recompose it from a model or from
   the design page (J), for its exact matter. Every material can be transmuted, other mods' included
-  (common tags, alloys).
+  (common tags, alloys). With the MCU mod, its metals (Titanium, Palladium, Vibranium, Uru) have their
+  own glyphs, in a tome sold by librarians.
 - **Alchemy as a tool**: fell the trees around (Wood and Decompose), harvest and replant fields
   (Plant and Decompose), make them grow for bone meal (Plant and Project), dig a tunnel (Earth and
   Decompose with an arrow, or on a wall), throw a bridge or level the ground (Earth and Air fused,

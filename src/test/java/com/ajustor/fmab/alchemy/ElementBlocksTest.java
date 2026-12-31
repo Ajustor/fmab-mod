@@ -51,7 +51,7 @@ class ElementBlocksTest {
 	void everyMatterElementHasItsBlocks() throws IOException {
 		for (String element : Set.of("earth", "water", "wood", "plant", "fiber", "flesh", "calcium", "crystal",
 				"carbon", "sulfur", "mercury", "iron", "gold", "copper", "netherite", "aluminum", "lead", "nickel",
-				"silver", "tin", "zinc")) {
+				"silver", "tin", "zinc", "titanium", "palladium", "vibranium", "uru")) {
 			assertFalse(values(element).isEmpty(), element);
 		}
 	}

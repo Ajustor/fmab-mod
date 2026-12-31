@@ -44,8 +44,8 @@ import com.ajustor.fmab.platform.event.ServerEvents;
 public final class ItemCompositions {
 	/** Les éléments, dans l'ordre où l'on range une matière qui en porterait plusieurs. */
 	public static final List<String> ELEMENTS = List.of("iron", "copper", "gold", "silver", "tin", "lead", "zinc",
-			"nickel", "aluminum", "netherite", "mercury", "carbon", "crystal", "sulfur", "calcium", "earth", "water",
-			"wood", "fiber", "plant", "flesh");
+			"nickel", "aluminum", "netherite", "titanium", "palladium", "vibranium", "uru", "mercury", "carbon", "crystal",
+			"sulfur", "calcium", "earth", "water", "wood", "fiber", "plant", "flesh");
 	/** Profondeur des recettes : un objet fait d'objets faits d'objets… */
 	private static final int PASSES = 12;
 	/** Tours de transformations du monde : un cuivre oxydé, puis ce qu'on taille dans ce cuivre… */

@@ -40,7 +40,8 @@
 		"fabric-api": ">=0.161.0"
 	},
 	"suggests": {
-		"modmenu": "*"
+		"modmenu": "*",
+		"mcu": "*"
 	},
 	"custom": {
 		"fmab:disclaimer": {

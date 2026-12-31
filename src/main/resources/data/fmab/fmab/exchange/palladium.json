@@ -1,0 +1,20 @@
+{
+  "fabric:load_conditions": [
+    { "condition": "fabric:any_mods_loaded", "values": ["mcu"] }
+  ],
+  "family": "metal",
+  "values": {
+    "#c:nuggets/palladium": 1,
+    "#c:ingots/palladium": 9,
+    "#c:raw_materials/palladium": 9,
+    "#c:plates/palladium": 9,
+    "#c:dusts/palladium": 9,
+    "#c:gears/palladium": 36,
+    "#c:ores/palladium": 9,
+    "#c:storage_blocks/palladium": 81,
+    "#c:storage_blocks/raw_palladium": 81,
+    "mcu:palladium_ore": 9,
+    "mcu:deepslate_palladium_ore": 9,
+    "mcu:asteroid_palladium_ore": 9
+  }
+}

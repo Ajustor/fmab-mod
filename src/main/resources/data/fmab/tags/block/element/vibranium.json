@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "#c:storage_blocks/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_vibranium",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "values": [
+    {
+      "id": "#c:nuggets/titanium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/titanium",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/titanium",
+      "required": false
+    },
+    {
+      "id": "#c:plates/titanium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/titanium",
+      "required": false
+    },
+    {
+      "id": "#c:gears/titanium",
+      "required": false
+    },
+    {
+      "id": "#c:ores/titanium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/titanium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_titanium",
+      "required": false
+    },
+    {
+      "id": "mcu:titanium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:deepslate_titanium_ore",
+      "required": false
+    }
+  ]
+}

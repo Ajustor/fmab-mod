@@ -1,0 +1,48 @@
+{
+  "values": [
+    {
+      "id": "#c:nuggets/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:raw_materials/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:plates/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:gears/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:ores/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/vibranium",
+      "required": false
+    },
+    {
+      "id": "#c:storage_blocks/raw_vibranium",
+      "required": false
+    },
+    {
+      "id": "mcu:vibranium_ore",
+      "required": false
+    },
+    {
+      "id": "mcu:asteroid_vibranium_ore",
+      "required": false
+    }
+  ]
+}

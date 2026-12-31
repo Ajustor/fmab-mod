@@ -1,0 +1,24 @@
+{
+  "fabric:load_conditions": [
+    { "condition": "fabric:any_mods_loaded", "values": ["mcu"] }
+  ],
+  "id": "fmab:titane",
+  "layer": "element",
+  "element": "titanium",
+  "primitives": [
+    { "type": "line", "from": [-0.75, -0.85], "to": [0.75, -0.85] },
+    { "type": "line", "from": [0.0, -0.85], "to": [0.0, 0.15] },
+    { "type": "polyline", "points": [[-0.6, 0.9], [0.0, 0.15], [0.6, 0.9]] }
+  ],
+  "complexity": 3,
+  "concentration": 4,
+  "rank": "alchemist",
+  "tolerance": {
+    "rotation_deg": 15,
+    "position": 0.1,
+    "scale": [0.7, 1.4]
+  },
+  "name_key": "glyph.fmab.titane",
+  "description_key": "glyph.fmab.titane.desc",
+  "since": "1.48"
+}

@@ -302,7 +302,7 @@ public final class FmabItems {
 				.icon(() -> new ItemStack(ALCHEMY_TREATISE))
 				.displayItems((parameters, output) -> {
 					output.accept(ALCHEMY_TREATISE);
-					Tomes.ALL.forEach(t -> output.accept(Tomes.stack(t)));
+					Tomes.available().forEach(t -> output.accept(Tomes.stack(t)));
 					output.accept(HUMAN_TRANSMUTATION_NOTES);
 					output.accept(PHILOSOPHER_STONE_NOTES);
 					output.accept(CHALK);
