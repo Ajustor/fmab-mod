@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.48.1 — 2027-01-01
+
+### Fixes
+
+- The game no longer crashes when a child from the Hearthborn mod comes into view.
 ## 1.48.0 — 2026-12-31
 
 ### New features

@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.48.1 — 2027-01-01
+
+### Corrections
+
+- Le jeu ne plante plus quand un enfant du mod Hearthborn apparaît à l'écran.
 ## 1.48.0 — 2026-12-31
 
 ### Nouveautés
