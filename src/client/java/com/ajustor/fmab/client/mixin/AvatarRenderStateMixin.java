@@ -8,50 +8,57 @@ import com.ajustor.fmab.gate.BodyPart;
 import com.ajustor.fmab.item.AutomailItem;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
  * L'état de rendu du joueur retient son geste de transmutation, ses membres perdus, ses automails et
  * la pose de ses membres.
+ *
+ * <p>Ces champs n'ont pas de valeur de départ, et chaque lecture se garde du {@code null} : Mixin ne
+ * reprenait pas celles qu'on leur donnait ici. Un joueur n'en souffrait pas, {@code AvatarRendererMixin}
+ * les remplit toujours ; mais un PNJ d'un autre mod dessiné avec le modèle du joueur (l'enfant de
+ * Hearthborn) n'y passe pas, et faisait planter le jeu.
  */
 @Mixin(AvatarRenderState.class)
 public abstract class AvatarRenderStateMixin implements PoseHolder, BodyHolder {
 	@Unique
-	private TransmutationPose.Kind fmab$pose = TransmutationPose.Kind.NONE;
+	private TransmutationPose.@Nullable Kind fmab$pose;
 	@Unique
 	private float fmab$remaining;
 	@Unique
 	private float fmab$elapsed;
 	@Unique
-	private Set<BodyPart> fmab$lostLimbs = Set.of();
+	private @Nullable Set<BodyPart> fmab$lostLimbs;
 	@Unique
-	private Map<BodyPart, AutomailItem.Model> fmab$automails = Map.of();
+	private @Nullable Map<BodyPart, AutomailItem.Model> fmab$automails;
 	@Unique
-	private Set<BodyPart> fmab$blades = Set.of();
+	private @Nullable Set<BodyPart> fmab$blades;
 	@Unique
-	private Map<BodyPart, PartPose> fmab$skeleton = Map.of();
+	private @Nullable Map<BodyPart, PartPose> fmab$skeleton;
 	@Unique
-	private WheelchairPose fmab$wheelchair = WheelchairPose.NONE;
+	private @Nullable WheelchairPose fmab$wheelchair;
 	@Unique
-	private java.util.List<Worn> fmab$worn = java.util.List.of();
+	private @Nullable List<Worn> fmab$worn;
 
 	@Override
-	public java.util.List<Worn> fmab$worn() {
-		return fmab$worn;
+	public List<Worn> fmab$worn() {
+		return fmab$worn == null ? List.of() : fmab$worn;
 	}
 
 	@Override
-	public void fmab$setWorn(java.util.List<Worn> worn) {
+	public void fmab$setWorn(List<Worn> worn) {
 		fmab$worn = worn;
 	}
 
 	@Override
 	public TransmutationPose.Kind fmab$pose() {
-		return fmab$pose;
+		return fmab$pose == null ? TransmutationPose.Kind.NONE : fmab$pose;
 	}
 
 	@Override
@@ -73,12 +80,12 @@ public abstract class AvatarRenderStateMixin implements PoseHolder, BodyHolder {
 
 	@Override
 	public Set<BodyPart> fmab$lostLimbs() {
-		return fmab$lostLimbs;
+		return fmab$lostLimbs == null ? Set.of() : fmab$lostLimbs;
 	}
 
 	@Override
 	public Map<BodyPart, AutomailItem.Model> fmab$automails() {
-		return fmab$automails;
+		return fmab$automails == null ? Map.of() : fmab$automails;
 	}
 
 	@Override
@@ -89,7 +96,7 @@ public abstract class AvatarRenderStateMixin implements PoseHolder, BodyHolder {
 
 	@Override
 	public Set<BodyPart> fmab$blades() {
-		return fmab$blades;
+		return fmab$blades == null ? Set.of() : fmab$blades;
 	}
 
 	@Override
@@ -99,7 +106,7 @@ public abstract class AvatarRenderStateMixin implements PoseHolder, BodyHolder {
 
 	@Override
 	public Map<BodyPart, PartPose> fmab$skeleton() {
-		return fmab$skeleton;
+		return fmab$skeleton == null ? Map.of() : fmab$skeleton;
 	}
 
 	@Override
@@ -109,7 +116,7 @@ public abstract class AvatarRenderStateMixin implements PoseHolder, BodyHolder {
 
 	@Override
 	public WheelchairPose fmab$wheelchair() {
-		return fmab$wheelchair;
+		return fmab$wheelchair == null ? WheelchairPose.NONE : fmab$wheelchair;
 	}
 
 	@Override

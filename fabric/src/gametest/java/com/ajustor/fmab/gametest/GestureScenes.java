@@ -11,6 +11,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -44,11 +47,21 @@ public class GestureScenes implements FabricClientGameTest {
 		}
 	}
 
+	/**
+	 * Un PNJ d'un autre mod dessiné avec le modèle du joueur (l'enfant de Hearthborn) : son état de rendu
+	 * ne passe jamais par {@code AvatarRenderer}, qui y range le geste. Il doit se poser sans planter.
+	 */
+	private static void foreignAvatar(ClientGameTestContext context) {
+		context.runOnClient(mc -> new PlayerModel(mc.getEntityModels().bakeLayer(ModelLayers.PLAYER), false)
+				.setupAnim(new AvatarRenderState()));
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (!RenderShowcase.selected("gestures")) {
 			return;
 		}
+		foreignAvatar(context);
 		try (TestSingleplayerContext sp = context.worldBuilder()
 				.adjustSettings(c -> c.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
 			sp.getServer().runCommand("time set 6000");
